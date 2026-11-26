@@ -255,6 +255,9 @@
     },
     "version": "0.16"
   },
+  "billard": {
+    "version": "0.1"
+  },
   "fodboldgolf": {
     "beskrivelse": "Fodboldgolf til mobil og browser: 18 huller, lob, skrue, vind og hældning. Spil: https://seranodk.github.io/fodboldgolf/",
     "genre": "Nyt spil",
@@ -284,6 +287,9 @@
       "sha": "6429d578d5a986b5b2f157b132d441272d0ec4de"
     },
     "version": "0.29.0"
+  },
+  "kutter": {
+    "version": "0.1"
   },
   "minigolf": {
     "beskrivelse": "Et minigolfspil til mobil og browser: 20 baner med 18 huller hver, set ovenfra, hvor man trækker bagud og slipper for at slå. v0.16. Plus en tilfældig bane med banekode.",
@@ -315,6 +321,9 @@
       "sha": "2a56d54a6243181539890112d68225d8c6dc7928"
     },
     "version": "0.16"
+  },
+  "skyttegrav": {
+    "version": "0.1"
   },
   "tarnforsvar": {
     "beskrivelse": "Et tårnforsvarsspil i anden verdenskrig til mobil og browser. Forsvar hovedkvarteret mod bølger af soldater, køretøjer, kampvogne og fly.",
