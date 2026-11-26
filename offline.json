@@ -175,7 +175,7 @@
     "https://seranodk.github.io/atlektik/",
     "https://seranodk.github.io/atlektik/index.html"
    ],
-   "bytes": 369025
+   "bytes": 371370
   },
   {
    "repo": "tetris",
@@ -184,7 +184,7 @@
     "https://seranodk.github.io/tetris/",
     "https://seranodk.github.io/tetris/index.html"
    ],
-   "bytes": 23475
+   "bytes": 23595
   },
   {
    "repo": "tarnforsvar",
@@ -196,5 +196,5 @@
    "bytes": 74096
   }
  ],
- "id": "6b80c5733e8c"
+ "id": "fb7e514afd4f"
 }
