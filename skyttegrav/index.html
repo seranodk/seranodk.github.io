@@ -27,11 +27,14 @@ const SND_DATA={"expl": "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2
 <script>
 'use strict';
 // ================= SKYTTEGRAV =================
-const VERSION = '0.1';
+const VERSION = '0.2';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 let DPR = 1, SW = 844, SH = 390;
 function resize() { DPR = Math.min(window.devicePixelRatio || 1, 3); SW = window.innerWidth; SH = window.innerHeight; cv.width = SW * DPR; cv.height = SH * DPR; cv.style.width = SW + 'px'; cv.style.height = SH + 'px'; }
-window.addEventListener('resize', resize); resize();
+let SA = { l: 0, r: 0, b: 0, t: 0 };
+const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'; document.body.appendChild(saEl);
+function readSA() { const c = getComputedStyle(saEl); SA = { l: parseFloat(c.paddingLeft) || 0, r: parseFloat(c.paddingRight) || 0, b: parseFloat(c.paddingBottom) || 0, t: parseFloat(c.paddingTop) || 0 }; }
+window.addEventListener('resize', () => { resize(); readSA(); }); resize(); readSA(); setTimeout(readSA, 500);
 const FONT = "'Saira Condensed','Arial Narrow',sans-serif", FONT2 = "'Saira Stencil One','Saira Condensed',sans-serif";
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, rnd = (a, b) => a + Math.random() * (b - a), PI = Math.PI;
 const store = { get(k, d) { try { const v = localStorage.getItem('skyttegrav_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('skyttegrav_' + k, JSON.stringify(v)); } catch (e) { } } };
@@ -214,6 +217,7 @@ function nextTurn() {
   const alive = [0, 1].map(t => G.soldiers.some(s => s.team === t && s.alive));
   if (!alive[0] || !alive[1]) { G.winner = alive[0] ? 0 : alive[1] ? 1 : -1; scene = 'over'; G.overT = 0; Snd.play('cheer', .7); return; }
   G.turnTeam = 1 - G.turnTeam; G.turnNo++;
+  if (G.turnNo === 60) { G.soldiers.forEach(o => { if (o.alive) o.hp = Math.min(o.hp, 1); }); G.sudden = true; } if (G.turnNo >= 60 && G.turnNo % 10 === 0) for (let t = 0; t < 2; t++) { G.ammo[t].luft = Math.max(0, G.ammo[t].luft) + 1; G.ammo[t].artilleri = Math.max(0, G.ammo[t].artilleri) + 1; }
   const team = G.soldiers.filter(s => s.team === G.turnTeam);
   let idx = G.turnIdx[G.turnTeam], n = 0; let s;
   do { s = team[idx % team.length]; idx++; n++; } while (!s.alive && n < 10);
@@ -222,7 +226,7 @@ function nextTurn() {
   G.phase = 'turn'; G.timer = settings.level === 0 && !isCPU(G.turnTeam) ? 45 : 30; G.retreat = 0; G.shotsLeft = 0;
   if (!G.ammo[G.turnTeam][G.weapon] && G.ammo[G.turnTeam][G.weapon] !== -1) G.weapon = 'morter';
   if (isCPU(G.turnTeam)) { G.weapon = 'morter'; G.cpu = { t: 0, plan: null, stage: 'think' }; } else G.cpu = null;
-  G.aim = null; G.camT = s; G.msg = (TEAMS[s.team].navn + ': ' + s.navn); G.msgT = 2;
+  G.aim = null; G.camT = s; G.msg = G.turnNo === 60 ? 'Sidste chance: alle har 1 liv!' : (TEAMS[s.team].navn + ': ' + s.navn); G.msgT = G.turnNo === 60 ? 3 : 2;
   G.dmgDealt = 0;
 }
 
@@ -393,7 +397,8 @@ function cpuPlan() {
   for (const e of enemies) { const a = Math.atan2(e.y - 12 - (s.y - 14), e.x - s.x); let clear = true; const d = Math.hypot(e.x - s.x, e.y - s.y); for (let i = 16; i < d - 8; i += 3) if (isSolid(s.x + Math.cos(a) * i, s.y - 14 + Math.sin(a) * i)) { clear = false; break; } if (clear && d < 700) { const sc = 44 + (e.hp <= 48 ? 40 : 0); if (sc > best.sc) best = { sc, id: 'riffel', a, p: 1, kind: 'ray' }; } }
   // luftangreb/artilleri hvis fjender står samlet (svær) eller nødsituation
   if (settings.level >= 1) for (const id of ['luft', 'artilleri']) { if (G.ammo[team][id] === 0) continue; for (const e of enemies) { const near = enemies.filter(o => Math.abs(o.x - e.x) < 90).length; const sc = near * 34 + (best.sc < 15 ? 25 : 0); if (near >= 2 && sc > best.sc) best = { sc, id, tx: e.x, kind: 'target' }; } }
-  if (best.sc < 6) { // gå mod nærmeste fjende
+  if (best.sc < 1) for (const id of ['artilleri', 'luft']) { if (G.ammo[team][id] === 0) continue; const e = enemies.slice().sort((p, q) => p.hp - q.hp)[0]; if (e) { best = { sc: 20, id, tx: e.x, kind: 'target' }; break; } }
+  if (best.sc < (G.cpu && G.cpu.walked ? 1 : 18)) { // gå mod nærmeste fjende
     let near = enemies.sort((a, b) => Math.abs(a.x - s.x) - Math.abs(b.x - s.x))[0]; best.walk = near ? Math.sign(near.x - s.x) : 1;
   }
   const err = [[.13, .16], [.06, .07], [.02, .025]][settings.level];
@@ -419,7 +424,8 @@ function cpuStep(dt) {
 let UI = [], held = {}, pointers = {};
 function button(id, x, y, w, h, opt = {}) { UI.push({ id, x, y, w, h, fn: opt.fn, hold: opt.hold }); return UI[UI.length - 1]; }
 function hitUI(x, y) { for (let i = UI.length - 1; i >= 0; i--) { const b = UI[i]; if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) return b; } return null; }
-function toWorld(x, y) { const c = G.cam; return { x: (x - SW / 2) / c.z + c.x, y: (y - SH / 2) / c.z + c.y }; }
+function view() { const P = SH > SW; const top = P ? 100 + SA.t : 58, bot = P ? 150 + SA.b : 104; return { P, top, bot, cy: (top + SH - bot) / 2 }; }
+function toWorld(x, y) { const c = G.cam, V = view(); return { x: (x - SW / 2) / c.z + c.x, y: (y - V.cy) / c.z + c.y }; }
 cv.addEventListener('pointerdown', e => {
   e.preventDefault(); Snd.unlock(); const x = e.clientX, y = e.clientY;
   const b = hitUI(x, y);
@@ -494,11 +500,11 @@ function update(dt) {
   let tx = s ? s.x : WW / 2, ty = s ? s.y - 40 : 380;
   if (g.proj.length) { tx = g.proj[0].x; ty = g.proj[0].y; } else if (g.plane) { tx = g.plane.x; ty = 200; }
   else if (g.phase === 'resolve') { const mv = g.soldiers.find(o => o.alive && !o.ground); if (mv) { tx = mv.x; ty = mv.y - 30; } }
-  const zFull = Math.min(SW / WW, SH / WH) * 1.0, zNorm = SH / 420;
+  const V = view(); const zFull = Math.min(SW / WW, (SH - V.top - V.bot) / WH), zNorm = V.P ? SW / 410 : SH / 420;
   const z = g.overview ? zFull : zNorm; g.cam.z = lerp(g.cam.z, z, Math.min(1, dt * 6));
-  const halfW = SW / 2 / g.cam.z, halfH = SH / 2 / g.cam.z;
+  const halfW = SW / 2 / g.cam.z, above = V.cy / g.cam.z, below = (SH - V.cy - V.bot) / g.cam.z;
   if (g.overview) { tx = WW / 2; ty = WH / 2; }
-  tx = clamp(tx, halfW, Math.max(halfW, WW - halfW)); ty = clamp(ty, Math.min(halfH, WH - halfH) - 120, WH - halfH);
+  tx = clamp(tx, halfW, Math.max(halfW, WW - halfW)); const tyMax = WH - below; ty = clamp(ty, Math.min(above - 140, tyMax), tyMax);
   if (WW < halfW * 2) tx = WW / 2;
   g.cam.x = lerp(g.cam.x, tx, Math.min(1, dt * (g.proj.length ? 6 : 3))); g.cam.y = lerp(g.cam.y, ty, Math.min(1, dt * 3));
   // lyde: vind og kamp i baggrunden
@@ -582,7 +588,7 @@ function trajectoryPreview(s, pow) { const w = W_BY[G.weapon]; if (w.kind !== 'b
 function drawGame() {
   const g = G, c = g.cam; const sh = g.shake;
   drawSky();
-  ctx.save(); ctx.translate(SW / 2 + rnd(-sh, sh), SH / 2 + rnd(-sh, sh)); ctx.scale(c.z, c.z); ctx.translate(-c.x, -c.y);
+  ctx.save(); ctx.translate(SW / 2 + rnd(-sh, sh), view().cy + rnd(-sh, sh)); ctx.scale(c.z, c.z); ctx.translate(-c.x, -c.y);
   // lys fra eksplosioner
   ctx.drawImage(terr, 0, 0);
   for (const o of g.objs) drawObj(o);
@@ -612,8 +618,9 @@ function drawGame() {
   drawHUD();
 }
 function windBar(x, y, w) { rr(x, y, w, 8, 4); ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.fill(); const v = G.wind; rr(v >= 0 ? x + w / 2 : x + w / 2 + v * w / 2, y, Math.abs(v) * w / 2 + 1, 8, 4); ctx.fillStyle = '#8fd3ff'; ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(x + w / 2 - 1, y - 2, 2, 12); }
-function drawHUD() {
-  UI = []; const g = G, s = g.active, safeL = 12, safeR = SW - 12;
+function drawHUD() { if (view().P) drawHUDPort(); else drawHUDLand(); }
+function drawHUDLand() {
+  UI = []; const g = G, s = g.active, safeL = 12 + SA.l, safeR = SW - 12 - SA.r, BOT = SH - Math.min(SA.b, 14);
   // top: timer + navn + vind
   const tcol = g.timer < 5 && g.phase === 'turn' ? '#ff6b6b' : '#fff';
   panel(safeL, 10, 60, 40, 10); T(g.phase === 'turn' ? Math.ceil(Math.max(0, g.timer)) + '' : g.phase === 'retreat' ? Math.ceil(g.retreat) + '' : '·', safeL + 30, 31, 24, tcol, 'center', FONT2, 400);
@@ -621,14 +628,14 @@ function drawHUD() {
   T('VIND', SW / 2 - 100, 40, 9, '#c9c0a8', 'left', FONT, 600); windBar(SW / 2 - 70, 36, 150);
   // hold-liv
   const hp = [teamHP(0), teamHP(1)], max = settings.per * 100;
-  [0, 1].forEach(t => { const x = t ? SW - 12 - 200 : 12; panel(x, SH - 36, 200, 26, 8); T(TEAMS[t].kort, x + 10, SH - 23, 11, TEAMS[t].lys, 'left', FONT, 700); rr(x + 78, SH - 28, 114, 10, 5); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fill(); rr(x + 78, SH - 28, Math.max(2, 114 * hp[t] / max), 10, 5); ctx.fillStyle = t ? '#e05a5a' : '#6fd08b'; ctx.fill(); });
+  [0, 1].forEach(t => { const x = t ? safeR - 200 : safeL; panel(x, BOT - 36, 200, 26, 8); T(TEAMS[t].kort, x + 10, BOT - 23, 11, TEAMS[t].lys, 'left', FONT, 700); rr(x + 78, BOT - 28, 114, 10, 5); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fill(); rr(x + 78, BOT - 28, Math.max(2, 114 * hp[t] / max), 10, 5); ctx.fillStyle = t ? '#e05a5a' : '#6fd08b'; ctx.fill(); });
   // knapper
-  uiBtn('menu', SW - 52, 10, 40, 40, '❚❚', { fs: 13, fn: () => { scene = 'pause'; } });
-  uiBtn('ov', SW - 100, 10, 40, 40, '', { hold: true }); ctx.strokeStyle = '#f2ead8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(SW - 80, 30, 11, 7, 0, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.arc(SW - 80, 30, 3, 0, 7); ctx.fillStyle = '#f2ead8'; ctx.fill(); g.overview = !!held.ov;
+  uiBtn('menu', safeR - 40, 10, 40, 40, '❚❚', { fs: 13, fn: () => { scene = 'pause'; } });
+  uiBtn('ov', safeR - 88, 10, 40, 40, '', { hold: true }); ctx.strokeStyle = '#f2ead8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(safeR - 68, 30, 11, 7, 0, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.arc(safeR - 68, 30, 3, 0, 7); ctx.fillStyle = '#f2ead8'; ctx.fill(); g.overview = !!held.ov;
   if (g.msgT > 0 && s) { ctx.globalAlpha = Math.min(1, g.msgT * 2); panel(SW / 2 - 150, 62, 300, 34, 10, .7); T(g.msg, SW / 2, 79, 17, '#f2ead8', 'center', FONT, 700); ctx.globalAlpha = 1; }
   const human = !isCPU(g.turnTeam);
   if ((g.phase === 'turn' || g.phase === 'retreat') && human && s && s.alive) {
-    const by = SH - 96;
+    const by = BOT - 96;
     uiBtn('left', safeL, by, 56, 50, '◀', { hold: true, fs: 22 });
     uiBtn('right', safeL + 62, by, 56, 50, '▶', { hold: true, fs: 22 });
     if (g.phase === 'turn') uiBtn('jump', safeL + 124, by, 56, 50, '⤴', { fs: 22, fn: () => jump(s) });
@@ -638,12 +645,48 @@ function drawHUD() {
       if (w.kind === 'place' || w.kind === 'heal') uiBtn('use', safeR - 156, by, 76, 50, 'BRUG', { fill: 'rgba(160,60,40,.85)', fs: 17, fn: useSpecial });
       if (w.kind === 'ray' && g.shotsLeft) T('Skud 2', safeR - 118, by + 25, 13, '#ffd166');
       const hint = w.kind === 'target' ? 'Tryk på målet' : w.kind === 'ball' ? 'Træk bagud – slip for at skyde' : w.kind === 'ray' || w.kind === 'burst' ? 'Træk for at sigte – slip for at skyde' : w.kind === 'dig' ? 'Træk i den retning du vil grave' : '';
-      if (hint && g.t % 1 >= 0 && !g.aim) { ctx.globalAlpha = .8; T(hint, SW / 2, SH - 58, 12, '#f2ead8', 'center', FONT, 600); ctx.globalAlpha = 1; }
-    } else T('Løb væk!', SW / 2, SH - 58, 16, '#ffd166', 'center', FONT2, 400);
+      if (hint && g.t % 1 >= 0 && !g.aim) { ctx.globalAlpha = .8; T(hint, SW / 2, BOT - 58, 12, '#f2ead8', 'center', FONT, 600); ctx.globalAlpha = 1; }
+    } else T('Løb væk!', SW / 2, BOT - 58, 16, '#ffd166', 'center', FONT2, 400);
   }
   if (g.aim && g.aim.pow > 0) { ctx.strokeStyle = 'rgba(255,209,102,.7)'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(g.aim.x0, g.aim.y0); ctx.lineTo(g.aim.x, g.aim.y); ctx.stroke(); ctx.setLineDash([]); ctx.beginPath(); ctx.arc(g.aim.x0, g.aim.y0, 8, 0, 7); ctx.strokeStyle = '#ffd166'; ctx.stroke(); if (W_BY[g.weapon].kind === 'ball') T(Math.round(g.aim.pow * 100) + ' %', g.aim.x, g.aim.y - 26, 15, '#ffd166', 'center', FONT2, 400); }
 }
 
+function drawHUDPort() {
+  UI = []; const g = G, s = g.active, V = view(), L = 10 + SA.l, Rr = SW - 10 - SA.r, top = 8 + SA.t;
+  // mørk bund bag knapperne, så terrænet ikke forstyrrer
+  const bg = ctx.createLinearGradient(0, SH - V.bot - 20, 0, SH); bg.addColorStop(0, 'rgba(15,17,11,0)'); bg.addColorStop(.25, 'rgba(15,17,11,.78)'); bg.addColorStop(1, 'rgba(15,17,11,.92)'); ctx.fillStyle = bg; ctx.fillRect(0, SH - V.bot - 20, SW, V.bot + 20);
+  const tg = ctx.createLinearGradient(0, 0, 0, V.top + 10); tg.addColorStop(0, 'rgba(15,17,11,.85)'); tg.addColorStop(1, 'rgba(15,17,11,0)'); ctx.fillStyle = tg; ctx.fillRect(0, 0, SW, V.top + 10);
+  // række 1: tid · navn + vind · øje · pause
+  const tcol = g.timer < 5 && g.phase === 'turn' ? '#ff6b6b' : '#fff';
+  panel(L, top, 52, 46, 10); T(g.phase === 'turn' ? Math.ceil(Math.max(0, g.timer)) + '' : g.phase === 'retreat' ? Math.ceil(g.retreat) + '' : '·', L + 26, top + 24, 24, tcol, 'center', FONT2, 400);
+  const nx = L + 58, nw = Rr - 92 - nx; panel(nx, top, nw, 46, 10);
+  if (s) { const nm = (isCPU(g.turnTeam) ? 'Computer · ' : '') + s.navn; T(nm, nx + nw / 2, top + 14, 14, TEAMS[s.team].lys, 'center', FONT, 700); }
+  T('VIND', nx + 10, top + 33, 9, '#c9c0a8', 'left', FONT, 600); windBar(nx + 42, top + 29, nw - 54);
+  uiBtn('ov', Rr - 86, top, 40, 46, '', { hold: true }); ctx.strokeStyle = '#f2ead8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(Rr - 66, top + 23, 11, 7, 0, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.arc(Rr - 66, top + 23, 3, 0, 7); ctx.fillStyle = '#f2ead8'; ctx.fill(); g.overview = !!held.ov;
+  uiBtn('menu', Rr - 40, top, 40, 46, '❚❚', { fs: 13, fn: () => { scene = 'pause'; } });
+  // række 2: holdenes liv
+  const hp = [teamHP(0), teamHP(1)], max = settings.per * 100, hw = (Rr - L - 8) / 2;
+  [0, 1].forEach(t => { const x = t ? L + hw + 8 : L, y = top + 52; panel(x, y, hw, 26, 8); T(TEAMS[t].kort, x + 8, y + 13, 10, TEAMS[t].lys, 'left', FONT, 700); const bx = x + 70, bw = hw - 78; rr(bx, y + 8, bw, 10, 5); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fill(); rr(bx, y + 8, Math.max(2, bw * hp[t] / max), 10, 5); ctx.fillStyle = t ? '#e05a5a' : '#6fd08b'; ctx.fill(); });
+  if (g.msgT > 0 && s) { ctx.globalAlpha = Math.min(1, g.msgT * 2); ctx.font = `700 16px ${FONT}`; const w = Math.min(SW - 30, ctx.measureText(g.msg).width + 30); panel(SW / 2 - w / 2, V.top + 12, w, 34, 10, .75); T(g.msg, SW / 2, V.top + 29, 16, '#f2ead8', 'center', FONT, 700); ctx.globalAlpha = 1; }
+  // bund: hint + knapper
+  const human = !isCPU(g.turnTeam), by = SH - SA.b - 72;
+  if ((g.phase === 'turn' || g.phase === 'retreat') && human && s && s.alive) {
+    uiBtn('left', L, by, 54, 60, '◀', { hold: true, fs: 22 });
+    uiBtn('right', L + 60, by, 54, 60, '▶', { hold: true, fs: 22 });
+    if (g.phase === 'turn') uiBtn('jump', L + 120, by, 54, 60, '⤴', { fs: 22, fn: () => jump(s) });
+    if (g.phase === 'turn') {
+      const w = W_BY[g.weapon], am = g.ammo[g.turnTeam][w.id];
+      uiBtn('weap', Rr - 80, by, 80, 60, am === -1 ? '∞' : '×' + am, { icon: w.id, iconS: 26, fs: 11, fn: () => { scene = 'weapons'; } });
+      if (w.kind === 'place' || w.kind === 'heal') uiBtn('use', Rr - 158, by, 72, 60, 'BRUG', { fill: 'rgba(160,60,40,.85)', fs: 17, fn: useSpecial });
+      if (w.kind === 'ray' && g.shotsLeft) T('Skud 2', Rr - 122, by + 30, 13, '#ffd166');
+      T(w.navn, SW / 2, by - 44, 13, '#e9c46a', 'center', FONT, 700);
+      const hint = w.kind === 'target' ? 'Tryk på målet' : w.kind === 'ball' ? 'Træk bagud – slip for at skyde' : w.kind === 'ray' || w.kind === 'burst' ? 'Træk for at sigte – slip for at skyde' : w.kind === 'dig' ? 'Træk i den retning du vil grave' : 'Tryk BRUG';
+      if (!g.aim) { ctx.globalAlpha = .85; T(hint, SW / 2, by - 24, 12, '#f2ead8', 'center', FONT, 600); ctx.globalAlpha = 1; }
+    } else T('Løb væk!', SW / 2, by - 24, 16, '#ffd166', 'center', FONT2, 400);
+  } else if (isCPU(g.turnTeam) && g.phase === 'turn') T('Computeren sigter …', SW / 2, by + 30, 15, '#c9c0a8', 'center', FONT, 600);
+  if (g.aim && g.aim.pow > 0) { ctx.strokeStyle = 'rgba(255,209,102,.7)'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(g.aim.x0, g.aim.y0); ctx.lineTo(g.aim.x, g.aim.y); ctx.stroke(); ctx.setLineDash([]); ctx.beginPath(); ctx.arc(g.aim.x0, g.aim.y0, 8, 0, 7); ctx.strokeStyle = '#ffd166'; ctx.stroke(); if (W_BY[g.weapon].kind === 'ball') T(Math.round(g.aim.pow * 100) + ' %', g.aim.x, g.aim.y - 26, 15, '#ffd166', 'center', FONT2, 400); }
+}
+function fitT(t, x, y, size, maxW, col, font = FONT2, weight = 400) { ctx.font = `${weight} ${size}px ${font}`; const w = ctx.measureText(t).width; if (w > maxW) size *= maxW / w; T(t, x, y, size, col, 'center', font, weight); }
 // ---------- menuer ----------
 function bgMenu() {
   const gr = ctx.createLinearGradient(0, 0, 0, SH); gr.addColorStop(0, '#2c3324'); gr.addColorStop(1, '#151810'); ctx.fillStyle = gr; ctx.fillRect(0, 0, SW, SH);
@@ -655,45 +698,54 @@ function bgMenu() {
 }
 function sel(label, x, y, w, opts, val, onSet) { T(label, x, y - 12, 11, '#c9c0a8', 'left', FONT, 600); const bw = (w - (opts.length - 1) * 5) / opts.length; opts.forEach((o, i) => { const on = val === i; const b = button('opt' + label + i, x + i * (bw + 5), y, bw, 32, { fn: () => onSet(i) }); rr(b.x, b.y, bw, 32, 8); ctx.fillStyle = on ? '#c9a227' : 'rgba(242,234,216,.1)'; ctx.fill(); T(o, b.x + bw / 2, y + 16.5, 13, on ? '#1b1a12' : '#f2ead8', 'center', FONT, 700); }); }
 function drawMenu() {
-  UI = []; bgMenu();
-  T('SKYTTEGRAV', SW / 2, 54, Math.min(62, SW / 10), '#e9dcb8', 'center', FONT2, 400);
-  T('Turbaseret artilleri fra 2. verdenskrig', SW / 2, 92, 15, '#c9c0a8', 'center', FONT, 600);
-  // tilbage til spillehallen
-  const b = button('hal', SW - 196, 10, 184, 32, { fn: () => { location.href = 'https://seranodk.github.io/'; } }); rr(b.x, b.y, b.w, b.h, 16); ctx.fillStyle = 'rgba(242,234,216,.12)'; ctx.fill(); T('← Tilbage til spillehallen', b.x + b.w / 2, b.y + 16.5, 12, '#f2ead8', 'center', FONT, 600);
-  const cw = Math.min(560, SW - 40), cx = SW / 2 - cw / 2;
-  sel('BANE', cx, 128, cw, MAPS.map(m => m.navn).concat(['Tilfældig']), settings.map, i => { settings.map = i; saveSettings(); });
-  const half = (cw - 16) / 2;
-  sel('SOLDATER PR. HOLD', cx, 186, half, ['2', '3', '4'], settings.per - 2, i => { settings.per = i + 2; saveSettings(); });
-  sel('COMPUTERENS NIVEAU', cx + half + 16, 186, half, ['Let', 'Normal', 'Svær'], settings.level, i => { settings.level = i; saveSettings(); });
-  const m = MAPS[settings.map]; if (m) T(m.sub, SW / 2, 234, 12, '#a89f88', 'center', FONT, 600);
-  const by = SH - 118; const bw = Math.min(240, (cw - 16) / 2);
-  uiBtn('cpu', SW / 2 - bw - 8, by, bw, 50, 'MOD COMPUTEREN', { fill: '#6b7c3a', fs: 18, fn: () => { settings.mode = 'cpu'; saveSettings(); newGame(); } });
-  uiBtn('pvp', SW / 2 + 8, by, bw, 50, '2 SPILLERE', { fill: '#7c4a3a', fs: 18, fn: () => { settings.mode = '2p'; saveSettings(); newGame(); } });
-  uiBtn('snd', 12, 10, 44, 32, Snd.mute ? '🔇' : '🔊', { fs: 15, fn: () => Snd.setMute(!Snd.mute) });
-  T('v' + VERSION, 14, SH - 12, 10, 'rgba(242,234,216,.5)', 'left', FONT, 600);
+  UI = []; bgMenu(); const P = SH > SW, L = 12 + SA.l, Rr = SW - 12 - SA.r, top = 12 + SA.t;
+  uiBtn('snd', L, top, 44, 34, Snd.mute ? '🔇' : '🔊', { fs: 15, fn: () => Snd.setMute(!Snd.mute) });
+  const hb = button('hal', Rr - 190, top, 190, 34, { fn: () => { location.href = 'https://seranodk.github.io/'; } }); rr(hb.x, hb.y, hb.w, hb.h, 17); ctx.fillStyle = 'rgba(242,234,216,.12)'; ctx.fill(); T('← Tilbage til spillehallen', hb.x + hb.w / 2, hb.y + 17.5, 13, '#f2ead8', 'center', FONT, 600);
+  const cards = (x, y, w, cols, h) => { const opts = MAPS.map(m => [m.navn, m.sub]).concat([['Tilfældig', 'En ny bane hver gang']]); const cw = (w - (cols - 1) * 8) / cols;
+    opts.forEach(([n, sub], i) => { const bx = x + (i % cols) * (cw + 8), by = y + Math.floor(i / cols) * (h + 8), on = settings.map === i; button('map' + i, bx, by, cw, h, { fn: () => { settings.map = i; saveSettings(); } }); rr(bx, by, cw, h, 10); ctx.fillStyle = on ? 'rgba(201,162,39,.9)' : 'rgba(242,234,216,.09)'; ctx.fill(); if (on) { ctx.strokeStyle = '#f2d77a'; ctx.lineWidth = 1.5; ctx.stroke(); }
+      T(n, bx + 12, by + h / 2 - (h > 40 ? 8 : 0), 16, on ? '#1b1a12' : '#f2ead8', 'left', FONT, 700); if (h > 40) { ctx.font = `600 10.5px ${FONT}`; let ss = sub; while (ctx.measureText(ss).width > cw - 20 && ss.length > 4) ss = ss.slice(0, -2); if (ss !== sub) ss = ss.trim() + '…'; T(ss, bx + 12, by + h / 2 + 10, 10.5, on ? 'rgba(27,26,18,.75)' : '#a89f88', 'left', FONT, 600); } });
+    return y + Math.ceil(opts.length / cols) * (h + 8) - 8; };
+  const row = (label, x, y, w, opts, val, set) => { T(label, x, y, 11, '#c9c0a8', 'left', FONT, 600); const bw = (w - (opts.length - 1) * 6) / opts.length; opts.forEach((o, i) => { const on = val === i, bx = x + i * (bw + 6); button('o' + label + i, bx, y + 12, bw, 38, { fn: () => set(i) }); rr(bx, y + 12, bw, 38, 10); ctx.fillStyle = on ? '#c9a227' : 'rgba(242,234,216,.09)'; ctx.fill(); T(o, bx + bw / 2, y + 31.5, 15, on ? '#1b1a12' : '#f2ead8', 'center', FONT, 700); }); return y + 50; };
+  const setPer = i => { settings.per = i + 2; saveSettings(); }, setLvl = i => { settings.level = i; saveSettings(); };
+  if (P) {
+    const w = Math.min(420, Rr - L), x = SW / 2 - w / 2; let y = top + 92;
+    fitT('SKYTTEGRAV', SW / 2, y, 58, w, '#e9dcb8'); y += 40; T('Turbaseret artilleri fra 2. verdenskrig', SW / 2, y, 15, '#c9c0a8', 'center', FONT, 600); y += 40;
+    T('BANE', x, y, 11, '#c9c0a8', 'left', FONT, 600); y = cards(x, y + 12, w, 2, 52) + 24;
+    y = row('SOLDATER PR. HOLD', x, y, w, ['2', '3', '4'], settings.per - 2, setPer) + 22;
+    y = row('COMPUTERENS NIVEAU', x, y, w, ['Let', 'Normal', 'Svær'], settings.level, setLvl) + 26;
+    const by = Math.max(y, SH - SA.b - 140);
+    uiBtn('cpu', x, by, w, 56, 'MOD COMPUTEREN', { fill: '#6b7c3a', fs: 20, fn: () => { settings.mode = 'cpu'; saveSettings(); newGame(); } });
+    uiBtn('pvp', x, by + 66, w, 56, '2 SPILLERE', { fill: '#7c4a3a', fs: 20, fn: () => { settings.mode = '2p'; saveSettings(); newGame(); } });
+  } else {
+    fitT('SKYTTEGRAV', SW / 2, top + 44, 48, SW - 440, '#e9dcb8');
+    const gap = 24, cw = Math.min(380, (Rr - L - gap) / 2), x1 = SW / 2 - cw - gap / 2, x2 = SW / 2 + gap / 2; let y = top + 86;
+    T('BANE', x1, y, 11, '#c9c0a8', 'left', FONT, 600); cards(x1, y + 12, cw, 2, 40);
+    let y2 = row('SOLDATER PR. HOLD', x2, y, cw, ['2', '3', '4'], settings.per - 2, setPer) + 14; y2 = row('COMPUTERENS NIVEAU', x2, y2, cw, ['Let', 'Normal', 'Svær'], settings.level, setLvl) + 16;
+    const bw = (cw - 8) / 2; uiBtn('cpu', x2, y2, bw, 50, 'MOD COMPUTEREN', { fill: '#6b7c3a', fs: 15, fn: () => { settings.mode = 'cpu'; saveSettings(); newGame(); } }); uiBtn('pvp', x2 + bw + 8, y2, bw, 50, '2 SPILLERE', { fill: '#7c4a3a', fs: 15, fn: () => { settings.mode = '2p'; saveSettings(); newGame(); } });
+  }
+  T('v' + VERSION, L + 2, SH - 12 - SA.b, 10, 'rgba(242,234,216,.5)', 'left', FONT, 600);
 }
 function drawWeapons() {
   drawGame(); UI = []; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 0, SW, SH);
-  const cols = 6, bw = Math.min(96, (SW - 80) / cols), bh = 92, tw = cols * bw + (cols - 1) * 8, x0 = SW / 2 - tw / 2, y0 = Math.max(60, SH / 2 - bh - 24);
-  panel(x0 - 16, y0 - 42, tw + 32, bh * 2 + 8 + 80, 16, .88); T('VÆLG VÅBEN', x0, y0 - 22, 16, '#e9c46a', 'left', FONT2, 400);
+  const P = SH > SW, cols = P ? 3 : 6, rows = Math.ceil(WEAPONS.length / cols), bw = P ? (SW - 56) / 3 : Math.min(96, (SW - 80) / cols), bh = P ? 88 : 92, tw = cols * bw + (cols - 1) * 8, x0 = SW / 2 - tw / 2, y0 = Math.max(60 + SA.t, SH / 2 - rows * (bh + 8) / 2);
+  panel(x0 - 16, y0 - 42, tw + 32, bh * rows + 8 * (rows - 1) + 80, 16, .9); T('VÆLG VÅBEN', x0, y0 - 22, 16, '#e9c46a', 'left', FONT2, 400);
   button('bg', 0, 0, SW, SH, { fn: () => { scene = 'game'; } });
   uiBtn('x', x0 + tw - 34, y0 - 38, 34, 30, '✕', { fs: 15, fn: () => { scene = 'game'; } });
   WEAPONS.forEach((w, i) => { const x = x0 + (i % cols) * (bw + 8), y = y0 + Math.floor(i / cols) * (bh + 8); const am = G.ammo[G.turnTeam][w.id]; const on = G.weapon === w.id, empty = am === 0;
     const b = button('w' + i, x, y, bw, bh, { fn: () => { if (!empty) { G.weapon = w.id; G.shotsLeft = 0; scene = 'game'; } } }); rr(x, y, bw, bh, 12); ctx.fillStyle = on ? 'rgba(201,162,39,.3)' : 'rgba(242,234,216,.07)'; ctx.fill(); if (on) { ctx.strokeStyle = '#c9a227'; ctx.lineWidth = 2; ctx.stroke(); }
     ctx.globalAlpha = empty ? .3 : 1; drawWeaponIcon(w.id, x + bw / 2, y + 30, 34); T(w.navn, x + bw / 2, y + 62, 13, '#f2ead8', 'center', FONT, 700); T(am === -1 ? '∞' : am + '', x + bw / 2, y + 79, 12, am === -1 ? '#9fe0b0' : '#e9c46a', 'center', FONT, 700); ctx.globalAlpha = 1; });
-  const w = W_BY[G.weapon]; T(w.navn + ': ' + w.info, SW / 2, y0 + bh * 2 + 30, 13, '#c9c0a8', 'center', FONT, 600);
+  const w = W_BY[G.weapon]; fitT(w.navn + ': ' + w.info, SW / 2, y0 + rows * (bh + 8) + 14, 13, tw, '#c9c0a8', FONT, 600);
 }
 function drawPause() { drawGame(); UI = []; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, SW, SH); T('PAUSE', SW / 2, SH / 2 - 70, 40, '#e9dcb8', 'center', FONT2, 400);
   uiBtn('res', SW / 2 - 110, SH / 2 - 30, 220, 46, 'FORTSÆT', { fill: '#6b7c3a', fs: 18, fn: () => { scene = 'game'; } });
   uiBtn('quit', SW / 2 - 110, SH / 2 + 26, 220, 46, 'TIL MENUEN', { fs: 18, fn: () => { scene = 'menu'; Snd.stopAll(); } }); }
 function drawOver() { drawGame(); UI = []; const a = Math.min(1, G.overT * 1.5); ctx.fillStyle = `rgba(0,0,0,${.55 * a})`; ctx.fillRect(0, 0, SW, SH);
-  const w = G.winner; T(w < 0 ? 'UAFGJORT' : TEAMS[w].navn.toUpperCase() + ' VINDER!', SW / 2, SH / 2 - 60, 46, w < 0 ? '#e9dcb8' : TEAMS[w].lys, 'center', FONT2, 400);
+  const w = G.winner, P = SH > SW; fitT(w < 0 ? 'UAFGJORT' : TEAMS[w].navn.toUpperCase() + ' VINDER!', SW / 2, SH / 2 - 60, 46, SW - 40, w < 0 ? '#e9dcb8' : TEAMS[w].lys);
   if (w >= 0) { const left = G.soldiers.filter(s => s.team === w && s.alive); T(left.length + ' soldat' + (left.length === 1 ? '' : 'er') + ' overlevede · ' + G.turnNo + ' ture', SW / 2, SH / 2 - 18, 15, '#f2ead8', 'center', FONT, 600); }
-  uiBtn('again', SW / 2 - 230, SH / 2 + 20, 220, 48, 'SPIL IGEN', { fill: '#6b7c3a', fs: 18, fn: () => newGame() });
-  uiBtn('menu2', SW / 2 + 10, SH / 2 + 20, 220, 48, 'MENU', { fs: 18, fn: () => { scene = 'menu'; Snd.stopAll(); } }); }
+  uiBtn('again', P ? SW / 2 - 110 : SW / 2 - 230, SH / 2 + 20, 220, 48, 'SPIL IGEN', { fill: '#6b7c3a', fs: 18, fn: () => newGame() });
+  uiBtn('menu2', P ? SW / 2 - 110 : SW / 2 + 10, P ? SH / 2 + 78 : SH / 2 + 20, 220, 48, 'MENU', { fs: 18, fn: () => { scene = 'menu'; Snd.stopAll(); } }); }
 function draw() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  if (SH > SW) { ctx.fillStyle = '#1b1e14'; ctx.fillRect(0, 0, SW, SH); T('Vend telefonen', SW / 2, SH / 2 - 10, 26, '#e9dcb8', 'center', FONT2, 400); T('Skyttegrav spilles på langs', SW / 2, SH / 2 + 22, 15, '#c9c0a8'); ctx.save(); ctx.translate(SW / 2, SH / 2 - 90); ctx.rotate(Math.sin(menuT * 2) * .6 - .3); ctx.strokeStyle = '#e9dcb8'; ctx.lineWidth = 3; rr(-18, -30, 36, 60, 6); ctx.stroke(); ctx.restore(); UI = []; return; }
   if (scene === 'menu') drawMenu(); else if (scene === 'game') drawGame(); else if (scene === 'weapons') drawWeapons(); else if (scene === 'pause') drawPause(); else if (scene === 'over') drawOver();
 }
 requestAnimationFrame(loop);
