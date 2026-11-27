@@ -92,12 +92,6 @@
    "navn": "Kutter",
    "genre": "Simulation",
    "beskrivelse": "Sejl ud fra Hirtshals, find fisken med ekkoloddet og sæt trawlen. Trods stormen, sælg på auktionen og byg din kutter større."
-  },
-  {
-   "repo": "curling",
-   "navn": "Curling",
-   "genre": "Sport",
-   "beskrivelse": "Curling i en flot arena. Sigt med skippens kost, vælg vægt og rotation, og fej stenen helt ind til knappen."
   }
  ],
  "skaermbilleder": {
