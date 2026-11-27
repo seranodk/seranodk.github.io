@@ -1,135 +1,141 @@
 {
- "bruger": "seranodk",
- "statistik": "seranodk",
- "skjul": [],
- "spil": [
-  {
-   "repo": "handbold",
-   "navn": "Håndbold",
-   "genre": "Håndbold",
-   "beskrivelse": "Hurtig håndbold ovenfra med finter, skud og redninger. Spil venskabskamp, EM eller en hel sæson i Herreligaen."
-  },
-  {
-   "repo": "Sensible",
-   "navn": "Sensible",
-   "genre": "Fodbold",
-   "beskrivelse": "Klassisk fodbold ovenfra med høj fart og store mål. Vælg dit hold fra Europas bedste ligaer, eller udfordr en ven."
-  },
-  {
-   "repo": "Formel1",
-   "navn": "Formel 1",
-   "genre": "Racerløb",
-   "beskrivelse": "Sæt dig bag rattet i en hel Formel 1-sæson. Kæmp om sejren i Monaco, Spa og om natten i Singapore og Las Vegas."
-  },
-  {
-   "repo": "Ishockey",
-   "navn": "Ishockey",
-   "genre": "Ishockey",
-   "beskrivelse": "Hurtigt og hårdt retro-ishockey. Før dit hold gennem DM-slutspillet eller hele vejen til Stanley Cup."
-  },
-  {
-   "repo": "Brikker",
-   "navn": "Brikker",
-   "genre": "Arkade",
-   "beskrivelse": "Smadr muren, fang bonusserne og ryd banen. Otte runder klassisk arkade-action i neon, retro eller papir."
-  },
-  {
-   "repo": "Labyrint",
-   "navn": "Labyrint",
-   "genre": "Arkade",
-   "beskrivelse": "Spis alle prikkerne, før jægerne fanger dig. En ny labyrint hver gang, i fem størrelser og fem flotte temaer."
-  },
-  {
-   "repo": "Tennis",
-   "navn": "Tennis",
-   "genre": "Tennis",
-   "beskrivelse": "Retro-tennis med kameraet bag banen. Server, lob og smash dig til sejren på grus, græs og hardcourt."
-  },
-  {
-   "repo": "Flipgame",
-   "navn": "Vendespil",
-   "genre": "Huskespil",
-   "beskrivelse": "Vend kortene og find de ens par. Et hyggeligt huskespil for børn fra 4 år, alene eller sammen med en voksen."
-  },
-  {
-   "repo": "Maskiner",
-   "navn": "Maskiner",
-   "genre": "Landbrug",
-   "beskrivelse": "Høst kornet, pløj marken og byg et hus. Kør mejetærsker, traktor, gummiged, kran og lastbil, lige til små hænder."
-  },
-  {
-   "repo": "Bilspil",
-   "navn": "Racer",
-   "genre": "Bilræs",
-   "beskrivelse": "Vælg din drømmebil og kør om kap mod hele feltet. Fuld fart på flotte baner, og nemt nok til de yngste kørere."
-  },
-  {
-   "repo": "Jagerfly",
-   "navn": "Jagerfly",
-   "genre": "Action",
-   "beskrivelse": "Flyv over hav og øer, og skyd fjenderne ned. Lås nye jagerfly op gennem 14 baner fyldt med action."
-  },
-  {
-   "repo": "minigolf",
-   "navn": "Minigolf",
-   "genre": "Minigolf",
-   "beskrivelse": "Træk, sigt og slå. 20 baner med 18 huller hver, så der altid venter et nyt hul-i-ét på dig."
-  },
-  {
-   "repo": "fodboldgolf",
-   "navn": "Fodboldgolf",
-   "genre": "Fodboldgolf",
-   "beskrivelse": "Spark bolden fra start til hul på færrest mulige spark. Lob over bunkerne, skru uden om træerne og læs vinden."
-  },
-  {
-   "repo": "billard",
-   "navn": "Billard",
-   "genre": "Billard",
-   "beskrivelse": "Pool med rigtig kuglefysik. Spil 8-ball eller 9-ball mod computeren eller en ven, med kraft og effekt på køballen."
-  },
-  {
-   "repo": "kutter",
-   "navn": "Kutter",
-   "genre": "Simulation",
-   "beskrivelse": "Sejl ud fra Hirtshals, find fisken med ekkoloddet og sæt trawlen. Trods stormen, sælg på auktionen og byg din kutter større."
+  "bruger": "seranodk",
+  "statistik": "seranodk",
+  "skjul": [],
+  "spil": [
+    {
+      "repo": "handbold",
+      "navn": "Håndbold",
+      "genre": "Håndbold",
+      "beskrivelse": "Hurtig håndbold ovenfra med finter, skud og redninger. Spil venskabskamp, EM eller en hel sæson i Herreligaen."
+    },
+    {
+      "repo": "Sensible",
+      "navn": "Sensible",
+      "genre": "Fodbold",
+      "beskrivelse": "Klassisk fodbold ovenfra med høj fart og store mål. Vælg dit hold fra Europas bedste ligaer, eller udfordr en ven."
+    },
+    {
+      "repo": "Formel1",
+      "navn": "Formel 1",
+      "genre": "Racerløb",
+      "beskrivelse": "Sæt dig bag rattet i en hel Formel 1-sæson. Kæmp om sejren i Monaco, Spa og om natten i Singapore og Las Vegas."
+    },
+    {
+      "repo": "Ishockey",
+      "navn": "Ishockey",
+      "genre": "Ishockey",
+      "beskrivelse": "Hurtigt og hårdt retro-ishockey. Før dit hold gennem DM-slutspillet eller hele vejen til Stanley Cup."
+    },
+    {
+      "repo": "Brikker",
+      "navn": "Brikker",
+      "genre": "Arkade",
+      "beskrivelse": "Smadr muren, fang bonusserne og ryd banen. Otte runder klassisk arkade-action i neon, retro eller papir."
+    },
+    {
+      "repo": "Labyrint",
+      "navn": "Labyrint",
+      "genre": "Arkade",
+      "beskrivelse": "Spis alle prikkerne, før jægerne fanger dig. En ny labyrint hver gang, i fem størrelser og fem flotte temaer."
+    },
+    {
+      "repo": "Tennis",
+      "navn": "Tennis",
+      "genre": "Tennis",
+      "beskrivelse": "Retro-tennis med kameraet bag banen. Server, lob og smash dig til sejren på grus, græs og hardcourt."
+    },
+    {
+      "repo": "Flipgame",
+      "navn": "Vendespil",
+      "genre": "Huskespil",
+      "beskrivelse": "Vend kortene og find de ens par. Et hyggeligt huskespil for børn fra 4 år, alene eller sammen med en voksen."
+    },
+    {
+      "repo": "Maskiner",
+      "navn": "Maskiner",
+      "genre": "Landbrug",
+      "beskrivelse": "Høst kornet, pløj marken og byg et hus. Kør mejetærsker, traktor, gummiged, kran og lastbil, lige til små hænder."
+    },
+    {
+      "repo": "Bilspil",
+      "navn": "Racer",
+      "genre": "Bilræs",
+      "beskrivelse": "Vælg din drømmebil og kør om kap mod hele feltet. Fuld fart på flotte baner, og nemt nok til de yngste kørere."
+    },
+    {
+      "repo": "Jagerfly",
+      "navn": "Jagerfly",
+      "genre": "Action",
+      "beskrivelse": "Flyv over hav og øer, og skyd fjenderne ned. Lås nye jagerfly op gennem 14 baner fyldt med action."
+    },
+    {
+      "repo": "minigolf",
+      "navn": "Minigolf",
+      "genre": "Minigolf",
+      "beskrivelse": "Træk, sigt og slå. 20 baner med 18 huller hver, så der altid venter et nyt hul-i-ét på dig."
+    },
+    {
+      "repo": "fodboldgolf",
+      "navn": "Fodboldgolf",
+      "genre": "Fodboldgolf",
+      "beskrivelse": "Spark bolden fra start til hul på færrest mulige spark. Lob over bunkerne, skru uden om træerne og læs vinden."
+    },
+    {
+      "repo": "billard",
+      "navn": "Billard",
+      "genre": "Billard",
+      "beskrivelse": "Pool med rigtig kuglefysik. Spil 8-ball eller 9-ball mod computeren eller en ven, med kraft og effekt på køballen."
+    },
+    {
+      "repo": "kutter",
+      "navn": "Kutter",
+      "genre": "Simulation",
+      "beskrivelse": "Sejl ud fra Hirtshals, find fisken med ekkoloddet og sæt trawlen. Trods stormen, sælg på auktionen og byg din kutter større."
+    },
+    {
+      "repo": "lufthavn",
+      "navn": "Aalborg Tårn",
+      "genre": "Simulation",
+      "beskrivelse": "Vær flyveleder i Aalborg Lufthavn, bygget efter den rigtige plan: landinger, afkørsler, standpladser, klargøring, pushback, taxi og start."
+    }
+  ],
+  "skaermbilleder": {
+    "Bilspil": {
+      "klik": [
+        "#goBtn"
+      ],
+      "taster": [
+        "ArrowUp"
+      ],
+      "ventetid": 4500,
+      "liggende": true
+    },
+    "handbold": {
+      "klik": [
+        "#startBtn"
+      ],
+      "ventetid": 4000,
+      "udsnit": 0
+    },
+    "Jagerfly": {
+      "klik": [
+        "#start"
+      ],
+      "taster": [
+        "Space"
+      ],
+      "ventetid": 6000,
+      "liggende": true
+    },
+    "Maskiner": {
+      "klik": [
+        ".card[data-m=\"combine\"]"
+      ],
+      "taster": [
+        "ArrowUp"
+      ],
+      "ventetid": 4000
+    }
   }
- ],
- "skaermbilleder": {
-  "Bilspil": {
-   "klik": [
-    "#goBtn"
-   ],
-   "taster": [
-    "ArrowUp"
-   ],
-   "ventetid": 4500,
-   "liggende": true
-  },
-  "handbold": {
-   "klik": [
-    "#startBtn"
-   ],
-   "ventetid": 4000,
-   "udsnit": 0
-  },
-  "Jagerfly": {
-   "klik": [
-    "#start"
-   ],
-   "taster": [
-    "Space"
-   ],
-   "ventetid": 6000,
-   "liggende": true
-  },
-  "Maskiner": {
-   "klik": [
-    ".card[data-m=\"combine\"]"
-   ],
-   "taster": [
-    "ArrowUp"
-   ],
-   "ventetid": 4000
-  }
- }
 }

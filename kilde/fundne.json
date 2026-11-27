@@ -351,5 +351,8 @@
       "sha": "8656afb3cd4920ca46c95dc19d4e31c1a2f817f5"
     },
     "version": "1.5"
+  },
+  "lufthavn": {
+    "version": "0.1"
   }
 }
