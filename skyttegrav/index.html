@@ -27,7 +27,7 @@ const SND_DATA={"expl": "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2
 <script>
 'use strict';
 // ================= SKYTTEGRAV =================
-const VERSION = '0.2';
+const VERSION = '0.3';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 let DPR = 1, SW = 844, SH = 390;
 function resize() { DPR = Math.min(window.devicePixelRatio || 1, 3); SW = window.innerWidth; SH = window.innerHeight; cv.width = SW * DPR; cv.height = SH * DPR; cv.style.width = SW + 'px'; cv.style.height = SH + 'px'; }
@@ -500,7 +500,7 @@ function update(dt) {
   let tx = s ? s.x : WW / 2, ty = s ? s.y - 40 : 380;
   if (g.proj.length) { tx = g.proj[0].x; ty = g.proj[0].y; } else if (g.plane) { tx = g.plane.x; ty = 200; }
   else if (g.phase === 'resolve') { const mv = g.soldiers.find(o => o.alive && !o.ground); if (mv) { tx = mv.x; ty = mv.y - 30; } }
-  const V = view(); const zFull = Math.min(SW / WW, (SH - V.top - V.bot) / WH), zNorm = V.P ? SW / 410 : SH / 420;
+  const V = view(); const zFull = Math.min(SW / WW, (SH - V.top - V.bot) / WH), zNorm = V.P ? SW / 640 : SH / 560;
   const z = g.overview ? zFull : zNorm; g.cam.z = lerp(g.cam.z, z, Math.min(1, dt * 6));
   const halfW = SW / 2 / g.cam.z, above = V.cy / g.cam.z, below = (SH - V.cy - V.bot) / g.cam.z;
   if (g.overview) { tx = WW / 2; ty = WH / 2; }

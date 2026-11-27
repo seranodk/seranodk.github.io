@@ -3,6 +3,9 @@ Turbaseret artilleri fra 2. verdenskrig, inspireret af Worms. To hold (Allierede
 
 **Spil:** https://seranodk.github.io/skyttegrav/
 
+## Version 0.3
+- Kameraet er zoomet mere ud som standard, så man ser omkring en tredjedel af banen (hold øjet nede for at se det hele)
+
 ## Version 0.2
 - Spilles nu med telefonen stående (virker stadig på langs)
 - Ny, ryddelig menu: banerne som kort i to kolonner, ingen tekst oven i hinanden
