@@ -3,6 +3,13 @@ Pool med rigtig kuglefysik, set oppefra på en stående telefon.
 
 **Spil:** https://seranodk.github.io/billard/
 
+## Version 0.3
+- Ny Klubhus-grafik: bord i egetræ med årer, perlemors-diamanter, messingringe om lommerne og tre lamper der kaster lys på klædet
+- Kuglerne spejler alle tre lamper, og klædets farve ses svagt i undersiden
+- Vælg klæde: grøn, blå eller vinrød
+- Score-bjælke som i TV med stilling ("først til 3") når I er to
+- Bordet vipper svagt som et TV-kamera, mens kuglerne ruller
+
 ## Version 0.2
 - Rettet: spillet frøs, når en kamp var slut
 - Kuglerne er nu rigtige 3D-kugler, hvor tal og striber ruller med
