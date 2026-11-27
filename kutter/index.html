@@ -10,7 +10,7 @@
 <title>Kutter</title>
 <meta name="spil:navn" content="Kutter">
 <meta name="spil:genre" content="Simulation">
-<meta name="description" content="Sejl ud fra Hirtshals, find fisken med ekkoloddet og sæt trawlen. Kæmp mod storm og is, sælg fangsten på auktionen og opgradér din kutter gennem en hel sæson.">
+<meta name="description" content="Sejl ud fra Hirtshals over et stort hav, find fiskepladserne og brug ekkoloddet til at se, hvor meget fisk der er. Kæmp mod storm og is, sælg fangsten på auktionen og opgradér din kutter gennem en hel sæson.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Signika:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -27,7 +27,7 @@ const SND_DATA={"engine": "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTG
 <script>
 'use strict';
 // ================= KUTTER =================
-const VERSION = '0.1';
+const VERSION = '0.2';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 let DPR = 1, SW = 844, SH = 390, SA = { l: 0, r: 0, t: 0, b: 0 };
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'; document.body.appendChild(saEl);
@@ -52,16 +52,6 @@ const Snd = { ctx: null, buf: {}, mute: store.get('mute', false), loops: {},
 
 // ---------- verden ----------
 // x i px: 100 px = 1 sømil-ish km. Havnen ligger ved x=0, havet går mod højre (vest).
-const SEA_LEN = 12600, KM = 100;
-const ZONES = [
-  { navn: 'Hirtshals Havn', a: -400, b: 300 },
-  { navn: 'Kystnært', a: 300, b: 1200 },
-  { navn: 'Jyske Rev', a: 1200, b: 3600 },
-  { navn: 'Skagerrak-renden', a: 3600, b: 6600 },
-  { navn: 'Nordsøen', a: 6600, b: 10400 },
-  { navn: 'Doggerbanke', a: 10400, b: SEA_LEN + 400 }
-];
-const zoneAt = x => ZONES.find(z => x >= z.a && x < z.b) || ZONES[ZONES.length - 1];
 const SPECIES = {
   sild: { navn: 'Sild', pris: 6, col: '#b9c8d6', pel: true, d: [6, 35] },
   makrel: { navn: 'Makrel', pris: 12, col: '#6fa3a0', pel: true, d: [4, 25] },
@@ -72,46 +62,17 @@ const SPECIES = {
 };
 const SP_KEYS = Object.keys(SPECIES);
 let SEED = 1; function srnd() { SEED = (SEED * 16807) % 2147483647; return (SEED - 1) / 2147483646; }
-function depthAt(x) { // havdybde i meter
-  const n = Math.sin(x * .0021) * 4 + Math.sin(x * .0067 + 1) * 3 + Math.sin(x * .019 + 2) * 1.5;
-  if (x < 300) return 8;
-  if (x < 1200) return lerp(10, 24, (x - 300) / 900) + n;
-  if (x < 3600) return 30 + Math.sin(x * .004) * 9 + n;
-  if (x < 6600) { const t = (x - 3600) / 3000; return 45 + Math.sin(t * PI) * 50 + n; }
-  if (x < 10400) return 52 + Math.sin(x * .0012) * 10 + n;
-  return 30 + Math.sin(x * .002) * 5 + n;
-}
-function genSea(day) {
-  SEED = 1000 + day * 7919; const schools = [], rocks = [], wrecks = [];
-  const add = (sp, x, kg) => { const s = SPECIES[sp]; const bot = depthAt(x); let d; if (s.bund) d = bot - 2; else if (s.pel) d = rnd(s.d[0], Math.min(s.d[1], bot - 6)); else d = clamp(bot + rnd(s.d[0], s.d[1]), 6, bot - 3); schools.push({ sp, x, d, kg, w: 60 + kg / 40, h: s.bund ? 4 : 5 + kg / 900, vx: s.pel ? rnd(-12, 12) : rnd(-3, 3), ph: srnd() * 6, kg0: kg }); };
-  for (let x = 500; x < SEA_LEN; x += 150 + srnd() * 220) {
-    const z = zoneAt(x).navn; let pool;
-    if (z === 'Kystnært') pool = ['rodspaette', 'sild', 'torsk'];
-    else if (z === 'Jyske Rev') pool = ['torsk', 'torsk', 'kuller', 'rodspaette', 'sild'];
-    else if (z === 'Skagerrak-renden') pool = ['hummer', 'hummer', 'kuller', 'sild', 'makrel'];
-    else if (z === 'Nordsøen') pool = ['sild', 'sild', 'makrel', 'makrel', 'torsk', 'kuller'];
-    else pool = ['rodspaette', 'rodspaette', 'torsk', 'makrel', 'sild'];
-    const sp = pool[(srnd() * pool.length) | 0]; const far = x / SEA_LEN;
-    const kg = (SPECIES[sp].pel ? 1500 + srnd() * 3500 : SPECIES[sp].bund ? 300 + srnd() * 900 : 600 + srnd() * 1600) * (0.6 + far * .9) * (sp === 'hummer' ? .35 : 1);
-    if (srnd() < (x < 1200 ? .35 : .7)) add(sp, x, kg);
-  }
-  for (let x = 1300; x < 3500; x += 120 + srnd() * 300) if (srnd() < .55) rocks.push({ x, w: 20 + srnd() * 40, h: 2 + srnd() * 4 });
-  for (let x = 7000; x < SEA_LEN; x += 900 + srnd() * 1600) wrecks.push({ x, w: 70 });
-  return { schools, rocks, wrecks, reveal: new Float32Array(Math.ceil(SEA_LEN / 10) + 60) };
-}
-
-// ---------- opgraderinger ----------
 const UPG = {
   motor: { navn: 'Motor', lv: ['180 HK', '320 HK', '520 HK'], pris: [0, 140000, 380000], info: 'Højere fart og lavere forbrug' },
   tank: { navn: 'Dieseltank', lv: ['2.000 L', '3.200 L', '5.000 L'], pris: [0, 60000, 160000], info: 'Længere ture' },
   lastrum: { navn: 'Lastrum', lv: ['8 t', '14 t', '22 t'], pris: [0, 110000, 300000], info: 'Plads til mere fisk' },
-  trawl: { navn: 'Trawl', lv: ['Lille, 40 m', 'Stor, 70 m', 'Dybvands, 100 m'], pris: [0, 90000, 260000], info: 'Større net og dybere wire' },
-  ekkolod: { navn: 'Ekkolod', lv: ['Simpelt', 'Farve', 'Bredstråle'], pris: [0, 45000, 150000], info: 'Ser fisk og sten længere ude' },
+  trawl: { navn: 'Trawl', lv: ['Lille', 'Stor', 'Kæmpe'], pris: [0, 90000, 260000], info: 'Større net fanger hurtigere' },
+  ekkolod: { navn: 'Ekkolod', lv: ['Simpelt', 'Farve', 'Bredstråle'], pris: [0, 45000, 150000], info: 'Større ring og præcis mængde' },
   afiser: { navn: 'Afisning', lv: ['Ingen', 'Varmekabler', 'Fuld afisning'], pris: [0, 70000, 180000], info: 'Mindre is på dækket' }
 };
 const STAT = {
-  speed: l => [200, 236, 272][l.motor], burn: l => [16, 14, 12.5][l.motor], tank: l => [2000, 3200, 5000][l.tank], hold: l => [8000, 14000, 22000][l.lastrum],
-  netDepth: l => [40, 70, 100][l.trawl], netH: l => [6, 8, 11][l.trawl], netRate: l => [1, 1.5, 2.2][l.trawl], sonar: l => [70, 120, 190][l.ekkolod], deice: l => [0, 1.2, 3][l.afiser]
+  speed: l => [130, 150, 172][l.motor], burn: l => [16, 14, 12.5][l.motor], tank: l => [2000, 3200, 5000][l.tank], hold: l => [8000, 14000, 22000][l.lastrum],
+  netRate: l => [1, 1.5, 2.2][l.trawl], sonar: l => [150, 230, 330][l.ekkolod], deice: l => [0, 1.2, 3][l.afiser]
 };
 const DIESEL = 9.5, DAYS = 30, WEATHER = ['Rolig', 'Frisk', 'Kuling', 'Storm'], WICON = ['☀️', '⛅', '🌧️', '⛈️'];
 
@@ -124,89 +85,270 @@ function newCareer() {
 function rollWeather(day) { const winter = day > 12 ? 1 : 0; const r = Math.random(); let w = r < .3 - winter * .1 ? 0 : r < .65 - winter * .1 ? 1 : r < .9 ? 2 : 3; return w; }
 function tempFor(day) { return Math.round(6 - day * .45 + rnd(-1.5, 1.5)); }
 
-let T = null; // turen
+let T = null;
+// ================= HAVET SET OPPEFRA (Øresund 1943-stil) =================
+// Verden i pixels ved zoom 1. Hirtshals ligger nederst, Norge øverst til højre, Nordsøen mod vest.
+const WW = 5200, WH = 8200, HARBOR = { x: 3820, y: 0 }, KM = 100;
+const TAU = Math.PI * 2;
+function coastY(x) { // dansk kyst: land under denne linje
+  if (x < 2300) return WH + 400;
+  const t = (x - 2300) / (WW - 2300); return 7980 - t * 820 + Math.sin(x * .004) * 40 + Math.sin(x * .013) * 14 - Math.exp(-((x - 3820) ** 2) / 9000) * 40;
+}
+function norwayY(x) { if (x < 3300) return -400; const t = (x - 3300) / (WW - 3300); return t * 1500 + Math.sin(x * .006) * 60 + Math.sin(x * .021) * 20; }
+HARBOR.y = coastY(HARBOR.x) + 6; const MOUTH = () => ({ x: HARBOR.x, y: HARBOR.y - 110 });
+function isLand(x, y) { if (x < 0 || x > WW || y < 0 || y > WH) return true; if (y > coastY(x)) return true; if (y < norwayY(x)) return true; return false; }
+const ZONE_DEF = [
+  { navn: 'Doggerbanke', test: (x, y) => x < 1700 && y < 2000, col: 'rgba(255,209,102,', pool: ['rodspaette', 'rodspaette', 'torsk', 'makrel', 'sild'], rich: 1.5 },
+  { navn: 'Jyske Rev', test: (x, y) => x > 900 && x < 3300 && y > 5500 && y < 7500, col: 'rgba(110,200,120,', pool: ['torsk', 'torsk', 'kuller', 'rodspaette', 'sild'], rich: .85 },
+  { navn: 'Skagerrak-renden', test: (x, y) => x > 2900 && y < 6400, col: 'rgba(120,150,255,', pool: ['hummer', 'hummer', 'kuller', 'sild', 'makrel'], rich: 1.1 },
+  { navn: 'Nordsøen', test: () => true, col: 'rgba(90,190,220,', pool: ['sild', 'sild', 'makrel', 'makrel', 'torsk', 'kuller'], rich: 1.2 }
+];
+function zoneAt(x, y) { if (Math.hypot(x - HARBOR.x, y - HARBOR.y) < 500) return { navn: 'Hirtshals Havn', pool: [], rich: 0 }; if (coastY(x) - y < 450 && x > 2300) return { navn: 'Kystnært', pool: ['rodspaette', 'sild', 'torsk'], rich: .5, col: 'rgba(200,200,200,' }; return ZONE_DEF.find(z => z.test(x, y)); }
+function genSea(day) {
+  SEED = 1000 + day * 7919; const areas = [], schools = [], rocks = [], wrecks = [];
+  // fiskepladser: steder hvor der plejer at være fisk – mængden kendes først med ekkoloddet
+  let tries = 0; while (areas.length < 22 && tries < 2000) { tries++; const x = 250 + srnd() * (WW - 500), y = 250 + srnd() * (WH - 600); if (isLand(x, y) || Math.hypot(x - HARBOR.x, y - HARBOR.y) < 700) continue; const r = 220 + srnd() * 180; if (areas.some(a => Math.hypot(a.x - x, a.y - y) < a.r + r + 120)) continue; if (isLand(x - r, y) || isLand(x + r, y) || isLand(x, y - r) || isLand(x, y + r)) continue; const z = zoneAt(x, y); areas.push({ x, y, r, zone: z.navn, nr: areas.length + 1 }); }
+  for (const a of areas) { const z = zoneAt(a.x, a.y); const far = Math.hypot(a.x - HARBOR.x, a.y - HARBOR.y) / 8000; const n = 1 + Math.floor(srnd() * 4) - (srnd() < .25 ? 1 : 0);
+    for (let i = 0; i < n; i++) { const sp = z.pool[(srnd() * z.pool.length) | 0]; if (!sp) continue; const ang = srnd() * TAU, d = srnd() * a.r * .7; const s = SPECIES[sp];
+      let kg = (s.pel ? 1500 + srnd() * 3500 : s.bund ? 400 + srnd() * 1000 : 700 + srnd() * 1700) * (.5 + far * 1.1) * z.rich * (sp === 'hummer' ? .35 : 1);
+      schools.push({ sp, x: a.x + Math.cos(ang) * d, y: a.y + Math.sin(ang) * d, kg, kg0: kg, vx: s.pel ? rnd(-6, 6) : 0, vy: s.pel ? rnd(-6, 6) : 0, ph: srnd() * 6, seen: 0, est: null, area: a }); } }
+  // sten på Jyske Rev og vrag i Nordsøen – kun synlige på ekkoloddet
+  for (let i = 0; i < 70; i++) { const x = 900 + srnd() * 2400, y = 5500 + srnd() * 2000; if (!isLand(x, y)) rocks.push({ x, y, r: 14 + srnd() * 22, seen: 0 }); }
+  for (let i = 0; i < 14; i++) { const x = 200 + srnd() * 2600, y = 1800 + srnd() * 3600; if (!isLand(x, y)) wrecks.push({ x, y, r: 34, a: srnd() * 3, seen: 0 }); }
+  // andre fiskere
+  const boats = []; for (let i = 0; i < 7; i++) { const a = areas[(srnd() * areas.length) | 0]; if (a) boats.push({ x: a.x + rnd(-150, 150), y: a.y + rnd(-150, 150), ang: rnd(0, TAU), tgt: a, col: ['#2a5a8a', '#3c6e4f', '#6b4a2f', '#38475a', '#7a5b1e'][i % 5] }); }
+  return { areas, schools, rocks, wrecks, boats };
+}
+// ---------- turen ----------
 function startTrip() {
   const sea = genSea(S.day);
-  T = { x: 120, v: 0, thr: 0, dir: 1, net: null, hold: {}, holdKg: 0, ice: 0, w: S.forecast, temp: tempFor(S.day), clock: 4 * 60, t: 0, sea, cam: 0, msg: 'God tur! Find fisken med ekkoloddet', msgT: 3, home: false, homing: false, roll: 0, rollV: 0, stab: 100, parts: [], rain: [], flash: 0, warn: '', snagT: 0, netDmg: 0, waveT: 0, ended: false, lost: 0 };
-  for (let i = 0; i < 160; i++) T.rain.push({ x: Math.random() * SW, y: Math.random() * SH, s: Math.random() });
-  T.thr = 0; scene = 'sea'; Snd.play('horn', .6);
+  T = { x: HARBOR.x, y: HARBOR.y - 150, ang: -PI / 2, v: 0, thr: 0, steer: null, net: null, mode: 'bund', hold: {}, holdKg: 0, ice: 0, w: S.forecast, temp: tempFor(S.day), clock: 4 * 60, t: 0, sea,
+    cam: { x: HARBOR.x, y: HARBOR.y - 200 }, msg: 'God tur! Sejl ud til en fiskeplads og brug ekkoloddet', msgT: 3.5, homing: false, roll: 0, rollV: 0, stab: 100, parts: [], flash: 0, warn: '', snagT: 0, waveT: 0, ended: false, lost: 0, trail: [], gulls: [], ping: 0, map: false, lit: 1 };
+  for (let i = 0; i < 6; i++) T.gulls.push({ a: rnd(0, TAU), r: rnd(40, 110), s: rnd(.4, .9), h: rnd(0, 6) });
+  scene = 'sea'; Snd.play('horn', .6);
 }
 const holdMax = () => STAT.hold(S.lv);
-function netCatchKg() { return T.net ? T.net.kg : 0; }
+const knots = v => v / 13;
+function view() { const P = SH > SW; return { P, top: P ? 128 + SA.t : 70, bot: P ? 150 + SA.b : 96, z: P ? SW / 430 : SH / 470 }; }
 
-// ---------- havet: opdatering ----------
-const SURF = () => SH * .36; // havoverflade på skærmen
-const MPX = () => (SH - SURF() - 4) / 105; // pixels pr. meter dybde
 function update(dt) {
   menuT += dt; if (scene === 'harbor' || scene === 'auction' || scene === 'shop') { hbUpdate(dt); return; }
   if (scene !== 'sea') return;
-  const t = T; t.t += dt;
-  const speedMax = STAT.speed(S.lv) * (t.net ? .45 : 1) * (t.snagT > 0 ? .2 : 1);
-  if (t.homing) { t.thr = 1; t.dir = -1; }
-  const target = t.thr * speedMax * t.dir; t.v = lerp(t.v, target, Math.min(1, dt * (t.homing ? 1.5 : .8)));
-  const timeScale = t.homing ? 4 : 1; const gdt = dt * timeScale;
-  t.x += t.v * gdt; if (t.x < 60) { t.x = 60; if (t.dir < 0) arriveHome(); }
-  if (t.x > SEA_LEN) { t.x = SEA_LEN; t.v = 0; }
+  const t = T; t.t += dt; const timeScale = t.homing ? 4 : 1, gdt = dt * timeScale;
+  // styring: joystick angiver kurs og gas, slipper man holder båden kurs og fart
+  if (t.homing) { const m = MOUTH(), tx = m.x - t.x, ty = m.y - t.y; t.tgtAng = Math.atan2(ty, tx); t.thr = 1; if (Math.hypot(tx, ty) < 70) { arriveHome(); return; } }
+  else if (t.steer) { t.tgtAng = t.steer.ang; t.thr = t.steer.mag; }
+  if (t.tgtAng != null) { let d = t.tgtAng - t.ang; while (d > PI) d -= TAU; while (d < -PI) d += TAU; t.ang += clamp(d, -1.6 * gdt, 1.6 * gdt); }
+  const vmax = STAT.speed(S.lv) * (t.net ? .5 : 1) * (t.snagT > 0 ? .2 : 1) * (1 - t.w * .06);
+  t.v = lerp(t.v, t.thr * vmax, Math.min(1, gdt * .7));
+  let nx = t.x + Math.cos(t.ang) * t.v * gdt, ny = t.y + Math.sin(t.ang) * t.v * gdt;
+  if (isLand(nx, ny) || isLand(nx + Math.cos(t.ang) * 30, ny + Math.sin(t.ang) * 30)) { if (t.v > 40) { t.msg = 'Pas på – land forude!'; t.msgT = 1.5; } t.v *= .3; nx = t.x; ny = t.y; }
+  t.x = nx; t.y = ny;
+  if (!t.homing && Math.hypot(t.x - MOUTH().x, t.y - MOUTH().y) < 90 && t.t > 8 && !t.ended) { arriveHome(); return; }
+  // spor bag båden til trawlen
+  t.trail.unshift([t.x, t.y]); if (t.trail.length > 400) t.trail.pop();
   // brændstof
   const burn = STAT.burn(S.lv) * (.08 + Math.pow(t.thr, 1.5)) * (t.net ? 1.7 : 1) * (1 + t.w * .12);
   S.fuel = Math.max(0, S.fuel - burn * gdt);
-  if (S.fuel <= 0 && !t.ended) { t.ended = true; t.tow = true; t.msg = 'Dieselen er sluppet op – du bliver slæbt i havn'; t.msgT = 3; setTimeout(() => arriveHome(true), 2500); }
+  if (S.fuel <= 0 && !t.ended) { t.ended = true; t.msg = 'Dieselen er sluppet op – du bliver slæbt i havn'; t.msgT = 3; setTimeout(() => arriveHome(true), 2500); }
   // ur
   t.clock += gdt * 3.2; if (t.clock > 23 * 60 && !t.homing && !t.ended) { t.homing = true; t.msg = 'Fiskeriet er slut for i dag – kurs mod havn'; t.msgT = 3; if (t.net) haulNet(true); }
-  // vejr kan tage til
   if (t.w < 3 && Math.random() < dt * .006) { t.w++; t.msg = 'Vinden tager til: ' + WEATHER[t.w]; t.msgT = 2.5; }
-  // bølger og krængning
+  // bølger, krængning, is og stabilitet
   const amp = [2, 5, 10, 17][t.w];
   t.waveT += dt; t.rollV += (-t.roll * 3 - t.rollV * 1.2 + Math.sin(t.waveT * 1.3) * amp * .02 + Math.sin(t.waveT * .7) * amp * .012) * dt; t.roll += t.rollV * dt * 5;
-  if (t.w >= 2 && Math.random() < dt * (t.w - 1) * .4 * (Math.abs(t.v) / 200 + .3)) { Snd.play('slam', .3 + t.w * .12, rnd(.85, 1.1)); for (let i = 0; i < 14; i++) t.parts.push({ x: t.x + rnd(40, 80) * t.dir, y: -rnd(5, 15), vx: rnd(-60, 60), vy: rnd(-160, -60), life: rnd(.5, 1), age: 0 }); if (t.temp < 1) t.ice += rnd(1.5, 3.5) * (1 - STAT.deice(S.lv) / 4); }
+  if (t.w >= 2 && Math.random() < dt * (t.w - 1) * .4 * (t.v / 160 + .3)) { Snd.play('slam', .3 + t.w * .12, rnd(.85, 1.1)); for (let i = 0; i < 14; i++) t.parts.push({ x: t.x + Math.cos(t.ang) * 30 + rnd(-10, 10), y: t.y + Math.sin(t.ang) * 30 + rnd(-10, 10), vx: rnd(-60, 60), vy: rnd(-60, 60), life: rnd(.4, .8), age: 0 }); if (t.temp < 1) t.ice += rnd(1.5, 3.5) * (1 - STAT.deice(S.lv) / 4); }
   t.ice = Math.max(0, t.ice - STAT.deice(S.lv) * dt * .4);
   t.stab = 100 - t.ice * 1.2 - (t.holdKg / holdMax()) * 18 - t.w * 9 - Math.abs(t.roll) * 30;
   if (t.stab < 0 && !t.ended) capsize();
-  if (t.stab < 25 && !t.ended) { t.warn = t.ice > 25 ? 'Hak isen væk!' : 'Båden er ustabil – sænk farten'; } else t.warn = '';
+  t.warn = t.stab < 25 && !t.ended ? (t.ice > 25 ? 'Hak isen væk!' : 'Båden er ustabil – sænk farten') : '';
   if (t.thunderT == null) t.thunderT = 5; if (t.w === 3) { t.thunderT -= dt; if (t.thunderT <= 0) { t.flash = .25; t.thunderT = rnd(6, 14); setTimeout(() => Snd.play('thunder', .7), 300); } } if (t.flash > 0) t.flash -= dt;
-  // ekkolod
-  const sr = STAT.sonar(S.lv), rv = t.sea.reveal; const i0 = Math.max(0, ((t.x - sr * 1.6) / 10) | 0), i1 = Math.min(rv.length - 1, ((t.x + sr * 1.6) / 10) | 0); for (let i = i0; i <= i1; i++) { const d = Math.abs(i * 10 - t.x) / sr; rv[i] = Math.max(rv[i], clamp(1.5 - d, 0, 1) ** .7); }
-  for (let i = 0; i < rv.length; i++) if (rv[i] > .35) rv[i] -= dt * .02;
-  t.pingT = (t.pingT || 0) - dt; if (t.pingT <= 0) { t.pingT = 2.2; Snd.play('ping', .12, .9); }
-  // stimer bevæger sig
-  for (const s of t.sea.schools) { s.x += s.vx * dt; s.ph += dt; }
+  // ekkolod: alt inden for ringen bliver set, og stimernes størrelse vurderes
+  const sr = STAT.sonar(S.lv); t.ping += dt; if (t.ping > 2.2) { t.ping = 0; Snd.play('ping', .12, .9); }
+  for (const s of t.sea.schools) { s.x += s.vx * dt; s.y += s.vy * dt; s.ph += dt; if (s.kg < 15) continue; const d = Math.hypot(s.x - t.x, s.y - t.y); if (d < sr + schoolR(s) * .5) { if (!s.seen) { s.seen = 1; Snd.play('ping', .25, 1.2); } s.est = estimate(s); } }
+  for (const r of t.sea.rocks.concat(t.sea.wrecks)) if (!r.seen && Math.hypot(r.x - t.x, r.y - t.y) < sr) r.seen = 1;
+  // andre fiskere sejler roligt mellem pladserne
+  for (const b of t.sea.boats) { const a = b.tgt; const d = Math.hypot(a.x - b.x, a.y - b.y); if (d < 60) b.tgt = t.sea.areas[(Math.random() * t.sea.areas.length) | 0]; const ta = Math.atan2(b.tgt.y - b.y, b.tgt.x - b.x); let dd = ta - b.ang; while (dd > PI) dd -= TAU; while (dd < -PI) dd += TAU; b.ang += clamp(dd, -.5 * dt, .5 * dt); const nx2 = b.x + Math.cos(b.ang) * 45 * dt, ny2 = b.y + Math.sin(b.ang) * 45 * dt; if (!isLand(nx2, ny2)) { b.x = nx2; b.y = ny2; } else b.ang += 1; }
   // trawl
-  if (t.net) {
-    const n = t.net; const maxD = Math.min(STAT.netDepth(S.lv), 100); const bot = depthAt(t.x - 140);
-    n.d = lerp(n.d, Math.min(n.target, maxD, bot - 1), Math.min(1, dt * .6)); n.x = t.x - 140 * t.dir;
-    n.bottom = n.d >= bot - 2.2;
-    const kn = Math.abs(t.v) / 20; const eff = kn < 1 ? kn * .4 : kn <= 4.5 ? 1 : Math.max(0, 1 - (kn - 4.5) * .35);
-    n.eff = eff;
+  if (t.net) { const n = t.net; const idx = Math.min(t.trail.length - 1, 46); const p = t.trail[idx] || [t.x, t.y]; n.x = lerp(n.x, p[0], Math.min(1, dt * 4)); n.y = lerp(n.y, p[1], Math.min(1, dt * 4));
+    const kn = knots(t.v); const eff = kn < 1 ? kn * .3 : kn <= 4.5 ? 1 : Math.max(0, 1 - (kn - 4.5) * .35); n.eff = eff;
     if (n.hauling) { n.haulT -= dt; if (n.haulT <= 0) finishHaul(); }
     else {
-      for (const s of t.sea.schools) { if (s.kg <= 1) continue; if (Math.abs(s.x - n.x) > s.w / 2 + 14) continue; const sp = SPECIES[s.sp];
-        const overlap = sp.bund ? (n.bottom ? 1 : 0) : Math.max(0, 1 - Math.abs(s.d - n.d) / (s.h / 2 + STAT.netH(S.lv) / 2));
-        if (overlap <= 0) continue; const take = Math.min(s.kg, 400 * STAT.netRate(S.lv) * eff * overlap * dt * Math.abs(t.v) / 80); s.kg -= take; n.kg += take; n.c[s.sp] = (n.c[s.sp] || 0) + take; }
-      // sten og vrag
-      if (n.bottom && t.snagT <= 0) { const hit = t.sea.rocks.find(r => Math.abs(r.x - n.x) < r.w / 2) || t.sea.wrecks.find(r => Math.abs(r.x - n.x) < r.w / 2); if (hit && Math.abs(t.v) > 20) { t.snagT = 1.5; n.dmg += 34; Snd.play('snag', .6); t.msg = n.dmg >= 100 ? 'Nettet er revet itu!' : 'Trawlen sidder fast – nettet tager skade'; t.msgT = 2.5; if (n.dmg >= 100) { const lose = n.kg * .7; n.kg -= lose; for (const k in n.c) n.c[k] *= .3; t.lost += lose; haulNet(true); } } }
+      for (const s of t.sea.schools) { if (s.kg <= 1) continue; const d = Math.hypot(s.x - n.x, s.y - n.y); const R = schoolR(s) + 14; if (d > R) continue; const sp = SPECIES[s.sp]; const match = (sp.bund || !sp.pel) === (t.mode === 'bund') ? 1 : .15;
+        const take = Math.min(s.kg, 420 * STAT.netRate(S.lv) * eff * match * (1 - d / R * .5) * dt); s.kg -= take; n.kg += take; n.c[s.sp] = (n.c[s.sp] || 0) + take; if (s.seen) s.est = estimate(s); n.inSchool = true; }
+      if (t.mode === 'bund' && t.snagT <= 0 && t.v > 20) { const hit = t.sea.rocks.find(r => Math.hypot(r.x - n.x, r.y - n.y) < r.r + 8) || t.sea.wrecks.find(r => Math.hypot(r.x - n.x, r.y - n.y) < r.r + 8); if (hit) { hit.seen = 1; t.snagT = 1.5; n.dmg += 34; Snd.play('snag', .6); t.msg = n.dmg >= 100 ? 'Nettet er revet itu!' : 'Trawlen sidder fast i ' + (t.sea.wrecks.includes(hit) ? 'et vrag' : 'sten') + ' – nettet tager skade'; t.msgT = 2.5; if (n.dmg >= 100) { const lose = n.kg * .7; n.kg -= lose; for (const k in n.c) n.c[k] *= .3; t.lost += lose; haulNet(true); } } }
     }
     Snd.loop('winch', n.hauling ? .4 : 0);
   } else Snd.loop('winch', 0);
   if (t.snagT > 0) t.snagT -= dt;
-  // advarsel om sten forude
-  t.rockAhead = !!(t.net && !t.net.hauling && (t.sea.rocks.concat(t.sea.wrecks)).find(r => { const dx = (r.x - t.net.x) * t.dir; return dx > 0 && dx < 260 && t.sea.reveal[(r.x / 10) | 0] > .3; }));
-  // partikler
-  for (const p of t.parts) { p.age += dt; p.vy += 500 * dt; p.x += p.vx * dt; p.y += p.vy * dt; } t.parts = t.parts.filter(p => p.age < p.life);
-  for (const r of t.rain) { r.y += (500 + r.s * 300) * dt; r.x -= (120 + t.w * 60) * dt; if (r.y > SH) { r.y = -10; r.x = Math.random() * SW * 1.3; } }
+  t.rockAhead = !!(t.net && !t.net.hauling && t.mode === 'bund' && t.sea.rocks.concat(t.sea.wrecks).find(r => r.seen && Math.hypot(r.x - t.x, r.y - t.y) < 160));
+  for (const p of t.parts) { p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt; } t.parts = t.parts.filter(p => p.age < p.life);
+  for (const g2 of t.gulls) { g2.a += dt * g2.s * (t.net ? 1.4 : 1); g2.h += dt * 9; }
   if (t.msgT > 0) t.msgT -= dt;
-  t.cam = lerp(t.cam, t.x + t.dir * SW * .12, Math.min(1, dt * 2));
-  // lyd
+  // kamera foran båden
+  const V = view(); const lead = Math.min(140, t.v * .9); const cx = t.x + Math.cos(t.ang) * lead, cy = t.y + Math.sin(t.ang) * lead;
+  t.cam.x = lerp(t.cam.x, cx, Math.min(1, dt * 2.5)); t.cam.y = lerp(t.cam.y, cy, Math.min(1, dt * 2.5));
+  const h = t.clock / 60; t.lit = h < 5 ? .15 : h < 7 ? lerp(.15, 1, (h - 5) / 2) : h < 18.5 ? 1 : h < 20.5 ? lerp(1, .15, (h - 18.5) / 2) : .15;
   Snd.loop('engine', .25 + t.thr * .4, .7 + t.thr * .45); Snd.loop('sea', .25 + t.w * .1); Snd.loop('wind', [.05, .15, .35, .55][t.w]); Snd.loop('rain', t.w >= 2 ? .25 + (t.w - 2) * .3 : 0);
 }
-function setNet() { if (T.net || T.homing) return; T.net = { x: T.x, d: 3, target: Math.min(20, STAT.netDepth(S.lv)), kg: 0, c: {}, dmg: 0, hauling: false, bottom: false, eff: 0 }; Snd.play('winch', .5); Snd.play('splash', .5); T.msg = 'Trawlen er ude – hold 2–4 knob'; T.msgT = 2.2; }
+const schoolR = s => 16 + Math.sqrt(Math.max(0, s.kg)) * .85;
+function estimate(s) { const lv = S.lv.ekkolod, kg = s.kg; if (lv === 0) return { txt: kg > 2500 ? 'Stor stime' : kg > 1000 ? 'Mellem stime' : 'Lille stime', sp: SPECIES[s.sp].pel ? 'Fisk i vandet' : 'Fisk ved bunden' };
+  if (lv === 1) { const lo = Math.max(.1, Math.floor(kg / 500) * .5), hi = lo + .5; return { txt: 'ca. ' + lo.toLocaleString('da-DK') + '–' + hi.toLocaleString('da-DK') + ' t', sp: SPECIES[s.sp].navn }; }
+  return { txt: ton(kg), sp: SPECIES[s.sp].navn }; }
+function setNet() { if (T.net || T.homing) return; const p = T.trail[20] || [T.x, T.y]; T.net = { x: p[0], y: p[1], kg: 0, c: {}, dmg: 0, hauling: false, eff: 0 }; Snd.play('winch', .5); Snd.play('splash', .5); T.msg = T.mode === 'bund' ? 'Bundtrawl ude – torsk, kuller, rødspætte og hummer. Hold 2–4 knob' : 'Flydetrawl ude – sild og makrel. Hold 2–4 knob'; T.msgT = 2.8; }
 function haulNet(force) { if (!T.net || T.net.hauling) return; T.net.hauling = true; T.net.haulT = force ? .5 : 3; Snd.play('winch', .6); }
 function finishHaul() {
   const n = T.net; T.net = null; const room = holdMax() - T.holdKg; let kg = n.kg;
   if (kg > room) { T.lost += kg - room; T.msg = 'Lastrummet er fuldt – ' + ton(kg - room) + ' fisk måtte smides ud'; T.msgT = 3; }
-  const f = Math.min(1, room / Math.max(1, kg)); for (const k in n.c) { T.hold[k] = (T.hold[k] || 0) + n.c[k] * f; } T.holdKg = Math.min(holdMax(), T.holdKg + kg);
-  if (kg > 1 && f >= 1) { T.msg = 'Halet ind: ' + ton(kg) + ' i lastrummet'; T.msgT = 2.5; } if (kg <= 1) { T.msg = 'Tomt net – prøv et andet sted'; T.msgT = 2; }
+  const f = Math.min(1, room / Math.max(1, kg)); for (const k in n.c) T.hold[k] = (T.hold[k] || 0) + n.c[k] * f; T.holdKg = Math.min(holdMax(), T.holdKg + kg);
+  if (kg > 1 && f >= 1) { const best = Object.keys(n.c).sort((a, b) => n.c[b] - n.c[a])[0]; T.msg = '+' + ton(kg) + ' ' + SPECIES[best].navn.toLowerCase() + ' i lastrummet'; T.msgT = 2.8; } if (kg <= 1) { T.msg = 'Tomt net – prøv et andet sted'; T.msgT = 2; }
   Snd.play('splash', .6, .8); S.netDmg = (S.netDmg || 0) + n.dmg;
 }
+function toggleMode() { if (T.net) { T.msg = 'Hal trawlen ind før du skifter'; T.msgT = 1.8; return; } T.mode = T.mode === 'bund' ? 'flyd' : 'bund'; T.msg = T.mode === 'bund' ? 'Bundtrawl: torsk, kuller, rødspætte, hummer – pas på sten og vrag' : 'Flydetrawl: sild og makrel i vandet'; T.msgT = 2.4; }
+function hakIs() { const t = T; t.ice = Math.max(0, t.ice - 4); Snd.play(Math.random() < .5 ? 'ice' : 'crack', .5, rnd(.9, 1.2)); for (let i = 0; i < 6; i++) t.parts.push({ x: t.x + rnd(-20, 20), y: t.y + rnd(-10, 10), vx: rnd(-80, 80), vy: rnd(-80, 80), life: .5, age: 0, ice: 1 }); }
+
+// ---------- tegning af havet ----------
+let waveTiles = null;
+function mkWaveTile(seed, n, alpha) { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); let s = seed; const r = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; g.lineCap = 'round';
+  for (let k = 0; k < n; k++) { const x = r() * 512, y = r() * 512, l = 16 + r() * 30; g.strokeStyle = `rgba(190,215,250,${alpha * (.35 + r() * .65)})`; g.lineWidth = 1.6 + r() * 1.6; g.beginPath(); for (const dx of [-512, 0, 512]) for (const dy of [-512, 0, 512]) { g.moveTo(x + dx - l / 2, y + dy); g.quadraticCurveTo(x + dx, y + dy - 5, x + dx + l / 2, y + dy); } g.stroke(); } return c; }
+function boatPath(len, wd) { ctx.beginPath(); ctx.moveTo(len / 2, 0); ctx.quadraticCurveTo(len * .22, -wd / 2, -len / 2, -wd / 2); ctx.lineTo(-len / 2, wd / 2); ctx.quadraticCurveTo(len * .22, wd / 2, len / 2, 0); ctx.closePath(); }
+function wakeFx(len, wd, f) { if (f < .05) return; ctx.strokeStyle = `rgba(225,240,255,${.12 + .3 * f})`; ctx.lineWidth = 1.6; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(len / 2 - 2, 0); ctx.quadraticCurveTo(len / 2 - 10, sd * wd * .45, -len * 1.2, sd * (wd * 1.4 + f * 10)); ctx.stroke(); } }
+function drawKutterTop(x, y, ang, lit, ice, f, roll) {
+  ctx.save(); ctx.translate(x + 4, y + 6); ctx.rotate(ang); boatPath(64, 22); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fill(); ctx.restore();
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang + roll * .05); wakeFx(64, 22, f);
+  if (f > .3) { ctx.fillStyle = `rgba(235,245,255,${.2 * f})`; for (let q = 0; q < 8; q++) { ctx.beginPath(); ctx.arc(-34 - q * 7, Math.sin(q * 3.1 + T.t * 9) * 4 * (1 + q * .2), 2 + q * .4, 0, TAU); ctx.fill(); } }
+  const k = lit; const mix = (a, b) => a.map((v, i) => Math.round(v * k + b[i] * (1 - k)));
+  boatPath(64, 22); ctx.fillStyle = `rgb(${mix([200, 16, 46], [70, 14, 24])})`; ctx.fill(); ctx.strokeStyle = 'rgba(230,240,255,.8)'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.save(); ctx.translate(-2, 0); boatPath(56, 16); ctx.fillStyle = `rgb(${mix([201, 180, 138], [70, 64, 52])})`; ctx.fill(); ctx.restore();
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; for (let q = -20; q <= 14; q += 5) ctx.fillRect(q, -7, 1, 14);
+  rr(6, -7, 14, 14, 2); ctx.fillStyle = `rgb(${mix([244, 241, 232], [110, 110, 106])})`; ctx.fill(); ctx.fillStyle = '#24384f'; ctx.fillRect(16, -5, 3, 10);
+  ctx.fillStyle = '#2d6a4f'; rr(-12, -6, 7, 12, 2); ctx.fill(); ctx.strokeStyle = '#ff9f1c'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(-30, -11); ctx.lineTo(-27, 0); ctx.lineTo(-30, 11); ctx.stroke();
+  ctx.fillStyle = '#ffb703'; for (let i = 0; i < 3; i++) ctx.fillRect(-3, -6 + i * 4, 4, 3);
+  if (ice > 2) { const a = clamp(ice / 50, .2, 1); ctx.fillStyle = `rgba(235,248,255,${.35 + a * .55})`; for (let i = 0; i < 8 + a * 12; i++) { ctx.beginPath(); ctx.arc(-26 + (i * 13) % 50, -8 + (i * 7) % 16, 2 + a * 2, 0, TAU); ctx.fill(); } }
+  // lanterner om natten
+  if (lit < .6) { ctx.fillStyle = '#ff3b3b'; ctx.beginPath(); ctx.arc(20, -9, 2, 0, TAU); ctx.fill(); ctx.fillStyle = '#3bff7a'; ctx.beginPath(); ctx.arc(20, 9, 2, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(12, 0, 2, 0, TAU); ctx.fill(); }
+  ctx.restore();
+}
+function drawOtherBoat(b) { ctx.save(); ctx.translate(b.x + 3, b.y + 4); ctx.rotate(b.ang); boatPath(40, 13); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fill(); ctx.restore();
+  ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.ang); wakeFx(40, 13, .4); boatPath(40, 13); ctx.fillStyle = b.col; ctx.fill(); ctx.strokeStyle = 'rgba(220,230,250,.6)'; ctx.lineWidth = .9; ctx.stroke(); ctx.fillStyle = '#e9e4d6'; ctx.fillRect(2, -4, 8, 8); if (T.lit < .6) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(6, 0, 2, 0, TAU); ctx.fill(); } ctx.restore(); }
+function drawSchool(s) { const sp = SPECIES[s.sp], r = schoolR(s), n = clamp(Math.round(s.kg / 80), 4, 46), a = s.seen ? .9 : 0; if (!a) return;
+  for (let i = 0; i < n; i++) { const th = i * 2.399 + s.ph * (sp.pel ? .35 : .08), rr2 = Math.sqrt((i + .5) / n) * r; const fx = s.x + Math.cos(th) * rr2, fy = s.y + Math.sin(th) * rr2 * .85; ctx.save(); ctx.translate(fx, fy); ctx.rotate(th + 1.5); ctx.globalAlpha = a * (.55 + ((i * 37) % 10) / 22); ctx.fillStyle = sp.col;
+    if (s.sp === 'hummer') { ctx.fillRect(-4, -1.2, 8, 2.4); ctx.fillRect(3, -2.6, 2.5, 1.6); ctx.fillRect(3, 1, 2.5, 1.6); } else if (s.sp === 'rodspaette') { ctx.beginPath(); ctx.ellipse(0, 0, 4.4, 2.4, 0, 0, TAU); ctx.fill(); }
+    else { ctx.beginPath(); ctx.ellipse(0, 0, 3.6, 1.2, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.moveTo(-3.2, 0); ctx.lineTo(-5.4, -1.4); ctx.lineTo(-5.4, 1.4); ctx.fill(); } ctx.restore(); }
+  ctx.globalAlpha = 1; if (sp.pel) for (let i = 0; i < 5; i++) { const q = (s.ph * 3 + i * 1.7) % 1; ctx.fillStyle = `rgba(255,255,255,${.6 * (1 - q)})`; ctx.beginPath(); ctx.arc(s.x + Math.cos(i * 2.1) * r * .7, s.y + Math.sin(i * 1.3) * r * .6, 1.2, 0, TAU); ctx.fill(); }
+  if (s.est) { ctx.font = `700 11px ${FONT}`; const t1 = s.est.sp + ' · ' + s.est.txt; const w = ctx.measureText(t1).width + 16; rr(s.x - w / 2, s.y - r - 26, w, 18, 9); ctx.fillStyle = 'rgba(6,14,28,.82)'; ctx.fill(); Tx(t1, s.x, s.y - r - 17, 11, '#cfeee0', 'center', FONT, 700); } }
+function drawLand(x0, y0, x1, y1) {
+  const cols = T.lit > .5 ? ['#5a7a4a', '#d9c79a'] : ['#1f2c22', '#3d3a30'];
+  // Danmark
+  ctx.beginPath(); ctx.moveTo(x0, WH + 50); for (let x = Math.max(2250, x0 - 20); x <= x1 + 20; x += 14) ctx.lineTo(x, coastY(x)); ctx.lineTo(x1 + 20, WH + 50); ctx.closePath(); ctx.fillStyle = cols[0]; ctx.fill();
+  ctx.strokeStyle = cols[1]; ctx.lineWidth = 14; ctx.beginPath(); for (let x = Math.max(2300, x0 - 20); x <= x1 + 20; x += 14) x === Math.max(2300, x0 - 20) ? ctx.moveTo(x, coastY(x) + 6) : ctx.lineTo(x, coastY(x) + 6); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2; ctx.beginPath(); for (let x = Math.max(2300, x0 - 20); x <= x1 + 20; x += 10) { const y = coastY(x) - 3 + Math.sin(x * .05 + T.t * 2) * 2; x === Math.max(2300, x0 - 20) ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke();
+  // Norge
+  ctx.beginPath(); ctx.moveTo(Math.max(3300, x0 - 20), -60); for (let x = Math.max(3300, x0 - 20); x <= Math.min(WW, x1 + 20); x += 14) ctx.lineTo(x, norwayY(x)); ctx.lineTo(Math.min(WW, x1 + 20), -60); ctx.closePath(); ctx.fillStyle = T.lit > .5 ? '#5d6b55' : '#1d2420'; ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 2; ctx.beginPath(); for (let x = Math.max(3300, x0 - 20); x <= Math.min(WW, x1 + 20); x += 12) { const y = norwayY(x) + 3; x === Math.max(3300, x0 - 20) ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke();
+  // Hirtshals havn: moler, huse og fyr
+  const hx = HARBOR.x, hy = HARBOR.y; ctx.fillStyle = '#8b8f8c'; ctx.save(); ctx.translate(hx, hy); ctx.fillRect(-150, -170, 16, 190); ctx.fillRect(134, -170, 16, 190); ctx.fillRect(-150, -170, 70, 16); ctx.fillRect(80, -170, 70, 16); ctx.fillStyle = 'rgba(255,209,102,.5)'; ctx.setLineDash([6, 8]); ctx.strokeStyle = 'rgba(255,209,102,.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, -110, 70, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+  for (let i = 0; i < 8; i++) { ctx.fillStyle = ['#e9c46a', '#c8102e', '#f4f1e8', '#457b9d', '#e76f51', '#f4f1e8', '#2a9d8f', '#e9c46a'][i]; ctx.fillRect(-120 + i * 30, 30, 24, 20); ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(-120 + i * 30, 44, 24, 6); }
+  ctx.fillStyle = '#f2f2f2'; ctx.beginPath(); ctx.arc(200, 30, 12, 0, TAU); ctx.fill(); ctx.fillStyle = '#c8102e'; ctx.beginPath(); ctx.arc(200, 30, 6, 0, TAU); ctx.fill(); ctx.restore();
+  Tx('Hirtshals', hx, hy + 80, 16, '#fff', 'center', FONT2, 400);
+  Tx('NORGE', 4500, 500, 30, 'rgba(255,255,255,.5)', 'center', FONT2, 400); Tx('DANMARK', 3300, 7900, 30, 'rgba(255,255,255,.5)', 'center', FONT2, 400);
+}
+function drawSea() {
+  const t = T, V = view(), z = V.z, cx = t.cam.x, cy = t.cam.y, vcy = (V.top + SH - V.bot) / 2;
+  const x0 = cx - SW / 2 / z, x1 = cx + SW / 2 / z, y0 = cy - vcy / z, y1 = cy + (SH - vcy) / z;
+  // havfarve efter tid og vejr
+  const day = t.lit, stormy = t.w >= 2; const top = stormy ? [30, 48, 64] : [29, 75, 102], bot = stormy ? [14, 26, 38] : [15, 46, 69], night = [8, 18, 30];
+  const mixc = (c) => c.map((v, i) => Math.round(v * day + night[i] * (1 - day)));
+  const g = ctx.createLinearGradient(0, 0, 0, SH); g.addColorStop(0, `rgb(${mixc(top)})`); g.addColorStop(1, `rgb(${mixc(bot)})`); ctx.fillStyle = g; ctx.fillRect(0, 0, SW, SH);
+  if (!waveTiles) waveTiles = [ctx.createPattern(mkWaveTile(11, 70, .2), 'repeat'), ctx.createPattern(mkWaveTile(23, 36, .28), 'repeat')];
+  [[0, 1, .5, 6 + t.w * 4, .75], [1, 1.25, .8, -9 - t.w * 5, .5 + t.w * .15]].forEach(([i, par, sc, sp, al]) => { const ts = 512 * sc; const ox = -(((cx * z * par + t.t * sp) % ts) + ts) % ts, oy = -(((cy * z * par) % ts) + ts) % ts; ctx.save(); ctx.translate(ox, oy); ctx.scale(sc, sc); ctx.globalAlpha = al; ctx.fillStyle = waveTiles[i]; ctx.fillRect(-ox / sc, -oy / sc, SW / sc + ts / sc + 2, SH / sc + ts / sc + 2); ctx.restore(); });
+  ctx.globalAlpha = 1;
+  if (t.w >= 2) { ctx.strokeStyle = 'rgba(235,245,255,.3)'; ctx.lineWidth = 2; const R2 = (k) => (Math.sin(k * 12.9898) * 43758.5453) % 1; for (let i = 0; i < 40 + t.w * 20; i++) { const x = ((R2(i) * 1000 + t.t * 40 * (1 + i % 3)) % (SW + 40) + SW + 40) % (SW + 40) - 20, y = ((R2(i + 99) * 1000 + cy * z * .2) % SH + SH) % SH; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 10, y - 4, x + 22, y); ctx.stroke(); } }
+  ctx.save(); ctx.translate(SW / 2, vcy); ctx.scale(z, z); ctx.translate(-cx, -cy);
+  // fiskepladser
+  for (const a of t.sea.areas) { if (a.x + a.r < x0 || a.x - a.r > x1 || a.y + a.r < y0 || a.y - a.r > y1) continue; const zc = zoneAt(a.x, a.y).col || 'rgba(200,200,200,'; ctx.fillStyle = zc + '.06)'; ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, TAU); ctx.fill(); ctx.setLineDash([10, 12]); ctx.lineDashOffset = -t.t * 6; ctx.strokeStyle = zc + '.45)'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.setLineDash([]);
+    Tx('Fiskeplads ' + a.nr, a.x, a.y - a.r - 14, 13, zc + '.85)', 'center', FONT, 700); }
+  // sten og vrag (kun dem ekkoloddet har set)
+  for (const r of t.sea.rocks) if (r.seen) { ctx.fillStyle = 'rgba(20,24,28,.55)'; ctx.beginPath(); ctx.ellipse(r.x, r.y, r.r, r.r * .7, .4, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1.2; ctx.stroke(); }
+  for (const w of t.sea.wrecks) if (w.seen) { ctx.save(); ctx.translate(w.x, w.y); ctx.rotate(w.a); ctx.globalAlpha = .55; boatPath(80, 20); ctx.fillStyle = '#141a1f'; ctx.fill(); ctx.globalAlpha = 1; ctx.restore(); Tx('Vrag', w.x, w.y - 26, 10, 'rgba(255,200,180,.8)', 'center', FONT, 700); }
+  for (const s of t.sea.schools) if (s.seen && s.x > x0 - 120 && s.x < x1 + 120 && s.y > y0 - 120 && s.y < y1 + 120) drawSchool(s);
+  // ekkolod-ring
+  const sr = STAT.sonar(S.lv); ctx.fillStyle = 'rgba(120,255,200,.05)'; ctx.beginPath(); ctx.arc(t.x, t.y, sr, 0, TAU); ctx.fill();
+  ctx.strokeStyle = 'rgba(140,255,210,.3)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(t.x, t.y, sr, 0, TAU); ctx.stroke();
+  const pr = t.ping / 2.2; ctx.strokeStyle = `rgba(140,255,210,${.45 * (1 - pr)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(t.x, t.y, sr * pr, 0, TAU); ctx.stroke();
+  const sw = t.t * 2.4; ctx.strokeStyle = 'rgba(140,255,210,.35)'; ctx.beginPath(); ctx.moveTo(t.x, t.y); ctx.lineTo(t.x + Math.cos(sw) * sr, t.y + Math.sin(sw) * sr); ctx.stroke();
+  drawLand(x0, y0, x1, y1);
+  for (const b of t.sea.boats) if (b.x > x0 - 60 && b.x < x1 + 60 && b.y > y0 - 60 && b.y < y1 + 60) drawOtherBoat(b);
+  // trawl: wirer, skovle og net
+  if (t.net) { const n = t.net, sx2 = t.x - Math.cos(t.ang) * 30, sy2 = t.y - Math.sin(t.ang) * 30; const na = Math.atan2(sy2 - n.y, sx2 - n.x); const px = -Math.sin(na), py = Math.cos(na);
+    ctx.strokeStyle = 'rgba(230,230,230,.75)'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(sx2 + px * 5, sy2 + py * 5); ctx.lineTo(n.x + px * 26, n.y + py * 26); ctx.moveTo(sx2 - px * 5, sy2 - py * 5); ctx.lineTo(n.x - px * 26, n.y - py * 26); ctx.stroke();
+    ctx.fillStyle = '#ff9f1c'; [1, -1].forEach(sd => { ctx.save(); ctx.translate(n.x + px * 26 * sd, n.y + py * 26 * sd); ctx.rotate(na); ctx.fillRect(-5, -3, 10, 6); ctx.restore(); });
+    ctx.save(); ctx.translate(n.x, n.y); ctx.rotate(na + PI); const fill = Math.min(1, n.kg / 6000);
+    ctx.fillStyle = 'rgba(200,220,240,.12)'; ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(90, -8); ctx.quadraticCurveTo(110, 0, 90, 8); ctx.lineTo(0, 24); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(220,235,250,.45)'; ctx.lineWidth = .8; for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(0, i * 8); ctx.lineTo(95, i * 2); ctx.stroke(); } for (let i = 1; i < 5; i++) { const x = i * 20, h2 = 24 - i * 4; ctx.beginPath(); ctx.moveTo(x, -h2); ctx.lineTo(x, h2); ctx.stroke(); }
+    if (fill > .02) { ctx.fillStyle = 'rgba(205,215,170,.85)'; ctx.beginPath(); ctx.ellipse(90, 0, 6 + fill * 18, 4 + fill * 8, 0, 0, TAU); ctx.fill(); }
+    ctx.strokeStyle = t.mode === 'bund' ? '#ffd166' : '#8fd3ff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(0, 24); ctx.stroke(); ctx.restore();
+    if (t.snagT > 0) { ctx.fillStyle = 'rgba(255,80,80,.5)'; ctx.beginPath(); ctx.arc(n.x, n.y, 18 + Math.sin(t.t * 20) * 5, 0, TAU); ctx.fill(); } }
+  drawKutterTop(t.x, t.y, t.ang, t.lit, t.ice, clamp(t.v / 160, 0, 1), t.roll);
+  for (const p of t.parts) { ctx.fillStyle = p.ice ? `rgba(220,240,255,${1 - p.age / p.life})` : `rgba(240,250,255,${.8 * (1 - p.age / p.life)})`; ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, TAU); ctx.fill(); }
+  // måger om båden (flere når trawlen er ude)
+  if (t.lit > .4 && t.w < 3) for (let i = 0; i < (t.net ? 6 : 3); i++) { const g2 = t.gulls[i]; const gx = t.x + Math.cos(g2.a) * g2.r - (t.net ? Math.cos(t.ang) * 60 : 0), gy = t.y + Math.sin(g2.a) * g2.r * .7 - (t.net ? Math.sin(t.ang) * 60 : 0), fl = Math.sin(g2.h) * 3; ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(gx + 14, gy + 24, 6, 2, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(gx - 9, gy + fl); ctx.quadraticCurveTo(gx - 4, gy - 5, gx, gy); ctx.quadraticCurveTo(gx + 4, gy - 5, gx + 9, gy + fl); ctx.stroke(); }
+  ctx.restore();
+  // nat: mørke med lys om båden, fyrtårnets stråle
+  if (t.lit < .95) { const dark = (1 - t.lit) * .85; const bx = (t.x - cx) * z + SW / 2, by = (t.y - cy) * z + vcy; const gd = ctx.createRadialGradient(bx, by, 30 * z, bx, by, 240 * z); gd.addColorStop(0, `rgba(255,214,140,${.1 * (1 - t.lit)})`); gd.addColorStop(.3, `rgba(2,6,14,${dark * .4})`); gd.addColorStop(1, `rgba(2,6,14,${dark})`); ctx.fillStyle = gd; ctx.fillRect(0, 0, SW, SH);
+    const lx = (HARBOR.x + 200 - cx) * z + SW / 2, ly = (HARBOR.y + 30 - cy) * z + vcy, la = t.t * .6; ctx.save(); ctx.translate(lx, ly); ctx.rotate(la); const lb = ctx.createLinearGradient(0, 0, 900 * z, 0); lb.addColorStop(0, `rgba(255,245,200,${.4 * (1 - t.lit)})`); lb.addColorStop(1, 'rgba(255,245,200,0)'); ctx.fillStyle = lb; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(900 * z, -110 * z); ctx.lineTo(900 * z, 110 * z); ctx.fill(); ctx.restore(); }
+  if (t.w >= 2) { ctx.strokeStyle = 'rgba(200,215,235,.45)'; ctx.lineWidth = 1.1; ctx.beginPath(); for (let i = 0; i < 120 + t.w * 80; i++) { const x = ((i * 97.3 + t.t * 420) % (SW + 60)) - 30, y = ((i * 53.7 + t.t * 900) % (SH + 40)) - 20; ctx.moveTo(x, y); ctx.lineTo(x - 7, y + 16); } ctx.stroke(); }
+  if (t.temp < 0 && t.w >= 1) { ctx.fillStyle = 'rgba(255,255,255,.75)'; for (let i = 0; i < 80; i++) { const x = ((i * 71.3 + t.t * 30 + Math.sin(t.t + i) * 20) % SW + SW) % SW, y = ((i * 41.7 + t.t * 60) % SH); ctx.beginPath(); ctx.arc(x, y, 1.4, 0, TAU); ctx.fill(); } }
+  if (t.flash > 0) { ctx.fillStyle = `rgba(220,235,255,${t.flash})`; ctx.fillRect(0, 0, SW, SH); }
+}
+function drawMiniMap(x, y, w, h, big) {
+  const t = T, sx = v => x + v / WW * w, sy = v => y + v / WH * h; rr(x, y, w, h, 10); ctx.fillStyle = 'rgba(6,14,28,.88)'; ctx.fill(); ctx.strokeStyle = '#1f3558'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.save(); rr(x, y, w, h, 10); ctx.clip();
+  ctx.fillStyle = '#3f5a3c'; ctx.beginPath(); ctx.moveTo(sx(2250), sy(WH)); for (let X = 2250; X <= WW; X += 80) ctx.lineTo(sx(X), sy(coastY(X))); ctx.lineTo(sx(WW), sy(WH)); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(sx(3300), sy(0)); for (let X = 3300; X <= WW; X += 80) ctx.lineTo(sx(X), sy(norwayY(X))); ctx.lineTo(sx(WW), sy(0)); ctx.fill();
+  if (big) { [['Doggerbanke', 800, 900], ['Nordsøen', 1300, 3600], ['Skagerrak', 4100, 3200], ['Jyske Rev', 2100, 6500]].forEach(([n, X, Y]) => Tx(n, sx(X), sy(Y), 12, 'rgba(255,255,255,.55)', 'center', FONT, 700)); }
+  for (const a of t.sea.areas) { const zc = zoneAt(a.x, a.y).col || 'rgba(200,200,200,'; const seenKg = t.sea.schools.filter(s => s.area === a && s.seen).reduce((q, s) => q + s.kg, 0); ctx.fillStyle = zc + (seenKg > 0 ? '.75)' : '.35)'); ctx.beginPath(); ctx.arc(sx(a.x), sy(a.y), Math.max(3, a.r / WW * w), 0, TAU); ctx.fill(); if (big) Tx(a.nr + (seenKg > 0 ? ' · ' + (S.lv.ekkolod >= 2 ? ton(seenKg) : 'fisk') : ''), sx(a.x), sy(a.y), 10, '#fff', 'center', FONT, 700); }
+  ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(sx(HARBOR.x), sy(HARBOR.y), big ? 5 : 3, 0, TAU); ctx.fill();
+  ctx.save(); ctx.translate(sx(t.x), sy(t.y)); ctx.rotate(t.ang); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(6, 0); ctx.lineTo(-4, -4); ctx.lineTo(-4, 4); ctx.fill(); ctx.restore();
+  ctx.restore(); if (big) Tx('Tryk for at lukke', x + w / 2, y + h - 14, 11, '#9fb3d6');
+}
+function drawSeaHUD() {
+  UI = []; const t = T, V = view(), L = 10 + SA.l, Rr = SW - 10 - SA.r, top = 8 + SA.t, B = SH - SA.b - 10;
+  if (t.map) { const mw = Math.min(SW - 30, (SH - 60) * WW / WH), mh = mw * WH / WW; const mx = SW / 2 - mw / 2, my = SH / 2 - mh / 2; ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(0, 0, SW, SH); drawMiniMap(mx, my, mw, mh, true); button('mapclose', 0, 0, SW, SH, () => { t.map = false; }); return; }
+  // top: last, diesel, sted/tid, penge, pause
+  const tw = Rr - L - 48; panel(L, top, tw, 56, 14, .82);
+  Tx('Last', L + 12, top + 15, 10, '#9fb3d6', 'left', FONT, 700); bar(L + 12, top + 24, tw * .27, 8, t.holdKg / holdMax(), '#3ddc97'); Tx(ton(t.holdKg) + ' / ' + ton(holdMax()), L + 12, top + 43, 10, '#fff', 'left', FONT, 800);
+  const dx = L + 22 + tw * .27; const fp = S.fuel / STAT.tank(S.lv); Tx('Diesel', dx, top + 15, 10, '#9fb3d6', 'left', FONT, 700); bar(dx, top + 24, tw * .27, 8, fp, fp < .25 ? '#ff4d5e' : '#ffd166'); Tx(Math.round(S.fuel) + ' L', dx, top + 43, 10, '#fff', 'left', FONT, 800);
+  const hh = Math.floor(t.clock / 60) % 24, mm = Math.floor(t.clock % 60); Tx(zoneAt(t.x, t.y).navn + ' · ' + String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0'), L + tw - 10, top + 17, 11.5, '#fff', 'right', FONT, 700); Tx(WICON[t.w] + ' ' + WEATHER[t.w] + ' · ' + t.temp + '°', L + tw - 10, top + 40, 11, '#cfe0ff', 'right', FONT, 600);
+  ubtn('pause', Rr - 40, top, 40, 56, '❚❚', '#3b5068', '#1e2d40', () => { scene = 'pause'; }, 14);
+  // række 2: fart, trawltype, stabilitet
+  const y2 = top + 62; panel(L, y2, 120, 30, 10, .8); Tx(knots(t.v).toFixed(1).replace('.', ',') + ' knob', L + 12, y2 + 15, 14, '#fff', 'left', FONT2, 400);
+  if (t.net) { panel(L + 126, y2, Rr - L - 126, 30, 10, .8); const n = t.net; bar(L + 136, y2 + 11, (Rr - L - 126) * .45, 8, n.kg / 6000, '#3ddc97'); Tx(n.hauling ? 'Hales ind …' : ton(n.kg) + ' · ' + (n.eff > .8 ? 'god fart' : knots(t.v) > 4.5 ? 'for hurtigt' : 'for langsomt'), Rr - 10, y2 + 15, 11, n.hauling ? '#9fe0ff' : n.eff > .8 ? '#3ddc97' : '#ff9aa2', 'right', FONT, 700); }
+  else if (t.ice > 3 || t.stab < 60) { panel(L + 126, y2, Rr - L - 126, 30, 10, .8); Tx('Stabilitet', L + 136, y2 + 15, 10, '#9fb3d6', 'left', FONT, 700); bar(L + 196, y2 + 11, Rr - L - 216, 8, t.stab / 100, t.stab < 25 ? '#ff4d5e' : t.stab < 50 ? '#ffd166' : '#3ddc97'); }
+  let wy = y2 + 50; if (t.warn) { Tx('⚠ ' + t.warn, SW / 2, wy, 15, '#ffd166', 'center', FONT2, 400); wy += 22; } if (t.rockAhead) Tx('⚠ Sten eller vrag tæt på – pas på trawlen', SW / 2, wy, 13, '#ff9aa2', 'center', FONT2, 400);
+  if (t.msgT > 0 && t.msg) { ctx.globalAlpha = Math.min(1, t.msgT * 2); ctx.font = `700 13px ${FONT}`; const w = Math.min(SW - 24, ctx.measureText(t.msg).width + 28); panel(SW / 2 - w / 2, V.top + 30, w, 32, 16, .82); Tx(t.msg, SW / 2, V.top + 46, 13, '#fff', 'center', FONT, 700); ctx.globalAlpha = 1; }
+  if (t.homing) { panel(SW / 2 - 120, B - 50, 240, 40, 20, .8); Tx('Sejler hjem til Hirtshals …', SW / 2, B - 30, 15, '#fff', 'center', FONT2, 400); return; }
+  // bund: kort, joystick, knapper
+  const mw = V.P ? 92 : 80, mh = mw * 1.25; button('map', L, B - mh, mw, mh, () => { t.map = true; }); drawMiniMap(L, B - mh, mw, mh, false);
+  const ax = Rr - 46, ay = B - 46; const big = !t.net ? ['SÆT TRAWL', '#ffcf7a', '#e07a00', setNet] : !t.net.hauling ? ['HAL IND', '#7fe0b0', '#13895a', () => haulNet(false)] : null;
+  if (big) { button('act', ax - 44, ay - 44, 88, 88, big[3]); btnRound(ax, ay, 42, big[0], big[1], big[2]); }
+  ubtn('mode', Rr - 112, B - 140, 112, 36, t.mode === 'bund' ? 'BUNDTRAWL' : 'FLYDETRAWL', t.mode === 'bund' ? '#c9a227' : '#4aa3e6', t.mode === 'bund' ? '#7a5b10' : '#1d4f80', toggleMode, 12);
+  ubtn('home', Rr - 112, B - 182, 112, 36, '⌂ SEJL HJEM', '#cfd8dc', '#607d8b', () => { if (t.net) haulNet(false); t.homing = true; }, 12);
+  if (t.ice > 3) ubtn('ice', SW / 2 - 60, B - 140, 120, 44, 'HAK IS', '#bfe9ff', '#2f7fb5', hakIs, 15);
+  // joystick
+  if (t.steer) { ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.beginPath(); ctx.arc(t.steer.ox, t.steer.oy, 52, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.beginPath(); ctx.arc(t.steer.ox + Math.cos(t.steer.ang) * t.steer.mag * 52, t.steer.oy + Math.sin(t.steer.ang) * t.steer.mag * 52, 22, 0, TAU); ctx.fill(); }
+  else if (t.t < 12) { ctx.globalAlpha = .75; Tx('Træk på skærmen for at styre – slip, så holder båden kurs og fart', SW / 2, B - 200 - (V.P ? 0 : -150), 12, '#cfe0ff'); ctx.globalAlpha = 1; }
+  // gas-ring om kompasset
+  const gx = SW / 2, gy = B - 34; ctx.strokeStyle = 'rgba(255,255,255,.15)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(gx, gy, 26, PI * .75, PI * 2.25); ctx.stroke(); ctx.strokeStyle = t.net ? (knots(t.v) >= 2 && knots(t.v) <= 4.5 ? '#3ddc97' : '#ff9aa2') : '#ffd166'; ctx.beginPath(); ctx.arc(gx, gy, 26, PI * .75, PI * .75 + PI * 1.5 * t.thr); ctx.stroke(); Tx('GAS', gx, gy + 1, 10, '#cfe0ff', 'center', FONT, 700);
+}
+function btnRound(x, y, r, label, c1, c2) { const g = ctx.createRadialGradient(x - r * .3, y - r * .4, r * .1, x, y, r); g.addColorStop(0, c1); g.addColorStop(1, c2); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.arc(x, y + 4, r, 0, TAU); ctx.fill(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 3; ctx.stroke(); Tx(label, x, y + 1, label.length > 7 ? 12 : 14, '#fff', 'center', FONT2, 400); }
+// joystick: træk hvor som helst (ikke på knapper)
+let stickId = null;
+cv.addEventListener('pointerdown', e => { if (scene !== 'sea' || !T || T.homing || T.map) return; if (hitUI(e.clientX, e.clientY)) return; stickId = e.pointerId; T.steer = { ox: e.clientX, oy: e.clientY, ang: T.ang, mag: T.thr }; });
+cv.addEventListener('pointermove', e => { if (e.pointerId !== stickId || !T || !T.steer) return; const dx = e.clientX - T.steer.ox, dy = e.clientY - T.steer.oy, d = Math.hypot(dx, dy); if (d > 8) { T.steer.ang = Math.atan2(dy, dx); T.steer.mag = clamp((d - 8) / 52, 0, 1); } if (d > 60) { T.steer.ox = e.clientX - dx / d * 60; T.steer.oy = e.clientY - dy / d * 60; } });
+const stickUp = e => { if (e.pointerId !== stickId) return; stickId = null; if (T && T.steer) { T.tgtAng = T.steer.ang; T.thr = T.steer.mag; T.steer = null; } }; cv.addEventListener('pointerup', stickUp); cv.addEventListener('pointercancel', stickUp);
+addEventListener('keydown', e => { if (scene !== 'sea' || !T || T.homing) return; if (e.key === 'ArrowUp') T.thr = clamp(T.thr + .1, 0, 1); if (e.key === 'ArrowDown') T.thr = clamp(T.thr - .1, 0, 1); if (e.key === 'ArrowLeft') T.tgtAng = (T.tgtAng ?? T.ang) - .3; if (e.key === 'ArrowRight') T.tgtAng = (T.tgtAng ?? T.ang) + .3; if (e.key === ' ') { if (!T.net) setNet(); else haulNet(false); } });
+
 function capsize() { T.ended = true; T.capsized = true; Snd.play('slam', 1, .7); Snd.play('thunder', .6); scene = 'capsize'; capT = 0; }
 let capT = 0;
 function arriveHome(towed) {
@@ -234,18 +376,13 @@ function sellLot() { const l = au.lots[au.i]; if (!l || l.sold) return; l.sold =
 function finishAuction() { S.money += au.total - au.repair; S.earned += au.total; S.lastSale = { total: au.total, tow: au.tow, repair: au.repair }; if (au.total > 60000) Snd.play('applause', .6); scene = 'harbor'; hb = { t: 0 }; nextDay(); }
 function buyFuel() { const need = STAT.tank(S.lv) - S.fuel; const can = Math.min(need, Math.max(0, S.money) / DIESEL); if (can <= 1) return; S.fuel += can; S.money -= can * DIESEL; Snd.play('cash', .5); }
 function buyUpg(k) { const u = UPG[k], l = S.lv[k]; if (l >= 2) return; const p = u.pris[l + 1]; if (S.money < p) return; S.money -= p; S.lv[k]++; if (k === 'tank') { } Snd.play('cash', .7); }
-
 // ---------- input ----------
 let UI = [], ptr = {}, held = {};
 function button(id, x, y, w, h, fn, hold) { UI.push({ id, x, y, w, h, fn, hold }); }
 function hitUI(x, y) { for (let i = UI.length - 1; i >= 0; i--) { const b = UI[i]; if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) return b; } return null; }
-cv.addEventListener('pointerdown', e => { e.preventDefault(); Snd.unlock(); const b = hitUI(e.clientX, e.clientY); if (!b) return; ptr[e.pointerId] = b; if (b.hold) { held[b.id] = true; if (b.id === 'thr') thrMove(e.clientY); } else if (b.fn) b.fn(); }, { passive: false });
-cv.addEventListener('pointermove', e => { const b = ptr[e.pointerId]; if (b && b.id === 'thr') thrMove(e.clientY); });
+cv.addEventListener('pointerdown', e => { e.preventDefault(); Snd.unlock(); const b = hitUI(e.clientX, e.clientY); if (!b) return; ptr[e.pointerId] = b; if (b.hold) held[b.id] = true; else if (b.fn) b.fn(); }, { passive: false });
 const upE = e => { const b = ptr[e.pointerId]; delete ptr[e.pointerId]; if (b && b.hold) held[b.id] = false; }; cv.addEventListener('pointerup', upE); cv.addEventListener('pointercancel', upE);
 document.addEventListener('gesturestart', e => e.preventDefault());
-function thrMove(y) { const b = UI.find(u => u.id === 'thr'); if (!b || !T || T.homing) return; T.thr = clamp(1 - (y - b.y - 14) / (b.h - 28), 0, 1); if (T.thr < .04) T.thr = 0; }
-addEventListener('keydown', e => { if (scene !== 'sea' || T.homing) return; if (e.key === 'ArrowUp') T.thr = clamp(T.thr + .1, 0, 1); if (e.key === 'ArrowDown') T.thr = clamp(T.thr - .1, 0, 1); if (e.key === 'ArrowLeft') T.dir = -1; if (e.key === 'ArrowRight') T.dir = 1; });
-
 // ---------- tegning: hjælpere ----------
 function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
 function Tx(t, x, y, size, col = '#fff', align = 'center', font = FONT, weight = 600) { ctx.font = `${weight} ${size}px ${font}`; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fillText(t, x + 1, y + 1.5); ctx.fillStyle = col; ctx.fillText(t, x, y); }
@@ -270,105 +407,6 @@ function kutterShape(x, y, sc, tilt, dir, ice, net) {
 }
 
 // ---------- tegning: havet ----------
-function skyCols(clock, w) { const h = clock / 60; let top, bot; if (h < 5.5) { top = '#1b2440'; bot = '#4b4f6b'; } else if (h < 7.5) { top = '#f29e6b'; bot = '#ffd9a8'; } else if (h < 18) { top = '#6fa7cf'; bot = '#d6ebf6'; } else if (h < 20) { top = '#e0875c'; bot = '#f7c99a'; } else { top = '#141b33'; bot = '#3a3f5c'; } if (w >= 2) { top = '#39424f'; bot = '#7b8794'; } if (w === 3) { top = '#1a2230'; bot = '#3a4658'; } return [top, bot]; }
-function waveY(wx, t, amp) { return Math.sin(wx * .012 + t * 1.6) * amp + Math.sin(wx * .031 - t * 1.1) * amp * .45; }
-function drawSea() {
-  const t = T, surf = SURF(), mpx = MPX(), cam = t.cam, amp = [2, 5, 10, 17][t.w], night = t.clock < 330 || t.clock > 1200;
-  const wx = sx => sx - SW / 2 + cam, scr = x => x - cam + SW / 2;
-  const [c1, c2] = skyCols(t.clock, t.w); let g = ctx.createLinearGradient(0, 0, 0, surf); g.addColorStop(0, c1); g.addColorStop(1, c2); ctx.fillStyle = g; ctx.fillRect(0, 0, SW, surf + 20);
-  if (night) { ctx.fillStyle = 'rgba(255,255,255,.7)'; for (let i = 0; i < 40; i++) ctx.fillRect((i * 97) % SW, (i * 53) % (surf * .7), 1.5, 1.5); }
-  else if (t.w < 2) { const h = t.clock / 60; const sx = SW * (h - 5) / 15; ctx.fillStyle = 'rgba(255,240,200,.9)'; ctx.beginPath(); ctx.arc(sx, surf * .9 - Math.sin((h - 5) / 15 * PI) * surf * .7, 22, 0, 7); ctx.fill(); }
-  // skyer
-  for (let i = 0; i < 6; i++) { const x = ((i * 230 - cam * .1 + t.t * (4 + t.w * 6)) % (SW + 300) + SW + 300) % (SW + 300) - 150; ctx.fillStyle = t.w >= 2 ? 'rgba(30,38,50,.55)' : 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.ellipse(x, 30 + (i % 3) * 20, 80 + t.w * 20, 16 + t.w * 4, 0, 0, 7); ctx.fill(); }
-  // land / havn ved x<300
-  const hx = scr(-200); if (hx > -400) { ctx.fillStyle = '#8aa0a8'; ctx.beginPath(); ctx.moveTo(hx - 600, surf); ctx.lineTo(hx - 600, surf - 40); ctx.lineTo(hx + 300, surf - 30); ctx.lineTo(hx + 420, surf); ctx.fill();
-    ctx.fillStyle = '#f2f2f2'; ctx.fillRect(hx + 200, surf - 90, 14, 60); ctx.fillStyle = '#c8102e'; ctx.fillRect(hx + 200, surf - 78, 14, 7); ctx.fillRect(hx + 200, surf - 58, 14, 7); ctx.fillStyle = night ? '#fff3b0' : '#ffe08a'; ctx.beginPath(); ctx.arc(hx + 207, surf - 94, 7, 0, 7); ctx.fill();
-    for (let i = 0; i < 8; i++) { ctx.fillStyle = ['#e9c46a', '#c8102e', '#f4f1e8', '#457b9d', '#e76f51', '#f4f1e8', '#2a9d8f', '#e9c46a'][i]; ctx.fillRect(hx - 300 + i * 26, surf - 52, 22, 18); ctx.fillStyle = '#5b4636'; ctx.beginPath(); ctx.moveTo(hx - 302 + i * 26, surf - 52); ctx.lineTo(hx - 289 + i * 26, surf - 62); ctx.lineTo(hx - 276 + i * 26, surf - 52); ctx.fill(); }
-    ctx.fillStyle = '#6c757d'; ctx.fillRect(hx + 60, surf - 6, 300, 8); }
-  // undervand
-  g = ctx.createLinearGradient(0, surf, 0, SH); g.addColorStop(0, night ? '#123049' : '#2b6f9c'); g.addColorStop(.3, night ? '#0a1f33' : '#16507a'); g.addColorStop(1, '#03121f'); ctx.fillStyle = g; ctx.fillRect(0, surf, SW, SH - surf);
-  // havbund
-  ctx.beginPath(); ctx.moveTo(0, SH); for (let s = 0; s <= SW + 8; s += 8) { const d = Math.min(depthAt(wx(s)), 104); ctx.lineTo(s, surf + d * mpx); } ctx.lineTo(SW, SH); ctx.closePath();
-  const zb = zoneAt(cam).navn; ctx.fillStyle = zb === 'Skagerrak-renden' ? '#4a4236' : zb === 'Jyske Rev' ? '#6f6250' : '#8a7350'; ctx.fill();
-  // sonar-synlighed: mørke over det ukendte
-  const rv = t.sea.reveal;
-  // fisk, sten, vrag – kun hvor ekkoloddet har set
-  for (const r of t.sea.rocks) { const sx = scr(r.x); if (sx < -60 || sx > SW + 60) continue; const vis = rv[(r.x / 10) | 0] || 0; if (vis < .05) continue; ctx.globalAlpha = vis; const by = surf + Math.min(depthAt(r.x), 104) * mpx; ctx.fillStyle = '#4a4a52'; ctx.beginPath(); ctx.moveTo(sx - r.w / 2, by + 4); ctx.lineTo(sx - r.w / 3, by - r.h * mpx * 2); ctx.lineTo(sx + r.w / 4, by - r.h * mpx * 2.4); ctx.lineTo(sx + r.w / 2, by + 4); ctx.fill(); ctx.globalAlpha = 1; }
-  for (const r of t.sea.wrecks) { const sx = scr(r.x); if (sx < -90 || sx > SW + 90) continue; const vis = rv[(r.x / 10) | 0] || 0; if (vis < .05) continue; ctx.globalAlpha = vis; const by = surf + Math.min(depthAt(r.x), 104) * mpx; ctx.save(); ctx.translate(sx, by); ctx.rotate(-.12); ctx.fillStyle = '#3d3a35'; ctx.beginPath(); ctx.moveTo(-40, 2); ctx.lineTo(-34, -16); ctx.lineTo(36, -20); ctx.lineTo(40, 2); ctx.fill(); ctx.fillRect(-6, -34, 6, 16); ctx.restore(); ctx.globalAlpha = 1; }
-  for (const s of t.sea.schools) { if (s.kg < 20) continue; const sx = scr(s.x); if (sx < -150 || sx > SW + 150) continue; const vis = rv[clamp((s.x / 10) | 0, 0, rv.length - 1)] || 0; if (vis < .05) continue; drawSchool(s, sx, surf + s.d * mpx, vis, mpx); }
-  // let mørkning hvor ekkoloddet ikke har set
-  for (let sx2 = 0; sx2 < SW; sx2 += 6) { const v = rv[clamp((wx(sx2) / 10) | 0, 0, rv.length - 1)] || 0; if (v < .95) { ctx.fillStyle = `rgba(2,10,20,${(1 - v) * .2})`; ctx.fillRect(sx2, surf + 6, 6, SH - surf); } }
-  // sonar-kegle
-  const bx = scr(t.x), sr = STAT.sonar(S.lv); const cg = ctx.createRadialGradient(bx, surf, 4, bx, surf, SH - surf); cg.addColorStop(0, 'rgba(120,255,200,.16)'); cg.addColorStop(1, 'rgba(120,255,200,0)'); ctx.fillStyle = cg; ctx.beginPath(); ctx.moveTo(bx, surf + 8); ctx.lineTo(bx - sr, SH); ctx.lineTo(bx + sr * .6, SH); ctx.fill();
-  const ping = (2.2 - (t.pingT || 0)) / 2.2; ctx.strokeStyle = `rgba(160,255,210,${.35 * (1 - ping)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(bx, surf, ping * (SH - surf), PI * .2, PI * .8); ctx.stroke();
-  // trawl
-  if (t.net) { const n = t.net, nx = scr(n.x), ny = surf + n.d * mpx; ctx.strokeStyle = 'rgba(230,230,230,.8)'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(bx - 100 * t.dir, surf + 2); ctx.quadraticCurveTo(lerp(bx, nx, .6), surf + (ny - surf) * .3, nx + 10 * t.dir, ny); ctx.stroke();
-    ctx.fillStyle = '#ff9f1c'; rr(nx + 8 * t.dir - 4, ny - 12, 8, 10, 2); ctx.fill(); rr(nx + 8 * t.dir - 4, ny + 3, 8, 10, 2); ctx.fill();
-    const H2 = STAT.netH(S.lv) * mpx / 2 + 4, L2 = 120 + Math.min(80, n.kg / 60); ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.beginPath(); ctx.moveTo(nx, ny - H2); ctx.lineTo(nx - L2 * t.dir, ny - 3); ctx.lineTo(nx - (L2 + 14) * t.dir, ny); ctx.lineTo(nx - L2 * t.dir, ny + 3); ctx.lineTo(nx, ny + H2); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = .8; for (let i = 0; i <= 6; i++) { ctx.beginPath(); ctx.moveTo(nx, ny - H2 + i * H2 / 3); ctx.lineTo(nx - L2 * t.dir, ny); ctx.stroke(); }
-    const fill = Math.min(1, n.kg / 6000); if (fill > .02) { ctx.fillStyle = 'rgba(200,210,170,.85)'; ctx.beginPath(); ctx.ellipse(nx - (L2 - 6) * t.dir, ny, 6 + fill * 24, 3 + fill * 7, 0, 0, 7); ctx.fill(); }
-    ctx.strokeStyle = n.bottom ? '#ffd166' : '#ff9f1c'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(nx, ny - H2); ctx.lineTo(nx, ny + H2); ctx.stroke();
-    if (t.snagT > 0) { ctx.fillStyle = 'rgba(255,80,80,.6)'; ctx.beginPath(); ctx.arc(nx, ny, 14 + Math.sin(t.t * 20) * 4, 0, 7); ctx.fill(); } }
-  // overflade (bølger)
-  ctx.fillStyle = t.w >= 2 ? '#3e5a70' : '#3a7fae'; ctx.beginPath(); ctx.moveTo(0, surf + 20); for (let s = 0; s <= SW + 8; s += 8) ctx.lineTo(s, surf + waveY(wx(s), t.t, amp)); ctx.lineTo(SW, surf + 20); ctx.closePath(); ctx.fill();
-  // båden
-  const by = surf + waveY(t.x, t.t, amp) - 8; const tilt = Math.atan2(waveY(t.x + 60, t.t, amp) - waveY(t.x - 60, t.t, amp), 120) * .8 + t.roll * .15;
-  kutterShape(bx, by, Math.min(.72, SH / 560), tilt, t.dir, t.ice, !!t.net);
-  // kølvand
-  if (Math.abs(t.v) > 20) { ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 2; for (let i = 1; i < 6; i++) { const xx = bx - t.dir * (60 + i * 22); ctx.beginPath(); ctx.moveTo(xx, surf + 2 + i); ctx.lineTo(xx - t.dir * 18, surf + 4 + i * 1.5); ctx.stroke(); } }
-  // forgrundsbølge
-  ctx.fillStyle = t.w >= 2 ? 'rgba(30,50,66,.85)' : 'rgba(30,80,120,.7)'; ctx.beginPath(); ctx.moveTo(0, surf + 30); for (let s = 0; s <= SW + 8; s += 8) ctx.lineTo(s, surf + 6 + waveY(wx(s) * 1.3 + 200, t.t * 1.2, amp * .8)); ctx.lineTo(SW, surf + 30); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1.5; ctx.beginPath(); for (let s = 0; s <= SW + 8; s += 8) { const y = surf + 6 + waveY(wx(s) * 1.3 + 200, t.t * 1.2, amp * .8); s ? ctx.lineTo(s, y) : ctx.moveTo(s, y); } ctx.stroke();
-  for (const p of t.parts) { ctx.fillStyle = `rgba(240,250,255,${1 - p.age / p.life})`; ctx.beginPath(); ctx.arc(scr(p.x), surf + p.y, 2, 0, 7); ctx.fill(); }
-  if (t.w >= 2) { ctx.strokeStyle = 'rgba(200,215,235,.45)'; ctx.lineWidth = 1.2; ctx.beginPath(); for (const r of t.rain) { ctx.moveTo(r.x, r.y); ctx.lineTo(r.x - 8, r.y + 18); } ctx.stroke(); }
-  if (t.flash > 0) { ctx.fillStyle = `rgba(220,235,255,${t.flash})`; ctx.fillRect(0, 0, SW, SH); }
-}
-function drawSchool(s, sx, sy, vis, mpx) {
-  const sp = SPECIES[s.sp], n = clamp(Math.round(s.kg / 90), 3, 40), w = s.w, h = s.h * mpx; ctx.globalAlpha = vis;
-  for (let i = 0; i < n; i++) { const a = (i * 2.399) % (PI * 2), rr2 = Math.sqrt((i + .5) / n); const fx = sx + Math.cos(a) * rr2 * w / 2 + Math.sin(s.ph * 2 + i) * 3, fy = sy + Math.sin(a) * rr2 * h / 2 + Math.cos(s.ph * 1.5 + i) * 1.5;
-    const dir = s.vx >= 0 ? 1 : -1, z = sp.bund ? 5 : 7; ctx.save(); ctx.translate(fx, fy); ctx.scale(dir, 1); ctx.fillStyle = sp.col;
-    if (s.sp === 'hummer') { ctx.fillRect(-5, -1.5, 10, 3); ctx.fillRect(4, -3, 3, 2); ctx.fillRect(4, 1, 3, 2); }
-    else if (s.sp === 'rodspaette') { ctx.beginPath(); ctx.ellipse(0, 0, 6, 2.4, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#e07a3a'; ctx.fillRect(-1, -1, 2, 2); }
-    else { ctx.beginPath(); ctx.ellipse(0, 0, z, z * .38, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(-z * .8, 0); ctx.lineTo(-z * 1.4, -z * .4); ctx.lineTo(-z * 1.4, z * .4); ctx.fill(); }
-    ctx.restore(); }
-  if (vis > .6 && S.lv.ekkolod >= 1) { Tx(sp.navn + ' · ' + ton(s.kg), sx, sy - h / 2 - 12, 10, 'rgba(255,240,180,.9)', 'center', FONT, 600); }
-  ctx.globalAlpha = 1;
-}
-function drawSeaHUD() {
-  UI = []; const t = T, L = 10 + SA.l, Rr = SW - 10 - SA.r, B = SH - Math.min(SA.b, 12);
-  // venstre top: diesel, last, penge
-  panel(L, 8, 268, 48); Tx('Diesel', L + 12, 22, 11, '#b9d6ff', 'left'); bar(L + 12, 32, 100, 9, S.fuel / STAT.tank(S.lv), S.fuel / STAT.tank(S.lv) < .25 ? '#ff4d5e' : '#ffd166'); Tx(Math.round(S.fuel) + ' L', L + 116, 37, 11, '#fff', 'left', FONT, 700);
-  Tx('Last', L + 160, 22, 11, '#b9d6ff', 'left'); bar(L + 160, 32, 60, 9, t.holdKg / holdMax(), '#3ddc97'); Tx(ton(t.holdKg), L + 224, 37, 11, '#fff', 'left', FONT, 700);
-  // midt: zone, ur, vejr
-  const z = zoneAt(t.x).navn, hh = Math.floor(t.clock / 60) % 24, mm = Math.floor(t.clock % 60);
-  panel(SW / 2 - 110, 8, 220, 48); Tx(z, SW / 2, 22, 14, '#fff', 'center', FONT2, 400); Tx(`Dag ${S.day} · ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} · ${WICON[t.w]} ${WEATHER[t.w]} · ${t.temp}°`, SW / 2, 42, 11, '#b9d6ff');
-  // højre top: kort + pause
-  ubtn('pause', Rr - 40, 8, 40, 48, '❚❚', '#3b5068', '#1e2d40', () => { scene = 'pause'; }, 14);
-  panel(Rr - 210, 8, 164, 48); const mx0 = Rr - 200, mw = 144; rr(mx0, 26, mw, 6, 3); ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fill(); ZONES.slice(2).forEach(zz => { ctx.fillStyle = zz.navn === 'Skagerrak-renden' ? '#4a6fa5' : zz.navn === 'Jyske Rev' ? '#6f9a5a' : zz.navn === 'Doggerbanke' ? '#c9a227' : '#3f8aa5'; ctx.fillRect(mx0 + mw * zz.a / SEA_LEN, 26, mw * (Math.min(zz.b, SEA_LEN) - zz.a) / SEA_LEN, 6); });
-  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(mx0 + mw * t.x / SEA_LEN, 29, 5, 0, 7); ctx.fill(); Tx((t.x / KM).toFixed(0) + ' km fra Hirtshals', Rr - 128, 45, 10, '#b9d6ff');
-  // fart og dybde
-  const kn = Math.abs(t.v) / 20; panel(L, 62, 150, 40); Tx(kn.toFixed(1).replace('.', ',') + ' knob', L + 12, 82, 16, '#fff', 'left', FONT2, 400); Tx('Dybde ' + Math.round(depthAt(t.x)) + ' m', L + 140, 82, 11, '#b9d6ff', 'right');
-  // trawlinfo
-  if (t.net) { panel(L, 106, 210, 50); const n = t.net; Tx('Nettet', L + 12, 120, 11, '#b9d6ff', 'left'); bar(L + 60, 115, 100, 9, n.kg / 6000, '#3ddc97'); Tx(ton(n.kg), L + 198, 120, 11, '#fff', 'right', FONT, 700);
-    Tx('Trawl ' + Math.round(n.d) + ' m' + (n.bottom ? ' · på bunden' : ''), L + 12, 142, 11, n.bottom ? '#ffd166' : '#fff', 'left'); const ef = n.eff; Tx(n.hauling ? 'Hales ind …' : ef > .8 ? 'God fart' : Math.abs(t.v) / 20 > 4.5 ? 'For hurtigt' : 'For langsomt', L + 198, 142, 11, n.hauling ? '#9fe0ff' : ef > .8 ? '#3ddc97' : '#ff9aa2', 'right', FONT, 700); }
-  // stabilitet
-  if (t.ice > 3 || t.stab < 60) { panel(SW / 2 - 110, 62, 220, 40); Tx('Stabilitet', SW / 2 - 98, 82, 11, '#b9d6ff', 'left'); bar(SW / 2 - 30, 77, 128, 10, t.stab / 100, t.stab < 25 ? '#ff4d5e' : t.stab < 50 ? '#ffd166' : '#3ddc97'); }
-  if (t.warn) Tx('⚠ ' + t.warn, SW / 2, 118, 15, '#ffd166', 'center', FONT2, 400);
-  if (t.rockAhead) Tx('⚠ Sten forude – hæv trawlen!', SW / 2, t.warn ? 140 : 118, 15, '#ff9aa2', 'center', FONT2, 400);
-  if (t.msgT > 0 && t.msg) { ctx.globalAlpha = Math.min(1, t.msgT * 2); ctx.font = `600 14px ${FONT}`; const w = ctx.measureText(t.msg).width + 30; panel(SW / 2 - w / 2, SH * .5 - 18, w, 36, 18, .75); Tx(t.msg, SW / 2, SH * .5, 14, '#fff'); ctx.globalAlpha = 1; }
-  if (t.homing) { panel(SW / 2 - 120, B - 52, 240, 40, 20, .7); Tx('Sejler hjem til Hirtshals …', SW / 2, B - 32, 15, '#fff', 'center', FONT2, 400); return; }
-  // gashåndtag (venstre)
-  const tx = L, ty = B - 168, th = 160; button('thr', tx, ty, 58, th, null, true); panel(tx, ty, 58, th, 20, .55); rr(tx + 24, ty + 14, 10, th - 28, 5); ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.fill(); const ky = ty + 14 + (1 - t.thr) * (th - 28); rr(tx + 8, ky - 10, 42, 20, 8); ctx.fillStyle = '#ff9f1c'; ctx.fill(); Tx('FART', tx + 29, ty - 9, 10, '#b9d6ff');
-  // retning
-  ubtn('dir', tx + 66, B - 52, 74, 44, t.dir > 0 ? 'UD ▶' : '◀ IND', '#3b5068', '#1e2d40', () => { if (!t.net) t.dir = -t.dir; else { t.msg = 'Hal trawlen ind før du vender'; t.msgT = 2; } }, 14);
-  // højre: trawl-knapper
-  const bx = Rr - 120; if (!t.net) { ubtn('set', bx, B - 64, 120, 56, 'SÆT TRAWL', '#ffcf7a', '#e07a00', setNet, 16, { disabled: t.dir < 0 }); }
-  else if (!t.net.hauling) { ubtn('haul', bx, B - 64, 120, 56, 'HAL IND', '#7fe0b0', '#13895a', () => haulNet(false), 17); ubtn('up', bx - 62, B - 120, 54, 50, '▲', '#8fd3ff', '#1d6fa0', () => { t.net.target = Math.max(3, t.net.target - 5); }, 18); ubtn('down', bx - 62, B - 64, 54, 56, '▼', '#8fd3ff', '#1d6fa0', () => { t.net.target = Math.min(STAT.netDepth(S.lv), t.net.target + 5); }, 18); Tx('Mål ' + Math.round(t.net.target) + ' m', bx - 35, B - 130, 11, '#fff'); }
-  if (t.ice > 3) ubtn('ice', bx, B - 126, 120, 54, 'HAK IS', '#bfe9ff', '#2f7fb5', () => { t.ice = Math.max(0, t.ice - 4); Snd.play(Math.random() < .5 ? 'ice' : 'crack', .5, rnd(.9, 1.2)); for (let i = 0; i < 6; i++) t.parts.push({ x: t.x + rnd(-80, 80), y: -20, vx: rnd(-60, 60), vy: rnd(-120, -40), life: .6, age: 0 }); }, 16);
-  ubtn('home', bx - 140, B - 52, 74, 44, '⌂ HJEM', '#cfd8dc', '#607d8b', () => { if (t.net) haulNet(false); t.homing = true; t.thr = 1; t.dir = -1; }, 13);
-}
-
-// ---------- tegning: havn, auktion, værft ----------
 function drawHarborBG(dim) {
   let g = ctx.createLinearGradient(0, 0, 0, SH); g.addColorStop(0, '#f3a873'); g.addColorStop(.55, '#ffe0b0'); g.addColorStop(.56, '#5f8fb0'); g.addColorStop(1, '#1e4466'); ctx.fillStyle = g; ctx.fillRect(0, 0, SW, SH);
   const hy = SH * .56; ctx.fillStyle = '#8aa0a8'; ctx.beginPath(); ctx.moveTo(0, hy); ctx.lineTo(0, hy - 30); ctx.lineTo(SW * .6, hy - 26); ctx.lineTo(SW * .7, hy); ctx.fill();
@@ -380,32 +418,33 @@ function drawHarborBG(dim) {
   if (dim) { ctx.fillStyle = `rgba(6,14,26,${dim})`; ctx.fillRect(0, 0, SW, SH); }
 }
 function drawHarbor() {
-  UI = []; drawHarborBG(.55); const L = 14 + SA.l, Rr = SW - 14 - SA.r;
-  Tx('HIRTSHALS HAVN', L, 30, 24, '#fff', 'left', FONT2, 400); Tx(`Dag ${Math.min(S.day, DAYS)} af ${DAYS}`, L, 56, 14, '#b9d6ff', 'left');
-  panel(Rr - 210, 12, 210, 54); Tx('Kassen', Rr - 196, 30, 12, '#b9d6ff', 'left'); Tx(kr(S.money), Rr - 14, 46, 22, S.money < 0 ? '#ff9aa2' : '#ffd166', 'right', FONT2, 400);
-  const pw = Math.min(380, (SW - 50 - SA.l - SA.r) / 2);
+  UI = []; drawHarborBG(.55); const L = 14 + SA.l, Rr = SW - 14 - SA.r, P = SH > SW, T0 = SA.t;
+  Tx('HIRTSHALS HAVN', L, 30 + T0, 24, '#fff', 'left', FONT2, 400); Tx(`Dag ${Math.min(S.day, DAYS)} af ${DAYS}`, L, 56 + T0, 14, '#b9d6ff', 'left');
+  if (P) { panel(L, 74 + T0, Rr - L, 50); Tx('Kassen', L + 14, 99 + T0, 13, '#b9d6ff', 'left'); Tx(kr(S.money), Rr - 14, 99 + T0, 22, S.money < 0 ? '#ff9aa2' : '#ffd166', 'right', FONT2, 400); }
+  else { panel(Rr - 210, 12, 210, 54); Tx('Kassen', Rr - 196, 30, 12, '#b9d6ff', 'left'); Tx(kr(S.money), Rr - 14, 46, 22, S.money < 0 ? '#ff9aa2' : '#ffd166', 'right', FONT2, 400); }
+  const pw = P ? Rr - L : Math.min(380, (SW - 50 - SA.l - SA.r) / 2), py1 = P ? 134 + T0 : 80, py2 = P ? 296 + T0 : 80;
   // venstre: sidste tur + vejr
-  panel(L, 80, pw, 150, 14, .62); let y = 102;
+  panel(L, py1, pw, 150, 14, .62); let y = py1 + 22;
   if (S.lastSale) { Tx('Sidste tur', L + 14, y, 13, '#ffd166', 'left', FONT2, 400); y += 24; Tx('Salg på auktionen', L + 14, y, 13, '#fff', 'left'); Tx(kr(S.lastSale.total), L + pw - 14, y, 13, '#fff', 'right', FONT, 700); y += 20; if (S.lastSale.repair) { Tx('Reparation af net', L + 14, y, 13, '#fff', 'left'); Tx('−' + kr(S.lastSale.repair), L + pw - 14, y, 13, '#ff9aa2', 'right', FONT, 700); y += 20; } if (S.lastSale.tow) { Tx('Bugsering', L + 14, y, 13, '#fff', 'left'); Tx('−' + kr(S.lastSale.tow), L + pw - 14, y, 13, '#ff9aa2', 'right', FONT, 700); y += 20; } }
   else { Tx('Velkommen, skipper!', L + 14, y, 14, '#ffd166', 'left', FONT2, 400); y += 24; ['Sejl ud, find fisken med ekkoloddet,', 'sæt trawlen og hal fangsten ind.', 'Sælg på auktionen og opgradér kutteren.'].forEach(s => { Tx(s, L + 14, y, 12.5, '#fff', 'left'); y += 19; }); }
-  Tx('Vejrudsigt: ' + WICON[S.forecast] + ' ' + WEATHER[S.forecast], L + 14, 214, 13, '#b9d6ff', 'left');
+  Tx('Vejrudsigt: ' + WICON[S.forecast] + ' ' + WEATHER[S.forecast], L + 14, py1 + 134, 13, '#b9d6ff', 'left');
   // højre: diesel
-  const rx = Rr - pw; panel(rx, 80, pw, 150, 14, .62); Tx('Diesel', rx + 14, 102, 13, '#ffd166', 'left', FONT2, 400); bar(rx + 14, 116, pw - 28, 12, S.fuel / STAT.tank(S.lv), '#ffd166'); Tx(Math.round(S.fuel) + ' / ' + STAT.tank(S.lv) + ' L', rx + 14, 142, 13, '#fff', 'left');
-  const need = Math.max(0, STAT.tank(S.lv) - S.fuel); ubtn('fuel', rx + 14, 158, pw - 28, 44, need < 1 ? 'TANKEN ER FULD' : 'TANK OP · ' + kr(Math.min(need, Math.max(0, S.money) / DIESEL) * DIESEL), '#ffcf7a', '#e07a00', buyFuel, 15, { disabled: need < 1 || S.money <= 0 });
-  Tx(DIESEL.toString().replace('.', ',') + ' kr pr. liter', rx + 14, 216, 11, '#b9d6ff', 'left');
+  const rx = Rr - pw, o = py2 - 80; panel(rx, py2, pw, 150, 14, .62); Tx('Diesel', rx + 14, 102 + o, 13, '#ffd166', 'left', FONT2, 400); bar(rx + 14, 116 + o, pw - 28, 12, S.fuel / STAT.tank(S.lv), '#ffd166'); Tx(Math.round(S.fuel) + ' / ' + STAT.tank(S.lv) + ' L', rx + 14, 142 + o, 13, '#fff', 'left');
+  const need = Math.max(0, STAT.tank(S.lv) - S.fuel); ubtn('fuel', rx + 14, 158 + o, pw - 28, 44, need < 1 ? 'TANKEN ER FULD' : 'TANK OP · ' + kr(Math.min(need, Math.max(0, S.money) / DIESEL) * DIESEL), '#ffcf7a', '#e07a00', buyFuel, 15, { disabled: need < 1 || S.money <= 0 });
+  Tx(DIESEL.toString().replace('.', ',') + ' kr pr. liter', rx + 14, 216 + o, 11, '#b9d6ff', 'left');
   // knapper
-  const by = SH - 70 - Math.min(SA.b, 10); ubtn('shop', L, by, pw, 56, 'VÆRFTET', '#8fd3ff', '#1d6fa0', () => { scene = 'shop'; }, 20);
-  ubtn('go', Rr - pw, by, pw, 56, S.fuel < 100 ? 'TANK OP FØRST' : 'SEJL UD ▶', '#7fe0b0', '#13895a', () => { if (S.fuel >= 100) startTrip(); }, 21, { disabled: S.fuel < 100 });
-  ubtn('menu', L + 230, 14, 80, 36, 'MENU', '#cfd8dc', '#607d8b', () => { scene = 'menu'; store.set('save', S); }, 14);
+  const by = SH - 70 - Math.min(SA.b, 10) - SA.b, bw2 = P ? (Rr - L - 10) / 2 : pw; ubtn('shop', L, by, bw2, 56, 'VÆRFTET', '#8fd3ff', '#1d6fa0', () => { scene = 'shop'; }, 20);
+  ubtn('go', Rr - bw2, by, bw2, 56, S.fuel < 100 ? 'TANK OP FØRST' : 'SEJL UD ▶', '#7fe0b0', '#13895a', () => { if (S.fuel >= 100) startTrip(); }, 21, { disabled: S.fuel < 100 });
+  ubtn('menu', Rr - 80, 14 + T0, 80, 36, 'MENU', '#cfd8dc', '#607d8b', () => { scene = 'menu'; store.set('save', S); }, 14);
 }
 function drawShop() {
   UI = []; drawHarborBG(.7); const L = 14 + SA.l, Rr = SW - 14 - SA.r;
-  Tx('VÆRFTET', L, 30, 24, '#fff', 'left', FONT2, 400); Tx(kr(S.money), Rr - 60, 30, 20, '#ffd166', 'right', FONT2, 400);
-  ubtn('back', Rr - 50, 12, 50, 36, '✕', '#cfd8dc', '#607d8b', () => { scene = 'harbor'; }, 16);
-  const keys = Object.keys(UPG), cols = 3, gw = (Rr - L - (cols - 1) * 10) / cols, gh = Math.min(140, (SH - 80 - 20) / 2);
-  keys.forEach((k, i) => { const u = UPG[k], l = S.lv[k], x = L + (i % cols) * (gw + 10), y = 56 + Math.floor(i / cols) * (gh + 10); panel(x, y, gw, gh, 14, .7);
+  Tx('VÆRFTET', L, 30 + SA.t, 24, '#fff', 'left', FONT2, 400); Tx(kr(S.money), Rr - 60, 30 + SA.t, 20, '#ffd166', 'right', FONT2, 400);
+  ubtn('back', Rr - 50, 12 + SA.t, 50, 36, '✕', '#cfd8dc', '#607d8b', () => { scene = 'harbor'; }, 16);
+  const P = SH > SW, keys = Object.keys(UPG), cols = P ? 2 : 3, gw = (Rr - L - (cols - 1) * 10) / cols, gh = P ? Math.min(170, (SH - 90 - SA.t - SA.b) / 3 - 10) : Math.min(140, (SH - 80 - 20) / 2);
+  keys.forEach((k, i) => { const u = UPG[k], l = S.lv[k], x = L + (i % cols) * (gw + 10), y = 56 + SA.t + Math.floor(i / cols) * (gh + 10); panel(x, y, gw, gh, 14, .7);
     Tx(u.navn, x + 12, y + 18, 16, '#ffd166', 'left', FONT2, 400); for (let s = 0; s < 3; s++) { rr(x + gw - 60 + s * 16, y + 11, 12, 12, 3); ctx.fillStyle = s <= l ? '#3ddc97' : 'rgba(255,255,255,.2)'; ctx.fill(); }
-    Tx('Nu: ' + u.lv[l], x + 12, y + 42, 13, '#fff', 'left'); Tx(u.info, x + 12, y + 62, 11, '#b9d6ff', 'left');
+    Tx('Nu: ' + u.lv[l], x + 12, y + 42, 13, '#fff', 'left'); { ctx.font = `600 11px ${FONT}`; let inf = u.info; while (ctx.measureText(inf).width > gw - 24 && inf.length > 5) inf = inf.slice(0, -1); Tx(inf === u.info ? inf : inf + '…', x + 12, y + 62, 11, '#b9d6ff', 'left'); }
     if (l < 2) { const p = u.pris[l + 1]; ubtn('u' + k, x + 10, y + gh - 48, gw - 20, 38, u.lv[l + 1] + ' · ' + kr(p), '#7fe0b0', '#13895a', () => buyUpg(k), 13, { disabled: S.money < p }); } else Tx('Fuldt opgraderet', x + gw / 2, y + gh - 28, 13, '#3ddc97', 'center', FONT, 700); });
 }
 function drawAuction() {
@@ -414,7 +453,7 @@ function drawAuction() {
   ctx.fillStyle = '#e8eef0'; ctx.fillRect(0, SH * .55, SW, SH);
   // kasser
   for (let r = 0; r < 2; r++) for (let i = 0; i < 9; i++) { const x = 20 + i * 96 + (r ? 30 : 0), y = SH * .6 + r * 56; rr(x, y, 84, 44, 6); ctx.fillStyle = r ? '#1f6fb2' : '#2a8dd4'; ctx.fill(); rr(x + 5, y + 5, 74, 28, 4); ctx.fillStyle = '#dbe7ee'; ctx.fill(); const l = au.lots[(i + r) % Math.max(1, au.lots.length)]; if (l) for (let k = 0; k < 4; k++) { ctx.fillStyle = SPECIES[l.sp].col; ctx.beginPath(); ctx.ellipse(x + 18 + k * 15, y + 18 + (k % 2) * 6, 11, 4.5, .3, 0, 7); ctx.fill(); } }
-  Tx('AUKTION · HIRTSHALS FISKEAUKTION', L, 26, 18, '#1b2a38', 'left', FONT2, 400);
+  Tx(SH > SW ? 'AUKTION' : 'AUKTION · HIRTSHALS FISKEAUKTION', L, 26 + SA.t, 18, '#1b2a38', 'left', FONT2, 400);
   const l = au.lots[au.i];
   if (l) { const pw = Math.min(520, SW - 40); const px = SW / 2 - pw / 2; panel(px, 46, pw, 150, 16, .85);
     Tx(SPECIES[l.sp].navn + ' · ' + ton(l.kg), px + 16, 68, 20, '#fff', 'left', FONT2, 400); Tx('Parti ' + (au.i + 1) + ' af ' + au.lots.length, px + pw - 16, 68, 12, '#b9d6ff', 'right');
@@ -424,7 +463,7 @@ function drawAuction() {
     ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 1; const yb = gy + gh / 2 - (SPECIES[l.sp].pris - mn) / (mx - mn) * gh + 10; ctx.beginPath(); ctx.moveTo(gx, yb); ctx.lineTo(gx + gw, yb); ctx.stroke(); ctx.setLineDash([]); Tx('normalpris', gx + gw + 4, yb, 10, 'rgba(255,255,255,.55)', 'left');
     bar(px + 16, 182, pw - 32, 6, 1 - l.t / 8, '#ffd166');
     if (!l.sold) ubtn('sell', SW / 2 - 110, SH - 74 - Math.min(SA.b, 10), 220, 58, 'SÆLG NU', '#7fe0b0', '#13895a', sellLot, 22); else Tx('Solgt for ' + kr(l.value) + '!', SW / 2, SH - 46, 22, '#13895a', 'center', FONT2, 400);
-    Tx('Prisen svinger – sælg når den er høj. Efter 8 sekunder sælges partiet automatisk.', SW / 2, 214, 12, '#1b2a38', 'center', FONT, 600);
+    Tx('Prisen svinger – sælg når den er høj', SW / 2, 214, 13, '#1b2a38', 'center', FONT, 700); Tx('Efter 8 sekunder sælges partiet automatisk', SW / 2, 234, 11, '#1b2a38', 'center', FONT, 600);
   }
   panel(Rr - 190, 8, 190, 34, 12, .8); Tx('I dag: ' + kr(au.total), Rr - 14, 25, 15, '#ffd166', 'right', FONT2, 400);
 }
@@ -433,26 +472,25 @@ function drawMenu() {
   Tx('KUTTER', SW / 2, SH * .2, Math.min(70, SW / 9), '#fff', 'center', FONT2, 400); Tx('Fiskeri i Skagerrak og Nordsøen', SW / 2, SH * .2 + 44, 16, '#ffe0b0', 'center', FONT, 600);
   button('hal', Rr - 190, 12, 190, 34, () => { location.href = 'https://seranodk.github.io/'; }); rr(Rr - 190, 12, 190, 34, 17); ctx.fillStyle = 'rgba(8,18,32,.5)'; ctx.fill(); Tx('← Tilbage til spillehallen', Rr - 95, 30, 13, '#fff');
   ubtn('snd', L, 12, 46, 34, Snd.mute ? '🔇' : '🔊', '#3b5068', '#1e2d40', () => Snd.setMute(!Snd.mute), 15);
-  const save = store.get('save', null); const bw = Math.min(260, SW / 3);
-  ubtn('new', SW / 2 - bw - 8, SH * .52, bw, 58, 'NY SÆSON', '#7fe0b0', '#13895a', () => { newCareer(); }, 22);
-  ubtn('cont', SW / 2 + 8, SH * .52, bw, 58, save ? 'FORTSÆT · DAG ' + save.day : 'FORTSÆT', '#8fd3ff', '#1d6fa0', () => { if (save) { S = save; scene = 'harbor'; hb = { t: 0 }; } }, 19, { disabled: !save });
-  Tx(DAYS + ' dage på havet – tjen så meget du kan. Bedste sæson: ' + kr(store.get('best', 0)), SW / 2, SH * .52 + 84, 13, '#fff');
+  const save = store.get('save', null), P = SH > SW; const bw = P ? Math.min(320, SW - 60) : Math.min(260, SW / 3);
+  ubtn('new', P ? SW / 2 - bw / 2 : SW / 2 - bw - 8, SH * .52, bw, 58, 'NY SÆSON', '#7fe0b0', '#13895a', () => { newCareer(); }, 22);
+  ubtn('cont', P ? SW / 2 - bw / 2 : SW / 2 + 8, P ? SH * .52 + 70 : SH * .52, bw, 58, save ? 'FORTSÆT · DAG ' + save.day : 'FORTSÆT', '#8fd3ff', '#1d6fa0', () => { if (save) { S = save; scene = 'harbor'; hb = { t: 0 }; } }, 19, { disabled: !save });
+  if (P) { Tx(DAYS + ' dage på havet – tjen så meget du kan', SW / 2, SH * .52 + 160, 13, '#fff'); Tx('Bedste sæson: ' + kr(store.get('best', 0)), SW / 2, SH * .52 + 182, 13, '#ffd166'); } else Tx(DAYS + ' dage på havet – tjen så meget du kan. Bedste sæson: ' + kr(store.get('best', 0)), SW / 2, SH * .52 + 84, 13, '#fff');
   Tx('v' + VERSION, L, SH - 14, 11, 'rgba(255,255,255,.6)', 'left');
 }
 function drawPause() { drawSea(); UI = []; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 0, SW, SH); Tx('PAUSE', SW / 2, SH / 2 - 70, 40, '#fff', 'center', FONT2, 400);
   ubtn('res', SW / 2 - 110, SH / 2 - 34, 220, 50, 'FORTSÆT', '#7fe0b0', '#13895a', () => { scene = 'sea'; }, 20); ubtn('q', SW / 2 - 110, SH / 2 + 26, 220, 50, 'TIL MENUEN', '#cfd8dc', '#607d8b', () => { Snd.quiet(); scene = 'menu'; store.set('save', S); }, 18); }
 function drawCapsize() { capT += 1 / 60; drawSea(); UI = []; ctx.fillStyle = `rgba(0,0,0,${Math.min(.7, capT)})`; ctx.fillRect(0, 0, SW, SH);
-  Tx('KUTTEREN KÆNTREDE', SW / 2, SH / 2 - 60, 38, '#ff9aa2', 'center', FONT2, 400); Tx('Redningshelikopteren fik hele besætningen i sikkerhed. Sæsonen er slut.', SW / 2, SH / 2 - 20, 15, '#fff');
-  Tx('Du sluttede med ' + kr(S.money), SW / 2, SH / 2 + 8, 15, '#ffd166'); if (capT > 1) ubtn('m', SW / 2 - 110, SH / 2 + 34, 220, 52, 'MENU', '#cfd8dc', '#607d8b', () => { store.set('save', null); Snd.quiet(); scene = 'menu'; }, 19); }
+  Tx('KUTTEREN KÆNTREDE', SW / 2, SH / 2 - 60, Math.min(38, SW / 11), '#ff9aa2', 'center', FONT2, 400); Tx('Redningshelikopteren fik besætningen i sikkerhed.', SW / 2, SH / 2 - 26, 14, '#fff'); Tx('Sæsonen er slut.', SW / 2, SH / 2 - 8, 14, '#fff');
+  Tx('Du sluttede med ' + kr(S.money), SW / 2, SH / 2 + 14, 15, '#ffd166'); if (capT > 1) ubtn('m', SW / 2 - 110, SH / 2 + 34, 220, 52, 'MENU', '#cfd8dc', '#607d8b', () => { store.set('save', null); Snd.quiet(); scene = 'menu'; }, 19); }
 function drawEnd() { endT += 1 / 60; drawHarborBG(.6); UI = []; Tx('SÆSONEN ER SLUT', SW / 2, SH * .25, 40, '#ffd166', 'center', FONT2, 400); Tx('Kassebeholdning: ' + kr(S.money), SW / 2, SH * .25 + 46, 20, '#fff', 'center', FONT2, 400); Tx('Fisk solgt for ' + kr(S.earned) + ' på ' + DAYS + ' dage', SW / 2, SH * .25 + 76, 15, '#ffe0b0');
   Tx(S.money >= S.best ? 'Ny rekord!' : 'Rekord: ' + kr(S.best), SW / 2, SH * .25 + 102, 15, '#3ddc97'); ubtn('m', SW / 2 - 110, SH * .66, 220, 54, 'MENU', '#7fe0b0', '#13895a', () => { store.set('save', null); scene = 'menu'; }, 20); }
 
 // ---------- løkke ----------
 let last = performance.now();
-function loop(now) { const dt = Math.min(.033, (now - last) / 1000); last = now; update(dt); draw(); requestAnimationFrame(loop); }
+function loop(now) { const dt = Math.min(.033, (now - last) / 1000); last = now; try { update(dt); } catch (e) { console.error(e); } try { draw(); } catch (e) { console.error(e); } requestAnimationFrame(loop); }
 function draw() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  if (SH > SW) { ctx.fillStyle = '#0d2a48'; ctx.fillRect(0, 0, SW, SH); Tx('Vend telefonen', SW / 2, SH / 2, 26, '#fff', 'center', FONT2, 400); Tx('Kutter spilles på langs', SW / 2, SH / 2 + 30, 15, '#b9d6ff'); UI = []; return; }
   if (scene === 'menu') drawMenu(); else if (scene === 'harbor') drawHarbor(); else if (scene === 'shop') drawShop(); else if (scene === 'auction') drawAuction();
   else if (scene === 'sea') { drawSea(); drawSeaHUD(); } else if (scene === 'pause') drawPause(); else if (scene === 'capsize') drawCapsize(); else if (scene === 'end') drawEnd();
   if ((scene === 'harbor' || scene === 'shop') && menuT - (window._sv || 0) > 2) { window._sv = menuT; store.set('save', S); }
