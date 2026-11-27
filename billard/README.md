@@ -3,6 +3,14 @@ Pool med rigtig kuglefysik, set oppefra på en stående telefon.
 
 **Spil:** https://seranodk.github.io/billard/
 
+## Version 0.2
+- Rettet: spillet frøs, når en kamp var slut
+- Kuglerne er nu rigtige 3D-kugler, hvor tal og striber ruller med
+- Køen støder synligt frem og følger igennem
+- Kugler glider ned i lommen, små lysringe ved hårde stød, fart-slør og konfetti ved sejr
+- Mindre følsom sigte: træk rundt om køballen drejer roligt, fin-strimlen er mere præcis
+- Køballen lægges aldrig i en lomme efter en fejl
+
 ## Version 0.1
 - 8-ball og 9-ball med regler for fejl og fri kugle
 - Mod computeren (Let/Normal/Svær), 2 spillere eller træning
