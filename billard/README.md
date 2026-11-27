@@ -3,6 +3,10 @@ Pool med rigtig kuglefysik, set oppefra på en stående telefon.
 
 **Spil:** https://seranodk.github.io/billard/
 
+## Version 0.5
+- Mindre scoreboard og lavere kontrolpanel
+- Bordet er markant større og fylder næsten hele skærmen
+
 ## Version 0.4
 - Tydeligere kugler: de halve har altid hvid top og bund med striben på tværs, de hele er helt farvede, og køballen er ren hvid med lyst skær
 - Mørk kant om alle kugler og større tal
