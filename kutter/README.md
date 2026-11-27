@@ -3,6 +3,10 @@ Fiskeri fra Hirtshals gennem en hel sæson på 30 dage.
 
 **Spil:** https://seranodk.github.io/kutter/
 
+## Version 0.3
+- Trawlen slæbes nu roligt i en fast wire bag båden og vender ikke længere frem og tilbage
+- Kutteren drejer langsommere, og endnu langsommere med trawlen ude
+
 ## Version 0.2
 - Helt ny grafik: havet set oppefra i samme stil som Øresund 1943, spilles med telefonen stående
 - Stort hav fra Hirtshals til Norge og Doggerbanke, med 22 fiskepladser der skifter hver dag
