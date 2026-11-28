@@ -2,6 +2,13 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 1.4
+- Pushback: traktoren kører blot hen og holder klar, ingen synlig stang
+- Trappebil: kun trin og gelænder over flyet, lille førerhus; ekstra trappe bag på jetfly; ATR har egen udfoldelig trappe
+- Trapperne bliver til alle er om bord; catering ved højre dør; tankbil med slange
+- Hurtigere aktiviteter omkring flyene og hurtigere tid generelt
+- Fix: kameraet hopper ikke længere ved zoom/panorering
+
 ## Version 1.2
 - En vagt er nu en hel dag (ca. 05:30–22:00) med ca. 25–31 afgange. Dagens fly bygger på FlightStats' rigtige tider for lørdag og et mønster for resten.
 - Nyt: Næste afgange (tre chips øverst), radio-kald fra piloter med tydelig tekst, og en slutoversigt med forsinkelser og hurtigste standtid.
