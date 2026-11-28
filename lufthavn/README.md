@@ -2,6 +2,14 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 0.4
+- Afkørsel B og C bygget efter vinklen mellem bane og taxivej, med svingradius og ekstra asfalt
+- Alle skarpe kryds rundes (fx C ud på 08R/26L), flyene sænker farten i svingene
+- Pushback med rigtig kinematik: hovedhjulene følger en blød bane, traktoren knækker i forhold til flyet
+- Ny trappevogn med trin og gelænder, passagererne går op og ned ad trappen
+- Omgivelser fra OpenStreetMap: Thistedvej, Ny Lufthavnsvej, Lufthavnsbanen, terminal, parkering, bygninger, skov og Limfjorden
+- Kortet går længere mod nord og mindre mod syd
+
 ## Version 0.3
 - Trappevogn skal kaldes, passagerer går ud/ind (realistisk antal pr. flytype), pushback først når alle er om bord
 - Samlet klargøring (brændstof, catering, rengøring), bagage automatisk til/fra bagagehallen
@@ -27,5 +35,6 @@ Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan
 - Bane 26R eller 08L
 
 ## Kilder
+- Omgivelser: © OpenStreetMap-bidragydere (ODbL)
 - Lufthavnens geometri: VATSIM Scandinavia, EKDK-sectorfiles (GRplugin-kort, jordnetværk og standpladser)
 - Lyde: se lyde/CREDITS.md
