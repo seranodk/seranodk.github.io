@@ -2,6 +2,9 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 2.8
+- Standnummeret er fjernet fra flylisten; afgangstidspunktet vises i stedet
+
 ## Version 2.7
 - Bane, Taxi og Terminal er flyttet op i toppen som tre ikoner; teksten om baneretning er fjernet
 - Bane-knappen viser nu den halvdel af banen, hvor flyene starter og lander, centreret omkring startpunktet
