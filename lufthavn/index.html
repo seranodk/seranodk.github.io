@@ -32,7 +32,7 @@ const OSM={"thisted":[[[2741.0,2441.5],[2768.5,2463.0]],[[2442.0,1032.0],[2440.0
 //  AALBORG LUFTHAVN – flyveleder i Aalborg Lufthavn (EKYT)
 //  Geometri: VATSIM Scandinavia jordkort (EKDK-sectorfiles, GRplugin/Ground Network)
 // ======================================================================
-const VERSION = '1.1';
+const VERSION = '1.2';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none'; document.body.appendChild(saEl);
 let DPR = 1, SW = 390, SH = 844, SA = { l: 0, r: 0, t: 0, b: 0 };
@@ -148,33 +148,52 @@ const LIV = {
 const DAYS = ['Søndag', 'Mandag', 'Tirsdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lørdag'];
 // Ugeplan: mønstret følger de rutetyper der flyver fra Aalborg (SAS, Norwegian, KLM m.fl.) – tider og numre er afledt af offentlige tidstabeller
 function makeSched(day) {
-  const R = seeded(1000 + day * 77), pick = a => a[Math.floor(R() * a.length)], sh = (t, m) => t; // faste, runde tidspunkter som i en rigtig køreplan
-  const wk = day >= 1 && day <= 5, out = [];
-  // fly der har holdt natten over (afgår tidligt)
-  out.push([null, null, null, 'KL1282', 'Amsterdam', sh('06:00', 8), 'E190', 'KLM', 3]);
-  out.push([null, null, null, 'D83079', 'København', sh('06:15', 6), pick(['B738', 'B738', 'A20N']), 'NAX', 6]);
-  out.push([null, null, null, 'SK1228', 'København', sh('06:20', 6), pick(['A20N', 'A20N', 'CRJ9']), 'SAS', 4]);
-  if (wk) out.push([null, null, null, 'SK1202', 'København', sh('07:00', 6), pick(['A20N', 'A321']), 'SAS', 5]);
-  else out.push([null, null, null, 'D83073', pick(['Oslo', 'København']), sh('07:15', 8), 'B738', 'NAX', 5]);
-  // charter til solen (Jet Time / Sunclass)
-  if (day === 1 || day === 3 || day === 6) out.push([null, null, null, 'JP405', 'Gran Canaria', sh('06:15', 5), 'B738', 'JTM', 7]);
-  if (day === 0) out.push([null, null, null, 'DK1094', 'Tenerife', sh('06:40', 5), 'A321', 'SNC', 8]);
-  if (day === 5) out.push([null, null, null, 'DK1096', 'Gran Canaria', sh('06:45', 5), 'A321', 'SNC', 8]);
-  if (day === 2 || day === 4) out.push([null, null, null, 'JP421', 'Tenerife', sh('06:30', 5), 'B738', 'JTM', 7]);
-  // omløb (ankomst → afgang)
-  const T = (ci, f, a, co, t, d, ty, l) => { const A = sh(a, 8); out.push([ci, f, A, co, t, fmt(Math.max(hm(A) + 30 * 60, hm(sh(d, 8)))), ty, l]); };
+  const R = seeded(1000 + day * 77), pick = a => a[Math.floor(R() * a.length)], wk = day >= 1 && day <= 5, we = !wk, out = [], has = (...d) => d.includes(day);
+  // Fly der har holdt natten over (afgår tidligt)
+  out.push([null, null, null, 'KL1282', 'Amsterdam', '06:00', 'E190', 'KLM', 3]);
+  out.push([null, null, null, 'D83079', 'København', '06:15', pick(['B738', 'B738', 'A20N']), 'NAX', 6]);
+  out.push([null, null, null, 'SK1228', 'København', '06:20', pick(['A20N', 'A20N', 'CRJ9']), 'SAS', 4]);
+  if (wk) out.push([null, null, null, 'SK1202', 'København', '07:00', pick(['A20N', 'A321']), 'SAS', 5]); else out.push([null, null, null, 'D83073', pick(['Oslo', 'København']), '07:15', 'B738', 'NAX', 5]);
+  // Charter til solen (Jet Time / Sunclass) – tidlige afgange
+  if (has(1, 6)) out.push([null, null, null, 'JP405', 'Gran Canaria', '06:15', 'B738', 'JTM', 7]);
+  if (has(2, 4)) out.push([null, null, null, 'JP421', 'Tenerife', '06:30', 'B738', 'JTM', 7]);
+  if (has(0, 3, 5)) out.push([null, null, null, 'JP431', 'Fuerteventura', '06:30', 'B738', 'JTM', 7]);
+  if (has(0)) out.push([null, null, null, 'DK1094', 'Tenerife', '06:40', 'A321', 'SNC', 8]);
+  if (has(5)) out.push([null, null, null, 'DK1096', 'Gran Canaria', '06:45', 'A321', 'SNC', 8]);
+  // Omløb (ankomst → afgang)
+  const T = (ci, f, a, co, t, d, ty, l) => { const A = hm(a), D = Math.max(A + 25 * 60, hm(d)); out.push([ci, f, a, co, t, fmt(D), ty, l]); };
   T('D83080', 'København', '06:50', 'D83081', 'København', '07:20', pick(['B738', 'B738', 'A20N']), 'NAX');
   T('SK1201', 'København', '07:35', 'SK1206', 'København', '08:15', pick(['AT76', 'CRJ9', 'A20N']), 'SAS');
-  T('D83082', 'København', '08:05', 'D83083', 'København', '08:40', pick(['B738', 'A20N']), 'NAX');
+  T('D83082', 'København', '08:05', 'D83083', 'København', '08:45', pick(['B738', 'A20N']), 'NAX');
+  if (has(1, 3, 5, 0)) T('SK4471', 'Oslo', '08:20', 'SK4472', 'Oslo', '09:00', 'CRJ9', 'SAS');
+  if (has(0, 4)) T('D87101', 'London Gatwick', '08:10', 'D87102', 'London Gatwick', '09:10', 'B738', 'NAX');
+  if (has(2, 4, 6)) T('PC5077', 'Antalya', '08:15', 'PC5078', 'Antalya', '09:05', pick(['B738', 'A321']), 'PEG');
+  if (has(5, 0, 3)) T('RC451', 'Vágar', '08:40', 'RC452', 'Vágar', '09:25', 'A20N', 'ATL');
   if (wk) T('SK1203', 'København', '08:50', 'SK1204', 'København', '09:30', pick(['CRJ9', 'A20N', 'AT76']), 'SAS');
-  if (day === 1 || day === 3 || day === 5 || day === 0) T('SK4471', 'Oslo', '08:20', 'SK4472', 'Oslo', '09:00', 'CRJ9', 'SAS');
-  if (day === 5 || day === 6 || day === 0) T('D84305', 'Málaga', '08:30', 'D84306', 'Málaga', '09:30', 'B738', 'NAX');
-  if (day === 0) T('D87101', 'London Gatwick', '08:10', 'D87102', 'London Gatwick', '09:10', 'B738', 'NAX');
-  if (day === 2 || day === 4 || day === 6) T('PC5077', 'Antalya', '08:15', 'PC5078', 'Antalya', '09:05', pick(['B738', 'A321']), 'PEG');
-  if (day === 5 || day === 0 || day === 3) T('RC451', 'Vágar', '08:40', 'RC452', 'Vágar', '09:25', 'A20N', 'ATL');
+  T('SK1207', 'København', '09:20', 'SK1208', 'København', '09:50', 'CRJ9', 'SAS');
   T('KL1283', 'Amsterdam', '09:50', 'KL1284', 'Amsterdam', '10:20', 'E190', 'KLM');
-  T('SK1207', 'København', '10:10', 'SK1208', 'København', '10:40', pick(['CRJ9', 'AT76']), 'SAS');
-  T('D83084', 'København', '10:15', 'D83085', 'København', '10:50', pick(['B738', 'A20N']), 'NAX');
+  T('D83086', 'København', '10:20', 'D83087', 'København', '10:45', pick(['B738', 'A20N']), 'NAX');
+  if (!has(1, 3)) T('D85078', 'Málaga', '10:35', 'D85079', 'Málaga', '11:15', pick(['B738', 'B738', 'A20N']), 'NAX');
+  T('SK1209', 'København', '11:45', 'SK1210', 'København', '12:25', pick(['CRJ9', 'A20N']), 'SAS');
+  T('D83088', 'København', '12:00', 'D83089', 'København', '12:40', 'B738', 'NAX');
+  if (has(1, 6)) T('JP406', 'Gran Canaria', '12:40', 'JP407', 'Gran Canaria', '13:40', 'B738', 'JTM');
+  if (has(2, 4)) T('JP422', 'Tenerife', '13:10', 'JP423', 'Tenerife', '14:10', 'B738', 'JTM');
+  if (has(0, 3, 5)) T('JP432', 'Fuerteventura', '13:20', 'JP433', 'Fuerteventura', '14:20', 'B738', 'JTM');
+  if (wk) T('SK1211', 'København', '13:30', 'SK1212', 'København', '14:10', pick(['A20N', 'CRJ9']), 'SAS');
+  T('D83090', 'København', '14:15', 'D83091', 'København', '14:55', pick(['B738', 'A20N']), 'NAX');
+  T('KL1285', 'Amsterdam', '15:05', 'KL1286', 'Amsterdam', '15:35', 'E190', 'KLM');
+  if (has(0)) T('DK1095', 'Tenerife', '15:30', 'DK1098', 'Tenerife', '16:30', 'A321', 'SNC');
+  if (has(5)) T('DK1097', 'Gran Canaria', '15:30', 'DK1099', 'Gran Canaria', '16:30', 'A321', 'SNC');
+  T('SK1213', 'København', '15:40', 'SK1214', 'København', '16:20', pick(['CRJ9', 'A20N', 'AT76']), 'SAS');
+  T('D83092', 'København', '16:30', 'D83093', 'København', '17:10', 'B738', 'NAX');
+  if (has(1, 3, 5, 0)) T('SK4473', 'Oslo', '16:50', 'SK4474', 'Oslo', '17:30', 'CRJ9', 'SAS');
+  if (wk) T('SK1215', 'København', '17:20', 'SK1216', 'København', '18:00', pick(['A20N', 'CRJ9']), 'SAS');
+  if (has(0, 4)) T('D87103', 'London Gatwick', '17:50', 'D87104', 'London Gatwick', '18:40', 'B738', 'NAX');
+  T('D83094', 'København', '18:35', 'D83095', 'København', '19:15', pick(['B738', 'A20N']), 'NAX');
+  T('SK1217', 'København', '19:10', 'SK1218', 'København', '19:50', pick(['A20N', 'CRJ9']), 'SAS');
+  T('KL1287', 'Amsterdam', '19:25', 'KL1288', 'Amsterdam', '19:55', 'E190', 'KLM');
+  T('D83096', 'København', '20:15', 'D83097', 'København', '20:55', 'B738', 'NAX');
+  T('SK1219', 'København', '20:35', 'SK1220', 'København', '21:15', pick(['CRJ9', 'A20N']), 'SAS');
   return out;
 }
 const hm = s => { const [h, m] = s.split(':'); return +h * 3600 + +m * 60; };
@@ -192,7 +211,7 @@ function newGame(forceDay) {
   if (dayCounter === null) dayCounter = new Date().getDay(); const day = forceDay != null ? forceDay : dayCounter; dayCounter = (day + 1) % 7;
   for (const e of EDGES) e.res = []; for (const s of STANDS) s.occ = null;
   RW = rwFrame(settings.rw);
-  G = { qn: 0, day, t: hm('05:30'), rt: 0, lastSpawn: -999, planes: [], veh: [], walkers: [], msg: [], score: 0, onTime: 0, done: 0, ga: 0, inc: 0, sel: null, follow: false, end: false, nextId: 1, events: [] };
+  G = { turns: [], delays: [], qn: 0, day, t: hm('05:30'), rt: 0, lastSpawn: -999, planes: [], veh: [], walkers: [], msg: [], score: 0, onTime: 0, done: 0, ga: 0, inc: 0, sel: null, follow: false, end: false, nextId: 1, events: [] };
   for (const s of makeSched(day)) {
     const T = TYPES[s[6]];
     const p = { id: G.nextId++, type: s[6], T, liv: s[7], csIn: s[0], from: s[1], sta: s[2] ? hm(s[2]) : null, cs: s[0] || s[3], csOut: s[3], to: s[4], std: hm(s[5]), state: s[0] ? 'sched' : 'stand', x: 0, y: 0, ang: 0, v: 0, alt: 0, svc: {}, flags: {}, path: null, pi: 0, ps: 0, need: '' };
@@ -207,7 +226,7 @@ function radio() { snd('radio', .35, 1); }
 function addScore(n, why) { G.score += n; G.events.unshift({ t: (n > 0 ? '+' : '') + n + ' ' + why, life: 3, c: n > 0 ? '#3ddc97' : '#ff8a8a' }); }
 
 // ---------------- simulering ----------------
-function spawnArrivals() { const due = G.planes.filter(p => p.state === 'sched' && G.t >= p.sta - (APP_LEN / 70) * CF).sort((a, b) => a.sta - b.sta); for (const p of due.slice(0, 1)) { if (G.rt - G.lastSpawn < APP_SEP) { p.held = true; continue; } G.lastSpawn = G.rt; if (p.held) msg(p.cs + ' har ventet i venteområdet'); p.state = 'app'; p.paxIn = paxFor(p); p.d = -APP_LEN; p.v = p.T.vapp + 8; p.cleared = false; p.exit = null; const P = rwPos(RW, p.d); p.x = P.x; p.y = P.y; p.ang = P.ang; snd('chime', .35); msg(p.cs + ' (' + p.T.nm + ') fra ' + p.from + ' – på indflyvning ' + settings.rw); } }
+function spawnArrivals() { const due = G.planes.filter(p => p.state === 'sched' && G.t >= p.sta - (APP_LEN / 70) * CF).sort((a, b) => a.sta - b.sta); for (const p of due.slice(0, 1)) { if (G.rt - G.lastSpawn < APP_SEP) { p.held = true; continue; } G.lastSpawn = G.rt; if (p.held) msg(p.cs + ' har ventet i venteområdet'); p.state = 'app'; p.paxIn = paxFor(p); p.d = -APP_LEN; p.v = p.T.vapp + 8; p.cleared = false; p.exit = null; const P = rwPos(RW, p.d); p.x = P.x; p.y = P.y; p.ang = P.ang; snd('chime', .35); msg(p.cs + ': ' + Math.round(APP_LEN / 1852) + ' mil fra bane ' + settings.rw + ', anmoder landing', 'radio'); } }
 function rwOccupied(except) { return G.planes.some(q => q !== except && q.onRwy); }
 const VX = e => e.e.vx || 12;
 function chooseExit(p, d, v) { const ex = exitInfo(settings.rw); for (const e of ex) { if (e.d < d + 30) continue; const a = (v * v - VX(e) ** 2) / (2 * (e.d - d)); if (a <= 2.1) return e.c; } return ex[ex.length - 1].c; }
@@ -261,7 +280,7 @@ function stepPlane(p, dt) {
     case 'hold': p.v = 0; break;
     case 'lineup': taxiStep(p, dt); break;
     case 'lined': p.v = 0; break;
-    case 'tko': { p.v += (p.v < 30 ? 2.2 : 1.9) * dt; p.d += p.v * dt; const P = rwPos(RW, p.d); p.x = P.x; p.y = P.y; p.ang = P.ang; const vr = T.vapp + 2; if (p.v > vr) { p.alt += (p.v - vr + 6) * .9 * dt; } if (p.alt > 35) p.onRwy = false; if (p.alt > 1400) p.alt = 1400; if (p.d > RW.len + 4700) { p.state = 'gone'; releaseAll(p); G.done++; const late = (p.offT - p.std) / 60; if (late <= 5) { G.onTime++; addScore(10, 'afgang til tiden'); } else addScore(4, 'afgang (' + Math.round(late) + ' min forsinket)'); } break; }
+    case 'tko': { p.v += (p.v < 30 ? 2.2 : 1.9) * dt; p.d += p.v * dt; const P = rwPos(RW, p.d); p.x = P.x; p.y = P.y; p.ang = P.ang; const vr = T.vapp + 2; if (p.v > vr) { p.alt += (p.v - vr + 6) * .9 * dt; } if (p.alt > 35) p.onRwy = false; if (p.alt > 1400) p.alt = 1400; if (p.d > RW.len + 4700) { p.state = 'gone'; releaseAll(p); G.done++; const late = (p.offT - p.std) / 60; G.delays.push(Math.max(0, late)); if (late <= 5) { G.onTime++; addScore(10, 'afgang til tiden'); } else addScore(4, 'afgang (' + Math.round(late) + ' min forsinket)'); } break; }
     case 'ga': { p.gaT += dt; p.d += p.v * dt; p.alt += 9 * dt; const P = rwPos(RW, p.d); p.x = P.x; p.y = P.y; p.ang = P.ang; if (p.gaT > 70) { p.state = 'app'; p.d = -APP_LEN; p.alt = 400; p.exit = null; msg(p.cs + ' tilbage på indflyvning efter omgang'); snd('chime', .3); } break; }
   }
 }
@@ -301,7 +320,7 @@ function arrive(p) {
     if (!p.standT) { p.standT = freeStand(p); if (p.standT) p.standT.reserved = p; }
     p.dest = 'stand'; p.state = 'wait'; if (tryRouteToStand(p)) p.state = 'taxi';
   } else if (p.dest === 'stand') { const st = p.standT; st.reserved = null; parkAt(p, st); p.phase = 'arrived'; p.pax = p.paxIn; p.svc = {}; for (const [k] of SERVICES) p.svc[k] = 0; p.cs = p.csOut; p.onT = G.t; addScore(5, 'på stand'); vehSpawn(p, 'bag', true); msg(p.csIn + ' på stand ' + st.n + ' – bliver til ' + p.csOut + ' (' + fmt(p.std) + ')'); snd('chime', .25); }
-  else if (p.dest === 'rwy') { p.state = 'hold'; p.path = null; radio(); msg(p.cs + ' holder ved ' + (settings.rw === '26R' ? 'A' : 'E') + ' – klar til afgang', 'info'); snd('chime', .3); }
+  else if (p.dest === 'rwy') { p.state = 'hold'; p.path = null; radio(); msg(p.cs + ': holder ved ' + (settings.rw === '26R' ? 'A' : 'E') + ', klar til afgang', 'radio'); snd('chime', .3); }
   else if (p.dest === 'lineup') { p.state = 'lined'; p.path = null; p.d = projD(RW, [p.x, p.y]); p.ang = RW.ang; if (p.takeoffNow) startTko(p); }
 }
 function tryRouteToStand(p) { const st = p.standT; if (!st) { p.standT = freeStand(p); if (!p.standT) { p.waitWhy = 'ingen ledig stand'; return false; } p.standT.reserved = p; return tryRouteToStand(p); } let r = findRoute(p.atNode, st.node, [st.lead]); if (!r) { p.waitWhy = 'ingen rute'; return false; } if (st.n <= 8 && r.length && r[r.length - 1].e === st.lead) { const lead = r.pop(); trimEnd(r, 45); const li = leadIn(st); r.push({ e: lead.e, fwd: true, pts: li, len: polyLen(li) }); } const blk = resOK(p, r); if (blk) { p.waitWhy = 'venter på ' + blk.cs; return false; } reserve(p, r); p.path = smoothPath(r); p.pi = 0; p.ps = 0; p.waitWhy = ''; return true; }
@@ -317,7 +336,7 @@ function standStep(p, dt) {
   if (p.phase === 'deboard') { if (st && st.docked) { p.paxAcc = (p.paxAcc || 0) + dt * PAX_RATE; while (p.paxAcc >= 1 && p.pax > 0) { p.paxAcc--; p.pax--; walker(p, true); } if (p.pax <= 0) { p.phase = 'svc'; msg(p.csIn + ' – alle passagerer er ude'); snd('chime', .2); } } }
   else if (p.phase === 'svc') { if (p.svc.cat === 3 && p.svc.clean === 3 && p.svc.fuel >= 1) { p.phase = 'boardready'; msg(p.cs + ' – klar til boarding'); snd('chime', .25); } }
   else if (p.phase === 'board') { if (!st || !st.docked) return; p.paxAcc = (p.paxAcc || 0) + dt * PAX_RATE; while (p.paxAcc >= 1 && p.pax < p.paxOut) { p.paxAcc--; p.pax++; walker(p, false); } if (p.pax >= p.paxOut && p.svc.fuel === 3 && p.svc.bag === 3) { p.phase = 'closing'; if (st) sendHome(st); radio(); } }
-  else if (p.phase === 'closing') { if (!p.stair) { p.phase = 'ready'; radio(); msg(p.cs + ' på stand ' + p.stand.n + ' – døre lukket, klar til pushback'); snd('chime', .3); } }
+  else if (p.phase === 'closing') { if (!p.stair) { p.phase = 'ready'; radio(); msg(p.cs + ': stand ' + p.stand.n + ', døre lukket, anmoder ' + (p.T.prop ? 'taxi' : 'pushback'), 'radio'); snd('chime', .3); } }
 }
 function rel(p, f, r) { const c = Math.cos(p.ang), s = Math.sin(p.ang); return [p.x + c * f - s * r, p.y + s * f + c * r]; }
 function walker(p, out) { const f = p.T.L / 2 - (p.T.prop ? 22 : 5.5); const door = rel(p, f, -p.T.fw / 2), bot = rel(p, f, -(p.T.fw / 2 + 9.4)); const term = TP(projA(bot) + (Math.random() - .5) * 10, 3); const wp = out ? [door, bot, term] : [term, bot, door]; G.walkers.push({ x: wp[0][0], y: wp[0][1], wp, wi: 1, sp: 1.3 + Math.random() * .4, t: 0, life: 200, c: ['#e63946', '#219ebc', '#ffb703', '#2a9d8f', '#264653', '#f4a261'][Math.random() * 6 | 0] }); }
@@ -360,11 +379,11 @@ function requestPush(p, silent) {
   const pe = lanePushEdges(st).map(e => ({ e, fwd: true }));
   const blk = resOK(p, r) || pe.map(s => s.e.res.find(x => x.p !== p)).find(Boolean)?.p;
   if (blk) { if (!silent && !p.pushQ) { p.pushQ = ++G.qn; msg(p.cs + ' sat i kø til pushback – venter på ' + blk.cs, 'info'); radio(); } return false; }
-  p.pushQ = 0;
+  p.pushQ = 0; if (p.onT) G.turns.push((G.t - p.onT) / 60);
   reserve(p, r); reserve(p, pe, true); p.pushEdges = pe.map(s => s.e);
   if (p.T.prop) { p.state = 'turn'; p.phase = 'turn'; p.tt = 0; p.v = 0; p.offT = G.t; p.routeAfter = r; const f = [Math.cos(p.ang), Math.sin(p.ang)], bk = p.T.L / 2 - p.T.ng - p.T.wb; p.pivot = [p.x + f[0] * bk, p.y + f[1] * bk]; radio(); msg(p.cs + ' har grønt lys – starter motorer og vender selv'); return true; }
   p.plan = pushbackPlan(p); p.v = 0; p.state = 'push'; p.phase = 'push'; st.occ = null; p.stand = null; p.offT = G.t; p.routeAfter = r;
-  radio(); snd('tug', .5); msg(p.cs + ' pushback godkendt'); return true;
+  radio(); snd('tug', .5); msg('Tårn: ' + p.cs + ', pushback godkendt', 'radio'); return true;
 }
 function pushQueueStep() { const q = G.planes.filter(p => p.pushQ && p.state === 'stand' && p.phase === 'ready').sort((a, b) => a.pushQ - b.pushQ); for (const p of q) requestPush(p, true); }
 function ease3(t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }
@@ -640,7 +659,7 @@ function drawHUD() {
   btn('spd', SW - 102, top + 8, 44, 40, (paused ? '▶' : speed + '×'), '#2b4a75', '#1a2f4d', () => { if (paused) paused = false; else speed = speed === 1 ? 2 : speed === 2 ? 4 : 1; }, 15);
   btn('pause', SW - 54, top + 8, 40, 40, '❚❚', '#2b4a75', '#1a2f4d', () => { scene = 'pause'; }, 13);
   // beskeder
-  let my = top + 64; for (const m of G.msg) { ctx.globalAlpha = Math.min(1, m.life * 1.5); ctx.font = `600 12px ${FONT2}`; const w = Math.min(SW - 16, ctx.measureText(m.t).width + 24); rr(SW / 2 - w / 2, my, w, 24, 12); ctx.fillStyle = m.kind === 'warn' ? 'rgba(150,30,40,.92)' : 'rgba(10,20,36,.85)'; ctx.fill(); T(m.t, SW / 2, my + 12, 12, m.kind === 'warn' ? '#ffd0d5' : '#e6efff', 'center', 600, FONT2); my += 28; } ctx.globalAlpha = 1;
+  let my = top + 90; for (const m of G.msg) { ctx.globalAlpha = Math.min(1, m.life * 1.5); ctx.font = `600 12px ${FONT2}`; const w = Math.min(SW - 16, ctx.measureText(m.t).width + 24); rr(SW / 2 - w / 2, my, w, 24, 12); ctx.fillStyle = m.kind === 'warn' ? 'rgba(150,30,40,.92)' : m.kind === 'radio' ? 'rgba(14,72,92,.93)' : 'rgba(10,20,36,.85)'; ctx.fill(); T((m.kind === 'radio' ? '📻 ' : '') + m.t, SW / 2, my + 12, 12, m.kind === 'warn' ? '#ffd0d5' : m.kind === 'radio' ? '#d6f4ff' : '#e6efff', 'center', 600, FONT2); my += 28; } ctx.globalAlpha = 1;
   G.events.forEach((e, i) => { ctx.globalAlpha = Math.min(1, e.life); T(e.t, SW - 14, my + 10 + i * 16, 12, e.c, 'right', 700); }); ctx.globalAlpha = 1;
   // zoom-genveje
   const zy = SH - panelH() - 46; [['Bane', () => goCam(RW.thr[0] + RW.ux * 1300, RW.thr[1] + RW.uy * 1300 + 120, SW / 2900)], ['Taxi', () => goCam(820, 280, SW / 1050)], ['Terminal', () => goCam(1360, 780, SW / 470)]].forEach(([l, f], i) => { const w = l.length > 4 ? 78 : 60, x = 8 + [0, 66, 132][i]; rr(x, zy, w, 34, 10); ctx.fillStyle = 'rgba(10,20,36,.82)'; ctx.fill(); T(l, x + w / 2, zy + 18, 13, '#cfe0ff', 'center', 700); button('z' + l, x, zy, w, 34, f); });
@@ -672,7 +691,7 @@ function drawPanel() {
     T('AFKØRSEL', 18, by + 8, 11, '#8fa6c8', 'left', 700); const ex = EXIT_LIST[settings.rw]; const cw = (bw - 70 - 3 * 6) / 4;
     ex.forEach((c, i) => { const a2 = exitFeas(p, c); const ok = a2 < 3.3; const cur = (p.exit || chooseExit(p, p.state === 'roll' ? p.d : 320, p.state === 'roll' ? p.v : p.T.vapp - 4)) === c; const x = 84 + i * (cw + 6); chip(x, by - 4, cw, 30, c, cur, ok ? (a2 > 2.6 ? '#ffcf7a' : '#3ddc97') : '#ff8a8a', ok ? () => { p.exit = c; radio(); } : null); });
     T(p.exit ? '' : 'auto', 60, by + 26, 9, '#8fa6c8', 'center', 600, FONT2);
-    if (p.state === 'app') { btn('land', 14, by + 40, bw * .62, 54, p.cleared ? '✓ KLAR TIL LANDING' : 'KLAR TIL LANDING', '#3ddc97', '#13895a', () => { if (!p.cleared) { p.cleared = true; radio(); msg(p.cs + ' klar til landing ' + settings.rw); } }, 15, p.cleared); btn('ga', 20 + bw * .62, by + 40, bw * .38 - 6, 54, 'GÅ OM', '#ff8a8a', '#b5172b', () => goAround(p, 'efter ordre'), 15); }
+    if (p.state === 'app') { btn('land', 14, by + 40, bw * .62, 54, p.cleared ? '✓ KLAR TIL LANDING' : 'KLAR TIL LANDING', '#3ddc97', '#13895a', () => { if (!p.cleared) { p.cleared = true; radio(); msg('Tårn: ' + p.cs + ', klar til landing ' + settings.rw, 'radio'); } }, 15, p.cleared); btn('ga', 20 + bw * .62, by + 40, bw * .38 - 6, 54, 'GÅ OM', '#ff8a8a', '#b5172b', () => goAround(p, 'efter ordre'), 15); }
     else T('Farve: grøn = normal opbremsning · gul = hård · rød = kan ikke nås', SW / 2, by + 60, 10.5, '#9fb3d6', 'center', 600, FONT2);
   } else if ((p.state === 'wait' || (p.state === 'taxi' && p.dest === 'stand')) && p.standT) {
     T('STAND', 18, by + 10, 11, '#8fa6c8', 'left', 700); const cands = STANDS.filter(s => s.span >= p.T.S && (!s.occ) && (!s.reserved || s.reserved === p));
@@ -726,8 +745,9 @@ function drawWorldStatic() { drawWorld(); }
 function drawPause() { ctx.fillStyle = 'rgba(5,10,20,.75)'; ctx.fillRect(0, 0, SW, SH); T('PAUSE', SW / 2, SH * .3, 34, '#fff', 'center', 700); btn('res', 40, SH * .4, SW - 80, 58, 'FORTSÆT', '#3ddc97', '#13895a', () => scene = 'game', 17); btn('snd2', 40, SH * .4 + 72, SW - 80, 48, settings.sound ? 'Lyd: til' : 'Lyd: fra', '#3a4a66', '#253248', () => { settings.sound = !settings.sound; saveSettings(); }, 14); btn('menu', 40, SH * .4 + 134, SW - 80, 48, 'AFSLUT TIL MENU', '#5a6a7a', '#2a3a4a', () => { scene = 'menu'; }, 14); }
 function drawEnd() { ctx.fillStyle = 'rgba(5,10,20,.85)'; ctx.fillRect(0, 0, SW, SH); const pct = G.done ? Math.round(G.onTime / G.done * 100) : 0; const stars = pct >= 90 && G.ga === 0 ? 3 : pct >= 70 ? 2 : 1;
   T('SLUT', SW / 2, SH * .2, 30, '#fff', 'center', 700); T('★'.repeat(stars) + '☆'.repeat(3 - stars), SW / 2, SH * .28, 40, '#ffd166', 'center', 700);
-  [['Afgange til tiden', pct + ' %'], ['Afgange', G.done + ''], ['Omgange', G.ga + ''], ['Point', G.score + '']].forEach(([a, b], i) => { T(a, 50, SH * .38 + i * 36, 16, '#cfe0ff', 'left', 600, FONT2); T(b, SW - 50, SH * .38 + i * 36, 18, '#fff', 'right', 700); });
-  btn('again', 40, SH * .62, SW - 80, 58, 'SPIL IGEN', '#3ddc97', '#13895a', () => newGame(), 17); btn('menu2', 40, SH * .62 + 70, SW - 80, 48, 'MENU', '#5a6a7a', '#2a3a4a', () => scene = 'menu', 14); }
+  const dl = G.delays, late5 = dl.filter(x => x > 5).length, avg = dl.length ? Math.round(dl.reduce((x, y) => x + y, 0) / dl.length) : 0, best = G.turns.length ? Math.round(Math.min(...G.turns)) + ' min' : '–';
+  [['Afgange til tiden', pct + ' %'], ['Afgange i alt', G.done + ''], ['Forsinkede (over 5 min)', late5 + ''], ['Gns. forsinkelse', avg + ' min'], ['Hurtigste standtid', best], ['Omgange', G.ga + ''], ['Point', G.score + '']].forEach(([a, b], i) => { T(a, 40, SH * .36 + i * 34, 15, '#cfe0ff', 'left', 600, FONT2); T(b, SW - 40, SH * .36 + i * 34, 17, '#fff', 'right', 700); });
+  btn('again', 40, SH * .68, SW - 80, 58, 'SPIL IGEN', '#3ddc97', '#13895a', () => newGame(), 17); btn('menu2', 40, SH * .68 + 70, SW - 80, 48, 'MENU', '#5a6a7a', '#2a3a4a', () => scene = 'menu', 14); }
 
 function drawGame() {
   rotBegin(); drawWorld();
@@ -746,8 +766,9 @@ function drawGame() {
     if (CAM.s < 2.5 || sel) { if (p.state === 'stand' && CAM.s < .9 && !sel && !need) continue; const l1 = p.cs, l2 = p.state === 'app' ? Math.round(p.alt * 3.28) + 'ft ' + Math.round(p.v * 1.94) + 'kt' : (p.state === 'stand' && CAM.s >= .9) ? 'stand ' + p.stand.n : ''; ctx.font = `700 11px ${FONT}`; const w = Math.max(ctx.measureText(l1).width, ctx.measureText(l2).width) + 12; const lx = X + Math.max(12, ws(p.T.S) * .45), ly = Y - 30; rr(lx, ly, w, l2 ? 28 : 17, 5); ctx.fillStyle = need ? 'rgba(120,80,0,.92)' : 'rgba(10,20,36,.82)'; ctx.fill(); if (need && (performance.now() / 500 | 0) % 2) { ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.5; ctx.stroke(); } T(l1, lx + 6, ly + 9, 11, need ? '#ffd166' : '#fff', 'left', 700); if (l2) T(l2, lx + 6, ly + 21, 9.5, '#cfe0ff', 'left', 600, FONT2);
       button('pl' + p.id, lx, ly, w, l2 ? 28 : 17, () => { G.sel = p; }); }
   }
-  drawHUD();
+  drawHUD(); nextDepsStrip();
 }
+function nextDepsStrip() { if (!G) return; const L = G.planes.filter(p => p.state !== 'gone' && p.state !== 'tko').sort((a, b) => a.std - b.std).slice(0, 3); if (!L.length) return; const y = SA.t + 64, w = (SW - 24) / 3; L.forEach((p, i) => { const x = 8 + i * (w + 4), late = Math.max(0, Math.round((G.t - p.std) / 60)); rr(x, y + 2, w, 20, 8); ctx.fillStyle = late > 5 ? 'rgba(140,40,50,.88)' : 'rgba(10,20,36,.82)'; ctx.fill(); let fs = 10.5, txt = fmt(p.std) + ' ' + p.to; ctx.font = `700 ${fs}px ${FONT}`; while (ctx.measureText(txt).width > w - (late > 5 ? 30 : 12) && fs > 7.5) { fs -= .5; ctx.font = `700 ${fs}px ${FONT}`; } T(txt, x + 6, y + 12.5, fs, '#fff', 'left', 700); if (late > 5) T('+' + late, x + w - 6, y + 12.5, 10, '#ffd0d5', 'right', 700); }); }
 function edgeArrow(p, X, Y) { const cx = SW / 2, cy = mapCY(); const a = Math.atan2(Y - cy, X - cx); const top = SA.t + 70, bot = SH - panelH() - 50; const r = Math.min((SW / 2 - 24) / Math.abs(Math.cos(a) || 1e-6), ((Y > cy ? bot - cy : cy - top) - 10) / Math.abs(Math.sin(a) || 1e-6)); const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r; ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = p.need === 'land' ? '#ffd166' : '#9fc7ff'; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-6, -7); ctx.lineTo(-6, 7); ctx.fill(); ctx.restore(); T(p.cs, x - Math.cos(a) * 26, y - Math.sin(a) * 16, 11, ctx.fillStyle, 'center', 700); button('arr' + p.id, x - 26, y - 18, 52, 36, () => { G.sel = p; G.follow = true; }); }
 
 let last = performance.now();

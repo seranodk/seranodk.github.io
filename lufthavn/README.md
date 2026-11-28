@@ -2,6 +2,11 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 1.2
+- En vagt er nu en hel dag (ca. 05:30–22:00) med ca. 25–31 afgange. Dagens fly bygger på FlightStats' rigtige tider for lørdag og et mønster for resten.
+- Nyt: Næste afgange (tre chips øverst), radio-kald fra piloter med tydelig tekst, og en slutoversigt med forsinkelser og hurtigste standtid.
+- Nye ruter: Jet Time til Gran Canaria, Tenerife og Fuerteventura, Norwegian til London Gatwick og Málaga.
+
 ## Version 1.1
 - Faste, runde flytider som i en rigtig køreplan (ingen tilfældige minutter).
 
