@@ -32,7 +32,7 @@ const OSM={"thisted":[[[2741.0,2441.5],[2768.5,2463.0]],[[2442.0,1032.0],[2440.0
 //  AALBORG LUFTHAVN – flyveleder i Aalborg Lufthavn (EKYT)
 //  Geometri: VATSIM Scandinavia jordkort (EKDK-sectorfiles, GRplugin/Ground Network)
 // ======================================================================
-const VERSION = '2.9';
+const VERSION = '3.0';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none'; document.body.appendChild(saEl);
 let DPR = 1, SW = 390, SH = 844, SA = { l: 0, r: 0, t: 0, b: 0 };
@@ -50,7 +50,7 @@ function initAudio() { if (AC) return; try { AC = new (window.AudioContext || wi
 const ENG = []; let TUGL = null;
 const fam = p => p.type === 'B738' ? 'b' : p.type === 'A321' ? 'c' : 'a';
 const sk = (p, n) => BUF[fam(p) + '_' + n] ? fam(p) + '_' + n : 'a_' + n;
-function attAt(x, y, alt) { const dx = (x - CAM.x) * CAM.s, dy = (y - CAM.y) * CAM.s; const dd = hyp(dx, dy) / SW; return 1 / (1 + dd * dd * 5) * Math.min(1, CAM.s * 2.5 + .2) * ((alt || 0) > 200 ? .4 : 1); }
+function attAt(x, y, alt) { { const q = sp(x, y); if (q[0] < -40 || q[0] > SW + 40 || q[1] < -40 || q[1] > SH - panelDrawH() + 40) return 0; } const dx = (x - CAM.x) * CAM.s, dy = (y - CAM.y) * CAM.s; const dd = hyp(dx, dy) / SW; return 1 / (1 + dd * dd * 5) * Math.min(1, CAM.s * 2.5 + .2) * ((alt || 0) > 200 ? .4 : 1); }
 function sndAt(p, n, vol = 1, rate = 1) { snd(n, Math.min(1, vol * attAt(p.x, p.y, p.alt) * 1.6), rate); }
 function loopSlot(slot, key, g0) { if (slot && slot.key === key) return slot; if (slot) { try { slot.s.stop(); } catch (e) {} } try { const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = BUF[key]; s.loop = true; g.gain.value = g0 || 0; s.connect(g); g.connect(AC.destination); s.start(0, Math.random() * Math.max(0, BUF[key].duration - .1)); return { s, g, key }; } catch (e) { return null; } }
 function engineAudio(on) { if (!AC || !BUF.b_idle) return; const cand = []; let tug = 0, tugAt = 0;
@@ -340,7 +340,7 @@ function arrive(p) {
     if (!p.standT) { p.standT = freeStand(p); if (p.standT) p.standT.reserved = p; }
     p.dest = 'stand'; p.state = 'wait'; if (tryRouteToStand(p)) p.state = 'taxi';
   } else if (p.dest === 'stand') { const st = p.standT; st.reserved = null; parkAt(p, st); p.phase = 'arrived'; p.pax = p.paxIn; p.svc = {}; for (const [k] of SERVICES) p.svc[k] = 0; p.cs = p.csOut; p.onT = G.t; addScore(5, 'på stand'); vehSpawn(p, 'bag', true); msg(p.csIn + ' på stand ' + st.n + ' – bliver til ' + p.csOut + ' (' + fmt(p.std) + ')'); snd('chime', .25); }
-  else if (p.dest === 'rwy') { p.state = 'hold'; p.path = null; radio(); msg(p.cs + ': holder ved ' + (settings.rw === '26R' ? 'A' : 'E') + ', klar til afgang', 'radio'); }
+  else if (p.dest === 'rwy') { p.state = 'hold'; p.path = null; radio(); msg(p.cs + ': holder ved ' + (settings.rw === '26R' ? 'A' : 'E') + ', klar til afgang', 'radio'); snd('cabin', .3, .85); setTimeout(() => snd('cabin', .3, .85), 900); }
   else if (p.dest === 'lineup') { p.state = 'lined'; p.path = null; p.d = projD(RW, [p.x, p.y]); p.ang = RW.ang; if (p.takeoffNow) startTko(p); }
 }
 function tryRouteToStand(p) { const st = p.standT; if (!st) { p.standT = freeStand(p); if (!p.standT) { p.waitWhy = 'ingen ledig stand'; return false; } p.standT.reserved = p; return tryRouteToStand(p); } let r = findRoute(p.atNode, st.node, [st.lead]); if (!r) { p.waitWhy = 'ingen rute'; return false; } if (st.n <= 8 && r.length && r[r.length - 1].e === st.lead) { const lead = r.pop(); trimEnd(r, 45); const li = leadIn(st); r.push({ e: lead.e, fwd: true, pts: li, len: polyLen(li) }); } const blk = resOK(p, r); if (blk) { p.waitWhy = 'venter på ' + blk.cs; return false; } reserve(p, r); p.path = smoothPath(r); p.pi = 0; p.ps = 0; p.waitWhy = ''; return true; }
@@ -537,7 +537,8 @@ function drawWorld() {
   poly(PAD, '#a5a9ad'); for (const ap of OSM.apron) poly(ap, '#a5a9ad');
   for (const r of D.regions) if (r.map === 'Background') poly(r.pts, '#7fa154');
   for (const m of MASKS) poly(m, '#7fa154');
-  for (const f of FILLETS) { poly([f.pts[0], ...f.pts, f.I], '#8e9296'); line(f.pts, Math.max(2, ws(26)), '#8e9296'); }
+  for (const f of FILLETS) { poly([f.pts[0], ...f.pts, f.I], '#8e9296'); line(f.pts, Math.max(2, ws(31)), '#8e9296'); }
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; for (const k of ['08L:A', '26R:E']) { const e = EXITS[k]; if (e) line(e.pts, Math.max(2, ws(31)), '#8e9296'); } ctx.restore();
   // taxivejskanter (gul kantlinje) og kantlys
   ctx.strokeStyle = 'rgba(232,185,35,.85)'; ctx.lineWidth = Math.max(.5, ws(.25));
   for (const r of D.regions) if (r.map === 'Background' && r.pts.length > 3) { ctx.beginPath(); r.pts.forEach((p, i) => i ? ctx.lineTo(wx(p[0]), wy(p[1])) : ctx.moveTo(wx(p[0]), wy(p[1]))); ctx.closePath(); ctx.stroke(); }
