@@ -2,6 +2,9 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 4.7
+- Pushback-trucken lyder som en elektrisk tug (LEKTRO AP88 fra BetterPushbackC, CDDL-1.0); dieselagtig luftlyd fjernet
+
 ## Version 4.6
 - Lyden ved 'klar til boarding' fjernet
 
