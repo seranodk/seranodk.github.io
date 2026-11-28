@@ -96,6 +96,11 @@ const GCX = {
   seaN: [[1700, -1600], [1900, -1050], [2500, -1250], [3300, -1500], [4300, -1700], [4600, -1450], [30000, -1450], [30000, -30000], [1500, -30000]],
   ponds: [[-1590, -110, 70, 32], [-1590, 150, 60, 30], [1490, -150, 42, 66]],
   pans: [[-1150, 430, 40, 26], [-1230, 470, 36, 24], [-1310, 500, 40, 26], [-1210, 540, 38, 24], [-1120, 520, 30, 20], [-1340, 570, 34, 24], [-1060, 480, 28, 18]],
+  aprons: [
+    [[-1050, -200], [1100, -200], [1100, -460], [940, -520], [-560, -520], [-1000, -330]],
+    [[40, 350], [1000, 350], [1000, 640], [700, 664], [300, 640], [40, 520]]],
+  decorTwy: [[[-1700, 330], [-1300, 330], [1500, 330], [1700, 330]], [[-1700, 330], [-1745, 230], [-1745, 140]], [[1700, 330], [1745, 230], [1745, 140]],
+    [[-300, 330], [-200, 250], [-120, 224]], [[700, 330], [620, 250], [560, 224]], [[100, 330], [100, 420], [300, 500]]],
   park: [[-20, -690, 300, 60], [330, -690, 240, 60], [650, -690, 120, 60]]
 };
 function vT_() { return -170; }
@@ -723,10 +728,11 @@ function gcGround() {
 }
 function gcBox(u, v, w, h, col, hh = 6) { const q = UVs([[u, v], [u + w, v], [u + w, v + h], [u, v + h]]); { const so = shOff(hh), Sd = sunF().day; if (Sd > .02) { ctx.save(); ctx.translate(so[0], so[1]); poly(q, 'rgba(0,0,0,' + (.28 * Sd).toFixed(3) + ')'); ctx.restore(); } } poly(q, col); if (CAM.s > .3) line(q.concat([q[0]]), Math.max(.6, ws(.5)), 'rgba(0,0,0,.35)'); }
 function gcSurfaces() {
-  for (const P of GEO.apron) poly(UVs(P), '#a5a9ad');
+  for (const P of GCX.aprons) poly(UVs(P), '#a5a9ad');
   ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  for (const P of GEO.twy) { line(UVs(P), Math.max(2, ws(31)), '#8e9296'); }
-  for (const P of GEO.twy) { line(UVs(P), Math.max(1.5, ws(24)), '#9a9da1'); }
+  for (const P of GCX.decorTwy) { line(UVs(P), Math.max(2, ws(34)), '#8e9296'); }
+  for (const P of GCX.decorTwy) { line(UVs(P), Math.max(1.5, ws(28)), '#9a9da1'); }
+  if (CAM.s > .25) for (const P of GCX.decorTwy) line(UVs(P), Math.max(.6, ws(.5)), '#e8c63a');
   for (const e of EDGES) { if (e.kind === 'lead' || e.kind === 'dead') continue; line(e.pts, Math.max(2, ws(e.kind === 'lane' ? 28 : 34)), '#8e9296'); }
   for (const e of EDGES) { if (e.kind === 'lead' || e.kind === 'dead') continue; line(e.pts, Math.max(1.5, ws(e.kind === 'lane' ? 22 : 28)), '#9a9da1'); }
   ctx.restore();
@@ -749,7 +755,7 @@ function gcTerminal() {
     line([base, dr], Math.max(1.6, ws(3.6)), '#aab2b8'); line([base, dr], Math.max(1, ws(2.4)), '#c9d0d5'); const rc = TP(a - 3, -4); circ(wx(rc[0]), wy(rc[1]), Math.max(2, ws(3.6)), '#9aa1a7'); circ(wx(rc[0]), wy(rc[1]), Math.max(1.2, ws(2.4)), '#b9c0c6'); }
 }
 function gcBuildings() {
-  GEO.bld.forEach((P, i) => { if (i === 0) return; const q = UVs(P); const so = shOff(8), Sd = sunF().day; if (Sd > .02) { ctx.save(); ctx.translate(so[0], so[1]); poly(q, 'rgba(0,0,0,' + (.28 * Sd).toFixed(3) + ')'); ctx.restore(); } poly(q, i % 3 ? '#b9ae95' : '#a9a99c'); if (CAM.s > .3) line(q.concat([q[0]]), Math.max(.6, ws(.5)), 'rgba(0,0,0,.35)'); });
+  GEO.bld.forEach((P, i) => { if (i === 0 || i > 9) return; const q = UVs(P); const so = shOff(8), Sd = sunF().day; if (Sd > .02) { ctx.save(); ctx.translate(so[0], so[1]); poly(q, 'rgba(0,0,0,' + (.28 * Sd).toFixed(3) + ')'); ctx.restore(); } poly(q, i % 3 ? '#b9ae95' : '#a9a99c'); if (CAM.s > .3) line(q.concat([q[0]]), Math.max(.6, ws(.5)), 'rgba(0,0,0,.35)'); });
   fuelFarm();
   gcTerminal();
   // kontroltårn
