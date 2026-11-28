@@ -14,3 +14,6 @@
 - Alle klip er klippet/normaliseret og konverteret til mp3; ingen er syntetiserede
 - svc (klargøring færdig): door_large_open, FlightGear 737-300 (GPL)
 - cabin (klar til afgang): 320cabinalert, FlightGear A320-family (GPL-2.0)
+
+## Version 2.5 – Airbus
+- a_start, a_idle, a_tko, a_rev (A320, CFM56) og c_idle, c_tko, c_rev (A321, IAE V2500): github.com/ChristianPilotAlex003/GeoFS-A320-CEO-Family-Sound-Repository. Repoet angiver ingen licens, så brugsretten er ikke afklaret; fjernes på ønske. a_touch er fortsat FlightGear (GPL-2.0).
