@@ -2,6 +2,10 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 1.9
+- Passagererne ses nu gå op og ned ad trappen (de blev tegnet under den før)
+- Passagerer går udenom vinger og motorer, og de går dobbelt så hurtigt
+
 ## Version 1.8
 - Den store hangar, North Flying, hotellet og de øvrige bygninger på pladsen tegnes nu oven på belægningen (de lå skjult før)
 - Ny terminal med mørkt tag, ovenlys, glasfacade mod pladsen og lys overdækning mod vejsiden
