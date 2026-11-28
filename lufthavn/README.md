@@ -2,6 +2,10 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 5.0
+- Motorstart og taxi-lyde: A320 bruger FlightGear (CFM56), A321 bruger FlightGear (V2500).
+- Motorstarten begynder nu ved pushback; pushback-truckens lyde er fjernet.
+
 ## Version 4.9
 - Nye starttyper-lyde: A320 bruger FlightGear (CFM56) med bred ekstern suse, A321 bruger FlightGear (V2500) med suse.
 
