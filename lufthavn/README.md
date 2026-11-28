@@ -2,6 +2,9 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 1.0
+- Flyoversigten viser tydeligt destinationen (→ til / ← fra) for hvert fly.
+
 ## Version 0.9
 - Farver byttet om: Jet Time har blå hale, og Sunclass har orange-gul hale.
 
