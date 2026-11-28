@@ -2,6 +2,11 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 4.4
+- Fly: halen tegnes med perspektiv og flyselskabets logo (Norwegian-figur, Wizz-W, SAS-stribe m.fl.), forskellige næse-/halekegler pr. type
+- Flaps ruller ud ved start/landing, spoilere går op efter landing, ATR har rigtige propeller
+- Aften/nat: mørkere kort, oplyste kabinevinduer og belyst hale; køretøjer har lyskegler og baglys
+
 ## Version 4.3
 - Tankbiler holder nu foran vingen, så bagagevognene har fri vej bag vingen
 
