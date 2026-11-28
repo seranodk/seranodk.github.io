@@ -2,6 +2,12 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 2.3
+- De røde firkanter på standpladserne er fjernet
+- Brændstofdepotet ligger nu til venstre for stand 10, og tankbilerne kører derfra
+- Det lille bip (notifikation, advarsel) er markant lavere
+- Ny lyd, når klargøringen er færdig (dør/lem), og et andet signal (kabinechime), når flyet er klar til pushback/afgang
+
 ## Version 2.2
 - Afgangsoversigten øverst viser nu flyets kaldesignal
 - Nye selskabsfarver, så flyene er nemme at kende forskel på: farvet hale, stribe langs skroget, motorer og næse (Sunclass i rød/orange/gul)

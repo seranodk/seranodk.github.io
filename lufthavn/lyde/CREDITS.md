@@ -12,3 +12,5 @@
 - a_start, a_idle, a_tko, a_rev, a_touch (Airbus A320/A321, CFM56): FlightGear A320-family (github.com/FGMEMBERS/A320-family, Sounds/FL2070), GPL-2.0
 - tug_eng, tug_beep, tug_air (pushback-traktor: motor, advarselsbip, lufttryk): BetterPushbackC af Saso Kiselkov (github.com/skiselkov/BetterPushbackC, objects/tugs), CDDL-1.0
 - Alle klip er klippet/normaliseret og konverteret til mp3; ingen er syntetiserede
+- svc (klargøring færdig): door_large_open, FlightGear 737-300 (GPL)
+- cabin (klar til afgang): 320cabinalert, FlightGear A320-family (GPL-2.0)
