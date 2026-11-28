@@ -2,6 +2,9 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 4.9
+- Nye starttyper-lyde: A320 bruger FlightGear (CFM56) med bred ekstern suse, A321 bruger FlightGear (V2500) med suse.
+
 ## Version 4.8
 - Fly: glidende solglimt på kroppen, skygge ved vingeroden og under motorerne, strobe lyser vingen op
 - E190 og CRJ har egne lyde (take-off, tomgang, reverse): E-jet-family (FlightGear, GPL) og CRJ700-family (FlightGear, GPL); touchdown fra E-jet-family
