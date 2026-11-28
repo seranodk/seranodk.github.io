@@ -39,9 +39,9 @@ const GC = {
   list21: ['G', 'F', 'E', 'J'], list03: ['F', 'G', 'H', 'K'],
   nStands: 12, pitch: 56, aFirst: 40
 };
-GC.R7u = [-1720, -1100, -790, -500, -220, 250, 560, 1000, 1150, 1720];
-GC.linkU = [-1100, -500, 250, 1150];
-GC.R12u = [-1045, -445, 100, 305, 1000, 1205];
+GC.R7u = [-1720, -1100, -790, -500, -220, 250, 350, 520, 560, 700, 1000, 1150, 1720];
+GC.links = [[-1100, -1045], [-500, -445], [250, 296], [350, 408], [520, 576], [700, 744], [1150, 1205]];
+GC.R12u = [-1045, -445, 100, 296, 408, 576, 744, 1000, 1205];
 (() => {
   const net = [], lines = [], texts = [], regions = [];
   const vT = GC.vTw, vT2 = GC.vTw2, vL = GC.vLane;
@@ -65,13 +65,14 @@ GC.R12u = [-1045, -445, 100, 305, 1000, 1205];
   // --- R-12 (apronens taxivej) ---
   const R12 = GC.R12u; for (let i = 1; i < R12.length; i++) add('TAXI:R12' + String.fromCharCode(96 + i) + ':15:1', [[R12[i - 1], vT2], [R12[i], vT2]]);
   // --- forbindelser R-7 <-> R-12 (skrå, 55°) ---
-  GC.linkU.forEach((u, i) => { const a = [u, vT], b = [u + 55, vT2]; add('TAXI:F' + (i + 1) + ':15:1', bez(a, [a[0] + 5, a[1] - 30], [b[0] - 10, b[1] + 25], b, 10)); });
+  GC.links.forEach(([u, u2], i) => { const a = [u, vT], b = [u2, vT2]; add('TAXI:F' + (i + 1) + ':15:1', bez(a, [a[0] + 5, a[1] - 30], [b[0] - 10, b[1] + 25], b, 10)); });
   // --- lane foran terminalen (C/1..C/11) + forbindelser til R-12 ---
   const sU = []; for (let k = 0; k < GC.nStands; k++) sU.push(GC.U0 + GC.aFirst + k * GC.pitch);
   GC.standU = sU;
   const laneU = [sU[0] - 70].concat(sU, [sU[sU.length - 1] + 70]);
   for (let i = 1; i < laneU.length; i++) add('TAXI:C/' + i + ':10:1', [[laneU[i - 1], vL], [laneU[i], vL]]);
   GC.laneN = laneU.length - 1; GC.laneU = laneU;
+  [296, 408, 576, 744].forEach((u, i) => add('TAXI:X' + (i + 1) + ':10:1', [[u, vT2], [u, vL]]));
   { const a = [laneU[0], vL], b = [100, vT2]; add('TAXI:C/' + (GC.laneN + 1) + ':15:1', bez(a, [a[0] - 20, a[1] + 35], [b[0] + 25, b[1] - 35], b, 12)); }
   { const a = [laneU[laneU.length - 1], vL], b = [1000, vT2]; add('TAXI:C/' + (GC.laneN + 2) + ':15:1', bez(a, [a[0] + 20, a[1] + 35], [b[0] - 25, b[1] - 35], b, 12)); }
   // --- stande: lead fra lane til næsepunkt ---
@@ -405,7 +406,7 @@ function taxiStep(p, dt) {
   let rem = s.len - p.ps; for (let i = p.pi + 1; i < p.path.length; i++) rem += p.path[i].len;
   let stopD = rem;
   // trafik foran
-  const block = trafficAhead(p); if (block != null) stopD = Math.min(stopD, block);
+  let block = trafficAhead(p); if (p.ghost > 0) { p.ghost -= dt; block = null; } else if (block != null && p.v < .05) { p.stuckT = (p.stuckT || 0) + dt; if (p.stuckT > 40 + (p.id % 4) * 12) { p.ghost = 10; p.stuckT = 0; } } else p.stuckT = 0; if (block != null) stopD = Math.min(stopD, block);
   // venstre sving: langsomt i kurver
   const nx = along(s.pts, Math.min(s.len, p.ps + 18)); const turn = Math.abs(angDiff(p.ang, nx.ang)); if (turn > .2) vmax = Math.min(vmax, Math.max(4, 12 - turn * 7));
   const vt = Math.min(vmax, Math.sqrt(Math.max(0, 2 * 1.1 * Math.max(0, stopD - 1))));
