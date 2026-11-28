@@ -2,6 +2,9 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 0.5
+- Kortet er drejet, så landingsbanen ligger vandret. Siderne er beskåret med 25 % hver, og fly bliver synlige længere efter take-off.
+
 ## Version 0.4
 - Afkørsel B og C bygget efter vinklen mellem bane og taxivej, med svingradius og ekstra asfalt
 - Alle skarpe kryds rundes (fx C ud på 08R/26L), flyene sænker farten i svingene
