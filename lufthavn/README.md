@@ -2,6 +2,11 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 2.6
+- Pushback-traktoren står nu foran flyet, så kun de sidste ca. 30 % af den er under næsen, og trækstangen til næsehjulet ses
+- Fly drejer blødt mod destinationens retning, når de er kommet op i højde efter start
+- Oversigten i bunden viser kun de to vigtigste fly (med "+N flere"), så mere af kortet er synligt
+
 ## Version 2.5
 - Nye lyde til Airbus: A320 har CFM56-lyde (tomgang, take-off, motorstart) og A321 har sine egne IAE V2500-lyde
 - Et fly vises kun ét sted: når det kører ud på taxi mod banen, flyttes det fra FLY-listen til BANE-fanen
