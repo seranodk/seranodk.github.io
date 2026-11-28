@@ -32,7 +32,7 @@ const OSM={"thisted":[[[2741.0,2441.5],[2768.5,2463.0]],[[2442.0,1032.0],[2440.0
 //  AALBORG LUFTHAVN – flyveleder i Aalborg Lufthavn (EKYT)
 //  Geometri: VATSIM Scandinavia jordkort (EKDK-sectorfiles, GRplugin/Ground Network)
 // ======================================================================
-const VERSION = '3.7';
+const VERSION = '3.8';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none'; document.body.appendChild(saEl);
 let DPR = 1, SW = 390, SH = 844, SA = { l: 0, r: 0, t: 0, b: 0 };
@@ -61,7 +61,7 @@ function engineAudio(on) { if (!AC || !BUF.b_idle) return; const cand = []; let 
   if (BUF.tug_eng && (tug || TUGL)) { if (tug && !TUGL) TUGL = loopSlot(null, 'tug_eng', 0); if (TUGL) { const tg = tug ? Math.min(.8, tugAt * 1.4) : 0; { const rt = .8 + .4 * Math.min(1, tugV / 3) + .025 * Math.sin(performance.now() / 650); TUGL.s.playbackRate.value += (rt - TUGL.s.playbackRate.value) * .08; } TUGL.g.gain.value += (tg - TUGL.g.gain.value) * .1; if (!tug && TUGL.g.gain.value < .01) { try { TUGL.s.stop(); } catch (e) {} TUGL = null; } } } }
 const SG = { chime: .4, warn: .5, tug_beep: .5, radio: .8 };
 function snd(n, vol = 1, rate = 1) { if (!AC || !BUF[n] || !settings.sound) return; vol *= SG[n] || 1; try { const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = BUF[n]; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g); g.connect(AC.destination); s.start(); } catch (e) {} }
-let settings = { sound: true, rw: '26R', autoLand: true }; try { Object.assign(settings, JSON.parse(localStorage.getItem('aalTaarn') || '{}')); } catch (e) {}
+let settings = { sound: true, rw: '26R', autoLand: true, diff: 'normal' }; try { Object.assign(settings, JSON.parse(localStorage.getItem('aalTaarn') || '{}')); } catch (e) {}
 function saveSettings() { try { localStorage.setItem('aalTaarn', JSON.stringify(settings)); } catch (e) {} }
 
 // ---------------- geometri ----------------
@@ -287,7 +287,15 @@ function exitFeas(p, c) { const e = exitInfo(settings.rw).find(z => z.c === c); 
 function freeStand(p) { const cand = STANDS.filter(s => !s.occ && !s.reserved && s.span >= p.T.S && s.n !== 10 && s.n < 11); cand.sort((a, b) => Math.abs(a.span - p.T.S) - Math.abs(b.span - p.T.S) || a.n - b.n); return cand[0] || STANDS.find(s => !s.occ && !s.reserved && s.span >= p.T.S) || null; }
 function goAround(p, why) { p.state = 'ga'; p.cleared = false; p.onRwy = false; p.gaT = 0; G.ga++; addScore(-15, 'gå om'); msg(p.cs + ' går om – ' + why, 'warn'); snd('warn', .4); radio(); }
 
+function autoAssist(dt) { for (const p of G.planes) { if (p.state === 'gone') continue; const let_ = settings.diff === 'let';
+  if (p.prepQueued && p.phase === 'svc') { p.prepQueued = false; sendPrep(p); }
+  if (!let_) continue; p.aT = (p.aT || 0) + dt;
+  if (p.phase === 'arrived' && !p.stair) { if (p.aT > 3) { callStairs(p); p.aT = 0; } }
+  else if ((p.phase === 'svc' || p.phase === 'deboard') && !p.prepQueued && ['fuel', 'cat', 'clean'].some(k => p.svc && p.svc[k] === 0)) { if (p.aT > 4) { sendPrep(p); p.aT = 0; } }
+  else if (p.phase === 'boardready') { if (p.aT > 3) { startBoarding(p); p.aT = 0; } }
+  else p.aT = 0; } }
 function update(dt) {
+  autoAssist(dt);
   G.t += dt * CF; G.rt += dt; spawnArrivals();
   for (const m of G.msg) m.life -= dt; G.msg = G.msg.filter(m => m.life > 0);
   for (const e of G.events) e.life -= dt; G.events = G.events.filter(e => e.life > 0);
@@ -432,7 +440,7 @@ function sendHome(v) { v.angT = undefined; if (v.own) { v.ph = 'back'; v.docked 
 function mkStairs(p) { if (p.T.prop) { p.stair = { own: true, ph: 'go', t: 0, docked: false, p }; return; } p.stair = vehSpawn(p, 'stair'); if (REAR2[p.type]) p.stair2 = vehSpawn(p, 'stair2'); }
 function anyDocked(p) { return !!((p.stair && p.stair.docked) || (p.stair2 && p.stair2.docked)); }
 function callStairs(p) { if (p.stair || p.phase !== 'arrived') return; mkStairs(p); p.phase = 'deboard'; radio(); }
-function sendPrep(p) { if (p.phase !== 'svc' && p.phase !== 'deboard') return; for (const k of ['fuel', 'cat', 'clean']) if (p.svc[k] === 0) { if ((k === 'cat' || k === 'clean') && p.phase === 'deboard') continue; p.svc[k] = 1; vehSpawn(p, k); } radio(); }
+function sendPrep(p) { if (p.phase !== 'svc' && p.phase !== 'deboard') return; if (p.phase === 'deboard') p.prepQueued = true; for (const k of ['fuel', 'cat', 'clean']) if (p.svc[k] === 0) { if ((k === 'cat' || k === 'clean') && p.phase === 'deboard') continue; p.svc[k] = 1; vehSpawn(p, k); } radio(); }
 function startBoarding(p) { if (p.phase !== 'boardready') return; p.phase = 'board'; p.paxOut = paxFor(p); p.pax = 0; if (p.svc.bag === 0) { p.svc.bag = 1; vehSpawn(p, 'bag'); } if (!p.stair) mkStairs(p); radio(); msg(p.cs + ' boarder ' + p.paxOut + ' passagerer'); }
 function sendSvc(p, k) { if (k === 'bag') { if (p.svc.bag === 0) { p.svc.bag = 1; vehSpawn(p, 'bag'); } } else sendPrep(p); }
 function stepVeh(v, dt) { const V = VEH[v.k];
@@ -903,15 +911,10 @@ function drawPanel() {
   rr(SW - 44, y0 + 10, 32, 32, 9); ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fill(); T('✕', SW - 28, y0 + 27, 15, '#fff', 'center', 700); button('close', SW - 44, y0 + 10, 32, 32, () => { G.sel = null; });
   const by = y0 + 56, bw = SW - 28;
   if (p.state === 'app' || p.state === 'roll') {
-    T('AFKØRSEL', 18, by + 8, 11, '#8fa6c8', 'left', 700); const ex = EXIT_LIST[settings.rw]; const cw = (bw - 70 - 3 * 6) / 4;
-    ex.forEach((c, i) => { const a2 = exitFeas(p, c); const ok = a2 < 3.3; const cur = (p.exit || chooseExit(p, p.state === 'roll' ? p.d : 320, p.state === 'roll' ? p.v : p.T.vapp - 4)) === c; const x = 84 + i * (cw + 6); chip(x, by - 4, cw, 30, c, cur, ok ? (a2 > 2.6 ? '#ffcf7a' : '#3ddc97') : '#ff8a8a', ok ? () => { p.exit = c; radio(); } : null); });
-    T(p.exit ? '' : 'auto', 60, by + 26, 9, '#8fa6c8', 'center', 600, FONT2);
     if (p.state === 'app') { btn('land', 14, by + 40, bw * .62, 54, p.cleared ? '✓ KLAR TIL LANDING' : 'KLAR TIL LANDING', '#3ddc97', '#13895a', () => { if (!p.cleared) { p.cleared = true; radio(); msg('Tårn: ' + p.cs + ', klar til landing ' + settings.rw, 'radio'); } }, 15, p.cleared); btn('ga', 20 + bw * .62, by + 40, bw * .38 - 6, 54, 'GÅ OM', '#ff8a8a', '#b5172b', () => goAround(p, 'efter ordre'), 15); }
-    else T('Farve: grøn = normal opbremsning · gul = hård · rød = kan ikke nås', SW / 2, by + 60, 10.5, '#9fb3d6', 'center', 600, FONT2);
+    else T(p.cs + ' vælger selv afkørsel', SW / 2, by + 30, 12.5, '#cfe0ff', 'center', 600, FONT2);
   } else if ((p.state === 'wait' || (p.state === 'taxi' && p.dest === 'stand')) && p.standT) {
-    T('STAND', 18, by + 10, 11, '#8fa6c8', 'left', 700); const cands = STANDS.filter(s => s.span >= p.T.S && (!s.occ) && (!s.reserved || s.reserved === p));
-    cands.slice(0, 7).forEach((s, i) => { const w = 38; chip(70 + i * (w + 5), by - 4, w, 30, '' + s.n, p.standT === s, '#3ddc97', p.state === 'wait' ? () => { if (p.standT) p.standT.reserved = null; p.standT = s; s.reserved = p; radio(); } : null); });
-    T(p.state === 'wait' ? (p.waitWhy || 'Venter på fri vej') : 'Stand kan skiftes mens flyet venter', SW / 2, by + 52, 12, '#cfe0ff', 'center', 600, FONT2);
+    T(p.state === 'wait' ? (p.waitWhy || 'Venter på fri vej') : 'Kører til stand ' + (p.standT ? p.standT.n : ''), SW / 2, by + 30, 13, '#cfe0ff', 'center', 600, FONT2);
   } else if (p.state === 'stand') {
     const cap = SEATS[p.type]; const dbp = p.paxIn > 0 && (p.phase === 'deboard' || p.phase === 'svc' || p.phase === 'arrived'); const paxTxt = dbp ? 'Passagerer ude: ' + Math.max(0, (p.paxIn || 0) - (p.pax || 0)) + ' / ' + (p.paxIn || 0) + '  (' + cap + ' sæder)' : 'Passagerer om bord: ' + (p.pax || 0) + ' / ' + p.paxOut + '  (' + cap + ' sæder)'; T(paxTxt, 22, by + 4, 12.5, '#cfe0ff', 'left', 600, FONT2);
     const row = (y, label, st, extra) => { T(label, 22, y + 12, 13.5, '#fff', 'left', 700); const col = st === 3 ? '#9fe0b0' : st === 2 ? '#ffd166' : st === 1 ? '#8fd3ff' : '#8c96a3'; T(extra || (st === 3 ? '✓ færdig' : st === 2 ? 'i gang' : st === 1 ? 'på vej' : '—'), SW - 24, y + 12, 12, col, 'right', 700); };
@@ -919,7 +922,7 @@ function drawPanel() {
     if (p.phase === 'arrived') { T('Flyet er parkeret. Kald en trappevogn, så passagererne kan komme ud.', SW / 2, by + 30, 11.5, '#cfe0ff', 'center', 600, FONT2); btn('stair', 14, by + 50, bw, 54, 'KALD TRAPPEVOGN', '#8fd3ff', '#1d6fa0', () => callStairs(p), 15); }
     else if (p.phase === 'deboard' || p.phase === 'svc') { const db = p.phase === 'deboard'; row(by + 16, 'Passagerer ud', db ? (anyDocked(p) ? 2 : 1) : 3, db ? (anyDocked(p) ? Math.max(0, (p.paxIn || 0) - p.pax) + ' / ' + (p.paxIn || 0) + ' ude' : 'trappe på vej') : '✓ alle ude');
       row(by + 38, 'Brændstof', p.svc.fuel, p.svc.fuel === 2 ? Math.round(vsvc('fuel') * 100) + ' %' : ''); row(by + 60, 'Catering', p.svc.cat, p.svc.cat === 2 ? Math.round(vsvc('cat') * 100) + ' %' : ''); row(by + 82, 'Rengøring', p.svc.clean, p.svc.clean === 2 ? Math.round(vsvc('clean') * 100) + ' %' : '');
-      const can = ['fuel', 'cat', 'clean'].some(k => p.svc[k] === 0); if (can) btn('prep', 14, by + 106, bw, 40, db ? 'SEND TANKBIL (catering/rengøring når de er ude)' : 'SEND KLARGØRING', '#8fd3ff', '#1d6fa0', () => sendPrep(p), db ? 11.5 : 14, db && p.svc.fuel !== 0); }
+      const can = ['fuel', 'cat', 'clean'].some(k => p.svc[k] === 0) && !(db && p.prepQueued); if (can) btn('prep', 14, by + 106, bw, 40, 'SEND KLARGØRING', '#8fd3ff', '#1d6fa0', () => sendPrep(p), 14); else if (db && p.prepQueued) T('Klargøring sendt – resten kommer, når alle er ude', SW / 2, by + 126, 11.5, '#9fe0b0', 'center', 600, FONT2); }
     else if (p.phase === 'boardready') { T('Rengøring og catering er færdig.', SW / 2, by + 30, 12, '#9fe0b0', 'center', 600, FONT2); btn('board', 14, by + 50, bw, 54, 'START BOARDING', '#3ddc97', '#13895a', () => startBoarding(p), 16); }
     else if (p.phase === 'board' || p.phase === 'closing') { row(by + 20, 'Boarding', p.pax >= p.paxOut ? 3 : 2, p.pax + ' / ' + p.paxOut); row(by + 44, 'Bagage ind', p.svc.bag, p.svc.bag === 2 ? Math.round(vsvc('bag') * 100) + ' %' : ''); row(by + 68, 'Brændstof', p.svc.fuel); T(p.phase === 'closing' ? 'Trappen kører væk – døre lukkes' : 'Pushback når alle er om bord', SW / 2, by + 104, 12, '#cfe0ff', 'center', 600, FONT2); }
     else if (p.phase === 'ready') { const late = Math.round((G.t - p.std) / 60); T(late > 0 ? 'Forsinket ' + late + ' min' : 'Til tiden – afgang ' + fmt(p.std), SW / 2, by + 10, 13, late > 5 ? '#ff9aa2' : '#9fe0b0', 'center', 700); btn('push', 14, by + 30, bw, 58, (p.T.prop ? 'GRØNT LYS – VEND OG TAXI  ·  ' : 'PUSHBACK  ·  TAXI ') + (settings.rw === '26R' ? 'C – 26L – A' : 'C – 08R – E'), '#ffcf7a', '#e07a00', () => { if (p.pushQ) { p.pushQ = 0; msg(p.cs + ' ude af pushback-køen'); } else requestPush(p); }, 15); if (p.pushQ) { T('I KØ (nr. ' + (G.planes.filter(q => q.pushQ && q.pushQ <= p.pushQ).length) + ') – tryk for at annullere', SW / 2, by + 100, 11, '#ffd166', 'center', 700); } }
@@ -927,8 +930,7 @@ function drawPanel() {
     const busy = G.planes.find(q => q !== p && q.onRwy && q.state !== 'tko'); const arr = G.planes.filter(q => q.state === 'app').sort((x, y) => y.d - x.d)[0];
     let info = busy ? '⚠ Banen er optaget af ' + busy.cs : '✓ Banen er fri'; if (arr) { const sec = Math.round(-arr.d / arr.v); info += '  ·  ' + arr.cs + ' lander om ' + sec + ' s'; }
     T(info, SW / 2, by + 8, 12, busy ? '#ff9aa2' : '#9fe0b0', 'center', 600, FONT2);
-    btn('lu', 14, by + 28, bw * .48, 60, 'KØR UD OG VENT', '#ffcf7a', '#e07a00', () => lineUp(p, false), 14, p.state !== 'hold');
-    btn('tk', 20 + bw * .48, by + 28, bw * .52 - 6, 60, 'KLAR TIL START', '#3ddc97', '#13895a', () => { if (p.state === 'hold') lineUp(p, true); else if (p.state === 'lined') startTko(p); else p.takeoffNow = true; }, 15);
+    btn('tk', 14, by + 28, bw, 60, 'TAKEOFF', '#3ddc97', '#13895a', () => { if (p.state === 'hold') lineUp(p, true); else if (p.state === 'lined') startTko(p); else p.takeoffNow = true; }, 18, p.state === 'tko');
   } else { T(b || a, SW / 2, by + 40, 14, '#cfe0ff', 'center', 600, FONT2); }
 }
 
@@ -948,14 +950,16 @@ function wrapT(t, x, y, w, fs, col) { ctx.font = `600 ${fs}px ${FONT2}`; const w
 function drawSettings() {
   ctx.fillStyle = '#0b1424'; ctx.fillRect(0, 0, SW, SH); CAM = { x: 1000, y: 700, s: SW / 2600 }; rotBegin(); drawWorldStatic(); rotEnd(); ctx.fillStyle = 'rgba(8,14,28,.75)'; ctx.fillRect(0, 0, SW, SH);
   const y = SA.t + 52; T('INDSTILLINGER', SW / 2, y, 28, '#fff', 'center', 700);
-  rr(16, y + 40, SW - 32, 292, 16); ctx.fillStyle = 'rgba(10,20,36,.92)'; ctx.fill();
+  rr(16, y + 40, SW - 32, 392, 16); ctx.fillStyle = 'rgba(10,20,36,.92)'; ctx.fill();
   T('BANERETNING', 32, y + 66, 11.5, '#ffd166', 'left', 700);
   const bw2 = (SW - 52) / 2; chip(20, y + 82, bw2, 54, '26R · mod vest', settings.rw === '26R', '#3ddc97', () => { settings.rw = '26R'; saveSettings(); }); chip(32 + bw2, y + 82, bw2, 54, '08L · mod øst', settings.rw === '08L', '#3ddc97', () => { settings.rw = '08L'; saveSettings(); });
   wrapT(settings.rw === '26R' ? 'Fly lander og letter mod vest (vind fra vest). Det er den mest almindelige retning.' : 'Fly lander og letter mod øst (vind fra øst). Afkørsler og taxiveje er spejlvendt.', 32, y + 150, SW - 64, 12.5, '#cfe0ff');
-  T('LYD', 32, y + 216, 11.5, '#ffd166', 'left', 700);
-  btn('snd', SW - 132, y + 198, 100, 40, settings.sound ? 'Til' : 'Fra', '#3a4a66', '#253248', () => { settings.sound = !settings.sound; saveSettings(); }, 14);
-  T('AUTOMATISK LANDING', 32, y + 282, 11.5, '#ffd166', 'left', 700); T(settings.autoLand ? 'Fly lander selv – banen spærres for afgange' : 'Du giver hver landing tilladelse', 32, y + 302, 11.5, '#cfe0ff', 'left', 600, FONT2);
-  btn('al', SW - 132, y + 264, 100, 40, settings.autoLand ? 'Til' : 'Fra', '#3a4a66', '#253248', () => { settings.autoLand = !settings.autoLand; saveSettings(); }, 14);
+  T('SVÆRHEDSGRAD', 32, y + 198, 11.5, '#ffd166', 'left', 700); chip(20, y + 210, bw2, 44, 'Let', settings.diff === 'let', '#3ddc97', () => { settings.diff = 'let'; saveSettings(); }); chip(32 + bw2, y + 210, bw2, 44, 'Normal', settings.diff !== 'let', '#3ddc97', () => { settings.diff = 'normal'; saveSettings(); });
+  wrapT(settings.diff === 'let' ? 'Trappe, klargøring og boarding sker af sig selv. Du styrer landing, pushback og takeoff.' : 'Du sender selv trappe, klargøring og boarding.', 32, y + 264, SW - 64, 12, '#cfe0ff');
+  T('LYD', 32, y + 316, 11.5, '#ffd166', 'left', 700);
+  btn('snd', SW - 132, y + 298, 100, 40, settings.sound ? 'Til' : 'Fra', '#3a4a66', '#253248', () => { settings.sound = !settings.sound; saveSettings(); }, 14);
+  T('AUTOMATISK LANDING', 32, y + 382, 11.5, '#ffd166', 'left', 700); T(settings.autoLand ? 'Fly lander selv' : 'Du giver hver landing tilladelse', 32, y + 402, 11.5, '#cfe0ff', 'left', 600, FONT2);
+  btn('al', SW - 132, y + 364, 100, 40, settings.autoLand ? 'Til' : 'Fra', '#3a4a66', '#253248', () => { settings.autoLand = !settings.autoLand; saveSettings(); }, 14);
   btn('back', 20, SH - SA.b - 68, SW - 40, 52, 'TILBAGE', '#3ddc97', '#13895a', () => { scene = 'menu'; }, 16);
 }
 function drawWorldStatic() { drawWorld(); }

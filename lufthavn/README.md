@@ -2,6 +2,12 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 3.8
+- Ingen valg af afkørsel og stand: flyet vælger selv
+- Ét TAKEOFF-valg ved banen i stedet for to knapper
+- SEND KLARGØRING gør alt i ét trin (tankbil nu, catering og rengøring når alle er ude)
+- Sværhedsgrad under Indstillinger: Let (trappe, klargøring og boarding sker automatisk) og Normal
+
 ## Version 3.7
 - Tilkørsel B, C og D har samme glatte, centrerede asfalt og én gul midterlinje som A og E
 - Bunden 10 % af kortet fjernet, teksten "Limfjorden" fjernet
