@@ -2,6 +2,14 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 5.4
+- Take-off-lyde forkortet med 3,5 sek., så motoren kommer hurtigere op i omdrejninger.
+- Natbelysning: lysmaster står nu langs terminalen og lyser mod flyene.
+- Stand-pladserne er rykket længere væk fra terminalen, så køretøjer kan komme forbi.
+- De gule stand-linjer peger nu lige ind og ud af hver plads uden knæk.
+- Veje og bil-loop ved fueltankene er fjernet; ny befæstet forbindelse til forpladsen, og tankbilerne kører direkte ud fra tankene.
+- Nye indstillinger: Vejr (regn, tåge, sne, tilfældig) og Effekter (dæksrøg, varmeflimmer, spray ved reverse thrust, vingetip-hvirvler).
+
 ## Version 5.1
 - Natbelysning: glødende bane-, taxi- og anflyvningslys (med løbende blink), centerlinjelys, apronlamper, oplyste terminalvinduer og tårnfyr.
 - Skygger følger klokken: retning og længde for bygninger, terminal, tanke og fly; skygger forsvinder om natten.
