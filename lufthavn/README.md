@@ -2,6 +2,9 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 2.4
+- Kameraet hopper ikke længere, når man zoomer helt ud (grænserne tager nu højde for kortets drejning)
+
 ## Version 2.3
 - De røde firkanter på standpladserne er fjernet
 - Brændstofdepotet ligger nu til venstre for stand 10, og tankbilerne kører derfra

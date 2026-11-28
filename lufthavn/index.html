@@ -32,7 +32,7 @@ const OSM={"thisted":[[[2741.0,2441.5],[2768.5,2463.0]],[[2442.0,1032.0],[2440.0
 //  AALBORG LUFTHAVN – flyveleder i Aalborg Lufthavn (EKYT)
 //  Geometri: VATSIM Scandinavia jordkort (EKDK-sectorfiles, GRplugin/Ground Network)
 // ======================================================================
-const VERSION = '2.3';
+const VERSION = '2.4';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none'; document.body.appendChild(saEl);
 let DPR = 1, SW = 390, SH = 844, SA = { l: 0, r: 0, t: 0, b: 0 };
@@ -771,8 +771,8 @@ function drawHUD() {
   drawPanel();
 }
 const BOUNDS = { x0: -4700, x1: 5600, y0: -1040, y1: 2620 }; // i banens egen retning (u langs banen, v på tværs)
-function minScale() { const mh = SH - panelH() - (SA.t + 66); return Math.max(SW / (BOUNDS.x1 - BOUNDS.x0), mh / (BOUNDS.y1 - BOUNDS.y0)) * 1.06; }
-function clampCam() { const top = SA.t + 66, bot = SH - panelH(); CAM.s = Math.max(CAM.s, minScale()); const ca = Math.cos(-ROTA), sa = Math.sin(-ROTA); let u = CAM.x * ca + CAM.y * sa, v = -CAM.x * sa + CAM.y * ca; const ac = Math.abs(RC), as = Math.abs(RS); const hw = (SW / 2 * ac + (bot - top) / 2 * as) / CAM.s, hh = ((bot - top) / 2 * ac + SW / 2 * as) / CAM.s; const ht = hh + (mapCY() - (top + bot) / 2) / CAM.s, hb = hh - (mapCY() - (top + bot) / 2) / CAM.s; u = clamp(u, BOUNDS.x0 + hw, BOUNDS.x1 - hw); v = clamp(v, BOUNDS.y0 + ht, BOUNDS.y1 - hb); CAM.x = u * ca - v * sa; CAM.y = u * sa + v * ca; }
+function minScale() { const mh = SH - panelH() - (SA.t + 66), ac = Math.abs(RC), as = Math.abs(RS); return Math.max((SW * ac + mh * as) / (BOUNDS.x1 - BOUNDS.x0), (mh * ac + SW * as) / (BOUNDS.y1 - BOUNDS.y0)) * 1.02; }
+function clampCam() { const top = SA.t + 66, bot = SH - panelH(); CAM.s = Math.max(CAM.s, minScale()); const ca = Math.cos(-ROTA), sa = Math.sin(-ROTA); let u = CAM.x * ca + CAM.y * sa, v = -CAM.x * sa + CAM.y * ca; const ac = Math.abs(RC), as = Math.abs(RS); const hw = (SW / 2 * ac + (bot - top) / 2 * as) / CAM.s, hh = ((bot - top) / 2 * ac + SW / 2 * as) / CAM.s; const ht = hh + (mapCY() - (top + bot) / 2) / CAM.s, hb = hh - (mapCY() - (top + bot) / 2) / CAM.s; { const ul = BOUNDS.x0 + hw, uh = BOUNDS.x1 - hw, vl = BOUNDS.y0 + ht, vh = BOUNDS.y1 - hb; u = ul > uh ? (ul + uh) / 2 : clamp(u, ul, uh); v = vl > vh ? (vl + vh) / 2 : clamp(v, vl, vh); } CAM.x = u * ca - v * sa; CAM.y = u * sa + v * ca; }
 const BASE = 2.5; let acc = 0, warp = 1;
 function idleWarp() { if (!G || G.end || G.nodeadlock) return 1; for (const p of G.planes) { if (['app', 'ga', 'roll', 'lineup', 'lined', 'hold', 'tko'].includes(p.state)) return 1; if (p.need && p.need !== 'wait') return 1; } let nxt = 1e9; for (const p of G.planes) if (p.state === 'sched') nxt = Math.min(nxt, (p.sta - (APP_LEN / 70) * CF - G.t) / CF); if (nxt < 8) return 1; return 8; }
 let camAnim = null; function goCam(x, y, s) { camAnim = { x, y, s: clamp(s, minScale(), 7), t: 0, x0: CAM.x, y0: CAM.y, s0: CAM.s }; if (G) G.follow = false; }
