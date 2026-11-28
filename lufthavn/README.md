@@ -2,6 +2,12 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 2.0
+- Veje tegnes i fælles lag, så kryds hænger rent sammen, med kantlinjer og midterstriber
+- Brændstofdepotet ligger i den modsatte ende af terminalen, og tankbilerne starter derfra
+- Pushback-traktoren er markant mindre og ligger under flyet foran næsehjulet
+- Køretøjerne accelererer og bremser blødt, drejer jævnere og venter på hinanden uden at køre ind i hinanden
+
 ## Version 1.9
 - Passagererne ses nu gå op og ned ad trappen (de blev tegnet under den før)
 - Passagerer går udenom vinger og motorer, og de går dobbelt så hurtigt
