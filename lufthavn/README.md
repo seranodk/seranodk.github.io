@@ -2,6 +2,10 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 4.5
+- A320/A321: take-off-lyd er de sidste 14 sekunder af opspolingen (motoren spoler op og holder fuld kraft), ny motorstart på begge
+- Lyde: github.com/ChristianPilotAlex003/GeoFS-A320-CEO-Family-Sound-Repository (A320CFM/IAE idle, N1, TOGA, motorstart), samlet/pitchet af rigtige optagelser
+
 ## Version 4.4
 - Fly: halen tegnes med perspektiv og flyselskabets logo (Norwegian-figur, Wizz-W, SAS-stribe m.fl.), forskellige næse-/halekegler pr. type
 - Flaps ruller ud ved start/landing, spoilere går op efter landing, ATR har rigtige propeller
