@@ -2,6 +2,9 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 0.6
+- Pushback-kø, hurtigere tid og automatisk spoling, når der ikke sker noget. Ugeplan med forskellige fly, selskaber og destinationer for hver ugedag. Veje, parkeringsgange, busser og taxaholdeplads foran terminalen.
+
 ## Version 0.5
 - Kortet er drejet, så landingsbanen ligger vandret. Siderne er beskåret med 25 % hver, og fly bliver synlige længere efter take-off.
 
