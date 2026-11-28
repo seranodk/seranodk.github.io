@@ -32,7 +32,7 @@ const OSM={"thisted":[[[2741.0,2441.5],[2768.5,2463.0]],[[2442.0,1032.0],[2440.0
 //  AALBORG LUFTHAVN – flyveleder i Aalborg Lufthavn (EKYT)
 //  Geometri: VATSIM Scandinavia jordkort (EKDK-sectorfiles, GRplugin/Ground Network)
 // ======================================================================
-const VERSION = '2.8';
+const VERSION = '2.9';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none'; document.body.appendChild(saEl);
 let DPR = 1, SW = 390, SH = 844, SA = { l: 0, r: 0, t: 0, b: 0 };
@@ -340,7 +340,7 @@ function arrive(p) {
     if (!p.standT) { p.standT = freeStand(p); if (p.standT) p.standT.reserved = p; }
     p.dest = 'stand'; p.state = 'wait'; if (tryRouteToStand(p)) p.state = 'taxi';
   } else if (p.dest === 'stand') { const st = p.standT; st.reserved = null; parkAt(p, st); p.phase = 'arrived'; p.pax = p.paxIn; p.svc = {}; for (const [k] of SERVICES) p.svc[k] = 0; p.cs = p.csOut; p.onT = G.t; addScore(5, 'på stand'); vehSpawn(p, 'bag', true); msg(p.csIn + ' på stand ' + st.n + ' – bliver til ' + p.csOut + ' (' + fmt(p.std) + ')'); snd('chime', .25); }
-  else if (p.dest === 'rwy') { p.state = 'hold'; p.path = null; radio(); msg(p.cs + ': holder ved ' + (settings.rw === '26R' ? 'A' : 'E') + ', klar til afgang', 'radio'); snd('cabin', .6, .85); }
+  else if (p.dest === 'rwy') { p.state = 'hold'; p.path = null; radio(); msg(p.cs + ': holder ved ' + (settings.rw === '26R' ? 'A' : 'E') + ', klar til afgang', 'radio'); }
   else if (p.dest === 'lineup') { p.state = 'lined'; p.path = null; p.d = projD(RW, [p.x, p.y]); p.ang = RW.ang; if (p.takeoffNow) startTko(p); }
 }
 function tryRouteToStand(p) { const st = p.standT; if (!st) { p.standT = freeStand(p); if (!p.standT) { p.waitWhy = 'ingen ledig stand'; return false; } p.standT.reserved = p; return tryRouteToStand(p); } let r = findRoute(p.atNode, st.node, [st.lead]); if (!r) { p.waitWhy = 'ingen rute'; return false; } if (st.n <= 8 && r.length && r[r.length - 1].e === st.lead) { const lead = r.pop(); trimEnd(r, 45); const li = leadIn(st); r.push({ e: lead.e, fwd: true, pts: li, len: polyLen(li) }); } const blk = resOK(p, r); if (blk) { p.waitWhy = 'venter på ' + blk.cs; return false; } reserve(p, r); p.path = smoothPath(r); p.pi = 0; p.ps = 0; p.waitWhy = ''; return true; }
@@ -885,7 +885,7 @@ function drawEnd() { ctx.fillStyle = 'rgba(5,10,20,.85)'; ctx.fillRect(0, 0, SW,
 
 function drawGame() {
   rotBegin(); drawWorld();
-  const p0 = G.sel; if (p0 && p0.path) { ctx.strokeStyle = 'rgba(61,220,151,.85)'; ctx.lineWidth = Math.max(2.5, ws(3)); ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(wx(p0.x), wy(p0.y)); const s = curSeg(p0); if (s) { let first = true; for (let i = p0.pi; i < p0.path.length; i++) for (const q of p0.path[i].pts) { ctx.lineTo(wx(q[0]), wy(q[1])); } } ctx.stroke(); }
+  const p0 = G.sel; if (p0 && p0.path) { ctx.strokeStyle = 'rgba(61,220,151,.85)'; ctx.lineWidth = Math.max(2.5, ws(3)); ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(wx(p0.x), wy(p0.y)); const s = curSeg(p0); if (s) { for (let i = p0.pi; i < p0.path.length; i++) { const pts = p0.path[i].pts; let c = 0; for (let j = 0; j < pts.length; j++) { if (j) c += hyp(pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1]); if (i === p0.pi && c <= p0.ps) continue; ctx.lineTo(wx(pts[j][0]), wy(pts[j][1])); } } } ctx.stroke(); }
   if (p0 && p0.state === 'app') { const F = RW; ctx.setLineDash([6, 7]); ctx.strokeStyle = 'rgba(120,200,255,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(wx(F.thr[0]), wy(F.thr[1])); ctx.lineTo(wx(p0.x), wy(p0.y)); ctx.stroke(); ctx.setLineDash([]); }
   for (const p of G.planes) if (p.state === 'push' && p.tugP) { const t = p.tugP; ctx.strokeStyle = '#2a2a2a'; ctx.lineWidth = Math.max(1, ws(.35)); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(wx(t.hx), wy(t.hy)); ctx.lineTo(wx(t.nx), wy(t.ny)); ctx.stroke(); drawVeh(t.x, t.y, t.ang, VEH.tug, false, t.steer); }
   for (const v of G.veh) { if (v.hid) continue; if (v.k === 'stair' || v.k === 'stair2') { drawStairTruck(v, 0); continue; } if (v.k === 'cat' || v.k === 'fuel') continue; if (v.k === 'bag' && v.hist) drawCarts(v); drawVeh(v.x, v.y, v.ang, v.k === 'bag' ? VEH.bagtug : VEH[v.k], true); }

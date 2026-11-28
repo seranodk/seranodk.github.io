@@ -2,6 +2,10 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 2.9
+- Den grønne rute ved valgt fly starter nu ved flyet og følger den rigtige bane (ingen lige streg på tværs)
+- Ingen kabinelyd, når et fly er klar ved banen
+
 ## Version 2.8
 - Standnummeret er fjernet fra flylisten; afgangstidspunktet vises i stedet
 
