@@ -32,7 +32,7 @@ const OSM={"thisted":[[[2741.0,2441.5],[2768.5,2463.0]],[[2442.0,1032.0],[2440.0
 //  AALBORG LUFTHAVN – flyveleder i Aalborg Lufthavn (EKYT)
 //  Geometri: VATSIM Scandinavia jordkort (EKDK-sectorfiles, GRplugin/Ground Network)
 // ======================================================================
-const VERSION = '0.8';
+const VERSION = '0.9';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none'; document.body.appendChild(saEl);
 let DPR = 1, SW = 390, SH = 844, SA = { l: 0, r: 0, t: 0, b: 0 };
@@ -139,8 +139,8 @@ const LIV = {
   WZZ: { body: '#f7f8fa', fin: '#c6007e', eng: '#4a1f6e', tip: '#c6007e', wing: '#c8cdd3', nm: 'Wizz Air' },
   PEG: { body: '#f7f8fa', fin: '#d4202a', eng: '#c9ced4', tip: '#d4202a', wing: '#c8cdd3', nose: '#d4202a', nm: 'Pegasus' },
   ATL: { body: '#f7f8fa', fin: '#0a3a7e', eng: '#0a3a7e', tip: '#0a3a7e', wing: '#c8cdd3', nm: 'Atlantic Airways' },
-  JTM: { body: '#f7f8fa', fin: '#e8481c', eng: '#d9dde1', tip: '#e8481c', wing: '#c8cdd3', nose: '#1a3a6e', nm: 'Jet Time' },
-  SNC: { body: '#f7f8fa', fin: '#f5a800', eng: '#2f4b8a', tip: '#f5a800', wing: '#c8cdd3', nose: '#2f4b8a', nm: 'Sunclass Airlines' },
+  JTM: { body: '#f7f8fa', fin: '#044ca4', eng: '#e4e8ec', tip: '#044ca4', wing: '#c8cdd3', nm: 'Jet Time' },
+  SNC: { body: '#f7f8fa', fin: '#f59a1b', eng: '#e4e8ec', tip: '#f59a1b', wing: '#c8cdd3', nm: 'Sunclass Airlines' },
   DTR: { body: '#f7f8fa', fin: '#0b3d7a', eng: '#f7f8fa', tip: '#f7f8fa', wing: '#e3e6ea', nm: 'DAT' },
 };
 // fiktiv morgenfartplan (selskaber der flyver på Aalborg)
