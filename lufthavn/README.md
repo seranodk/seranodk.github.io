@@ -2,6 +2,10 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 5.9
+- Rettet en sjælden fastlåsning, hvor flere køretøjer ved en stand stod og blokerede hinanden, så boarding aldrig blev færdig. Omkørsler er nu begrænset, og køretøjer kan igen presse sig forbi efter 25 sekunders ventetid.
+- Tidsvinduerne for indtaxining og start på banen er halveret, så de passer til de kortere indflyvninger (45 s til at rykke ind på banen, 13 s til starttilladelse).
+
 ## Version 5.8
 - Ankomster meldes nu i minutter ("lander om ca. 5 min") i stedet for sømil, og kommer ca. halvt så tidligt som før (indflyvningen er halveret).
 
