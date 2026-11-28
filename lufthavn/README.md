@@ -2,6 +2,14 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 2.1
+- Rigtige optagelser af Boeing 737 og Airbus A320/A321: motorstart, taxi (tomgang), take-off, landing og bremsning med reverse – lyden følger flytypen
+- Pushback-lyd fra rigtig pushback-traktor (dieselmotor, advarselsbip og lufttryk), og motoren går, mens flyet skubbes
+- Boarding afsluttes markant hurtigere, når de sidste passagerer er ombord
+- Knapper i flyoversigten til næste trin (trappe, klargør, boarding, pushback)
+- Ny fane BANE: banestatus og afgange vælges der
+- Fly lander som standard selv (kan slås fra i indstillinger); banen spærres for afgange, når et fly er på vej ind eller på banen
+
 ## Version 2.0
 - Veje tegnes i fælles lag, så kryds hænger rent sammen, med kantlinjer og midterstriber
 - Brændstofdepotet ligger i den modsatte ende af terminalen, og tankbilerne starter derfra
