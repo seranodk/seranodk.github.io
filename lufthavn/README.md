@@ -2,6 +2,11 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 1.6
+- Trappebiler bakker ind mod flyet; passagerer tælles først om bord, når de er gået op ad trappen, og trappen bliver til alle er inde
+- Køretøjer kører aldrig oven i hinanden: de venter på forankørende og kører i højre side
+- Runde buer og blød kørsel i stedet for skarpe hjørner
+
 ## Version 1.4
 - Pushback: traktoren kører blot hen og holder klar, ingen synlig stang
 - Trappebil: kun trin og gelænder over flyet, lille førerhus; ekstra trappe bag på jetfly; ATR har egen udfoldelig trappe
