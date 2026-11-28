@@ -2,6 +2,10 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 4.2
+- Fly: bløde skygger, rundet skygge/lys på krop, vinger og motorer, vingetip-former pr. type, blæserblade i motorerne
+- Terminal: mørkt tag med to rækker lysindfald, skyggestribe mod forpladsen
+
 ## Version 4.1
 - Området syd for lufthavnen ryddet – kun marker tilbage
 - Vinduer og døre på flyene mindre markante
