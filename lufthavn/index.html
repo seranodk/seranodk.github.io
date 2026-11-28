@@ -32,7 +32,7 @@ const OSM={"thisted":[[[2741.0,2441.5],[2768.5,2463.0]],[[2442.0,1032.0],[2440.0
 //  AALBORG LUFTHAVN – flyveleder i Aalborg Lufthavn (EKYT)
 //  Geometri: VATSIM Scandinavia jordkort (EKDK-sectorfiles, GRplugin/Ground Network)
 // ======================================================================
-const VERSION = '4.5';
+const VERSION = '4.6';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none'; document.body.appendChild(saEl);
 let DPR = 1, SW = 390, SH = 844, SA = { l: 0, r: 0, t: 0, b: 0 };
@@ -399,7 +399,7 @@ function standStep(p, dt) {
   const st = p.stair; if (st && st.own) { if (st.ph === 'go') { st.t = Math.min(2.6, st.t + dt); st.docked = st.t >= 2.6; } else { st.t -= dt; if (st.t <= 0) p.stair = null; } }
   const nd = (p.stair && p.stair.docked ? 1 : 0) + (p.stair2 && p.stair2.docked ? 1 : 0), rate = PAX_RATE * (p.phase === 'board' ? 1.5 : 1) * Math.max(1, nd * .95);
   if (p.phase === 'deboard') { if (nd) { p.paxAcc = (p.paxAcc || 0) + dt * rate; while (p.paxAcc >= 1 && p.pax > 0) { p.paxAcc--; p.pax--; walker(p, true); } if (p.pax <= 0) { p.phase = 'svc'; msg(p.csIn + ' – alle passagerer er ude'); snd('chime', .2); } } }
-  else if (p.phase === 'svc') { if (p.svc.cat === 3 && p.svc.clean === 3 && p.svc.fuel >= 1) { p.phase = 'boardready'; msg(p.cs + ' – klar til boarding'); snd('svc', .5); } }
+  else if (p.phase === 'svc') { if (p.svc.cat === 3 && p.svc.clean === 3 && p.svc.fuel >= 1) { p.phase = 'boardready'; msg(p.cs + ' – klar til boarding'); } }
   else if (p.phase === 'board') { if (nd) p.paxAcc = (p.paxAcc || 0) + dt * rate; while (nd && p.paxAcc >= 1 && (p.sent || 0) < p.paxOut) { p.paxAcc--; p.sent = (p.sent || 0) + 1; walker(p, false); } if (p.pax >= p.paxOut && !p.stairsHome) { p.stairsHome = true; if (st) sendHome(st); if (p.stair2) sendHome(p.stair2); } if (p.pax >= p.paxOut && p.stairsHome && p.svc.fuel === 3 && p.svc.bag === 3) { p.phase = 'closing'; radio(); } }
   else if (p.phase === 'closing') { const gone = v => !v || (v.ph === 'back' && (v.bt = (v.bt || 0) + dt) > 3.5); const g1 = gone(p.stair), g2 = gone(p.stair2); if (g1 && g2) { p.phase = 'ready'; radio(); msg(p.cs + ': stand ' + p.stand.n + ', døre lukket, anmoder ' + (p.T.prop ? 'taxi' : 'pushback'), 'radio'); snd('cabin1', .3); } }
 }
