@@ -2,6 +2,13 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 1.8
+- Den store hangar, North Flying, hotellet og de øvrige bygninger på pladsen tegnes nu oven på belægningen (de lå skjult før)
+- Ny terminal med mørkt tag, ovenlys, glasfacade mod pladsen og lys overdækning mod vejsiden
+- Servicegarage for køretøjerne (de kører ind og ud af garagen) og bagagevogne kommer ud under terminalen
+- Brændstofdepot med fire tanke
+- Pænere veje med bløde sving, kantlinjer og midterstriber
+
 ## Version 1.7
 - Trappebil: førerhuset vender ind mod flyet, trinene stiger op mod døren
 - Ingen køretøjer kører ind i fly, og tankbilen holder uden for vingespidsen med slange til vingen

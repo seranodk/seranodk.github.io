@@ -32,7 +32,7 @@ const OSM={"thisted":[[[2741.0,2441.5],[2768.5,2463.0]],[[2442.0,1032.0],[2440.0
 //  AALBORG LUFTHAVN – flyveleder i Aalborg Lufthavn (EKYT)
 //  Geometri: VATSIM Scandinavia jordkort (EKDK-sectorfiles, GRplugin/Ground Network)
 // ======================================================================
-const VERSION = '1.7';
+const VERSION = '1.8';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none'; document.body.appendChild(saEl);
 let DPR = 1, SW = 390, SH = 844, SA = { l: 0, r: 0, t: 0, b: 0 };
@@ -213,7 +213,7 @@ const APP_LEN = 8200, APP_SEP = 95; // indflyvning i meter, min. sek. mellem ank
 const SERVICES = [['fuel', 'Brændstof'], ['cat', 'Catering'], ['clean', 'Rengøring'], ['bag', 'Bagage ind']];
 const TPu = [0.5998, 0.8002], TPn = [0.8002, -0.5998], TP0 = [1208.6, 557.9];
 function TP(a, o) { return [TP0[0] + TPu[0] * a + TPn[0] * o, TP0[1] + TPu[1] * a + TPn[1] * o]; }
-const DEPOT = TP(372, -6), BAGHALL = TP(262, 4);
+const DEPOT = TP(372, 6), BAGHALL = TP(262, 4);
 
 let G = null, scene = 'menu', speed = 2, paused = false;
 let dayCounter = null;
@@ -480,7 +480,7 @@ function line(pts, w, col, dash) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx
 function smooth(pts, n = 6) { const out = []; for (let i = 0; i < pts.length - 1; i++) { const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)]; for (let k = 0; k < n; k++) { const t = k / n, t2 = t * t, t3 = t2 * t; out.push([.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3), .5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3)]); } } out.push(pts[pts.length - 1]); return out; }
 const COASTS = smooth(COAST, 5);
 const FJORD = OSM.shore.concat([[OSM.shore[OSM.shore.length - 1][0], 9000], [OSM.shore[0][0], 9000]]);
-function road(pts, w, edge = '#3f4246', fill = '#62666b', center) { line(pts, Math.max(2, ws(w + 2)), edge); line(pts, Math.max(1.4, ws(w)), fill); if (center && CAM.s > .5) line(pts, Math.max(.5, ws(.25)), 'rgba(255,255,255,.75)', [ws(6), ws(9)]); }
+function road(pts, w, edge = '#3f4246', fill = '#62666b', center) { line(pts, Math.max(2, ws(w + 2.4)), 'rgba(35,38,42,.55)'); line(pts, Math.max(1.6, ws(w + .6)), edge); if (center && CAM.s > .3 && w >= 7) line(pts, Math.max(1.2, ws(w - .5)), 'rgba(230,232,235,.5)'); line(pts, Math.max(1.4, ws(center && w >= 7 ? w - 1.5 : w)), fill); if (center && CAM.s > .4) line(pts, Math.max(.5, ws(.3)), w >= 10 ? 'rgba(255,214,90,.8)' : 'rgba(255,255,255,.7)', [ws(5), ws(8)]); }
 function pip(pt, poly) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > pt[1]) !== (b[1] > pt[1]) && pt[0] < (b[0] - a[0]) * (pt[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
 const CARS = (() => { const r = seeded(11), out = []; for (const pk of OSM.park) { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const q of pk) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); } const n = Math.min(400, (x1 - x0) * (y1 - y0) / 22); for (let i = 0; i < n; i++) { const pt = [x0 + r() * (x1 - x0), y0 + r() * (y1 - y0)]; if (pip(pt, pk) && r() < .7) out.push([pt[0], pt[1], ['#c0392b', '#2c3e50', '#ecf0f1', '#7f8c8d', '#2980b9', '#1e1e1e', '#d0d3d4'][Math.floor(r() * 7)]]); } } return out; })();
 const BCOL = OSM.bld.map((b, i) => ['#b9a58f', '#a4a9ad', '#c2b7a6', '#9b8673', '#b1b6ba'][i % 5]);
@@ -561,28 +561,62 @@ function apronMarkings() {
   for (const [a, o] of [[355, -6], [372, 4], [-30, -5]]) { const P = [TP(a - 8, o - 5), TP(a + 8, o - 5), TP(a + 8, o + 5), TP(a - 8, o + 5)]; poly(P, 'rgba(255,255,255,.12)'); line(P.concat([P[0]]), Math.max(.6, ws(.25)), 'rgba(255,255,255,.7)'); }
 }
 const RDW = { p: 11, t: 8, r: 6, s: 5.5, pa: 3.6, f: 3 };
-const ROADS = OSM.roads.map(r => { let L = 0; const cum = [0]; for (let i = 1; i < r.p.length; i++) { L += hyp(r.p[i][0] - r.p[i - 1][0], r.p[i][1] - r.p[i - 1][1]); cum.push(L); } return { c: r.c, p: r.p, L, cum }; });
+function softRoad(p, R) { if (p.length < 3) return p; const out = [p[0]]; for (let i = 1; i < p.length - 1; i++) { const a = p[i - 1], v = p[i], b = p[i + 1]; const l1 = hyp(v[0] - a[0], v[1] - a[1]), l2 = hyp(b[0] - v[0], b[1] - v[1]); if (l1 < 1e-6 || l2 < 1e-6) continue; const d1 = [(v[0] - a[0]) / l1, (v[1] - a[1]) / l1], d2 = [(b[0] - v[0]) / l2, (b[1] - v[1]) / l2]; const cs = d1[0] * d2[0] + d1[1] * d2[1]; if (cs > .985) { out.push(v); continue; } const r = Math.min(R, l1 * .45, l2 * .45), P0 = [v[0] - d1[0] * r, v[1] - d1[1] * r], P2 = [v[0] + d2[0] * r, v[1] + d2[1] * r]; for (let k = 0; k <= 5; k++) { const t = k / 5, u = 1 - t; out.push([u * u * P0[0] + 2 * u * t * v[0] + t * t * P2[0], u * u * P0[1] + 2 * u * t * v[1] + t * t * P2[1]]); } } out.push(p[p.length - 1]); return out; }
+const ROADS = OSM.roads.map(r0 => { const r = { c: r0.c, p: ['p', 't', 'r', 's'].includes(r0.c) ? softRoad(r0.p, r0.c === 'p' ? 22 : r0.c === 't' ? 16 : 11) : r0.p }; let L = 0; const cum = [0]; for (let i = 1; i < r.p.length; i++) { L += hyp(r.p[i][0] - r.p[i - 1][0], r.p[i][1] - r.p[i - 1][1]); cum.push(L); } return { c: r.c, p: r.p, L, cum }; });
 function onRoad(r, s) { s = Math.max(0, Math.min(r.L, s)); let i = 1; while (i < r.p.length - 1 && r.cum[i] < s) i++; const a = r.p[i - 1], b = r.p[i], seg = r.cum[i] - r.cum[i - 1] || 1, f = (s - r.cum[i - 1]) / seg; return { x: a[0] + (b[0] - a[0]) * f, y: a[1] + (b[1] - a[1]) * f, ang: Math.atan2(b[1] - a[1], b[0] - a[0]) }; }
 const TRAF = (() => { const r = seeded(31), out = [], cols = ['#c0392b', '#2c3e50', '#e8e8e8', '#34495e', '#7f8c8d', '#1e6fb0', '#f1c40f', '#d8d8d8']; const cand = ROADS.filter(q => ['p', 't', 's', 'r'].includes(q.c) && q.L > 70); for (let i = 0; i < 26 && cand.length; i++) { const q = cand[Math.floor(r() * cand.length)]; const bus = i % 7 === 0 && ['t', 'p'].includes(q.c); out.push({ q, s: r() * q.L, v: (bus ? 7 : 5 + r() * 5) * (r() < .5 ? -1 : 1), col: bus ? '#f2b705' : cols[Math.floor(r() * cols.length)], bus, off: 1.8 }); } return out; })();
 let trafT = 0;
 function drawCarShape(x, y, ang, L, W, col, bus) { ctx.save(); ctx.translate(wx(x), wy(y)); ctx.rotate(ang); const k = ws(1); ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(-L / 2 * k + k * .5, -W / 2 * k + k * .5, L * k, W * k); ctx.fillStyle = col; ctx.fillRect(-L / 2 * k, -W / 2 * k, L * k, W * k); ctx.fillStyle = 'rgba(30,45,60,.75)'; ctx.fillRect(L * .12 * k, -W * .38 * k, L * .2 * k, W * .76 * k); if (bus) { ctx.fillStyle = 'rgba(255,255,255,.7)'; for (let i = -3; i <= 1; i++) ctx.fillRect((i * 1.9 - .5) * k, -W * .4 * k, 1.2 * k, W * .8 * k); } ctx.restore(); }
 function landside() {
   for (const pk of OSM.park) poly(pk, '#55595e');
-  { const o = ['pa', 'f', 's', 'r', 't', 'p']; for (const c of o) { for (const r of ROADS) if (r.c === c) { if (c === 'pa' && CAM.s < .3) continue; road(r.p, RDW[c], c === 'pa' ? '#4a4e53' : '#3f4246', c === 'f' ? '#a9a595' : c === 'pa' ? '#6b6f74' : '#62666b', c === 't' || c === 'p'); } } }
+  { const o = ['pa', 'f', 's', 'r', 't', 'p']; for (const c of o) { for (const r of ROADS) if (r.c === c) { if (c === 'pa' && CAM.s < .3) continue; road(r.p, RDW[c], c === 'pa' ? '#4a4e53' : '#383b40', c === 'f' ? '#b3ae9c' : c === 'pa' ? '#6b6f74' : '#565a60', c === 't' || c === 'p'); } } }
   // busstoppesteder og taxaholdeplads
   if (CAM.s > .25) { for (const b of OSM.bus) { circ(wx(b[0]), wy(b[1]), Math.max(2, ws(3)), '#f2b705'); } }
   if (CAM.s > .4) { const near = (px, py) => { let best = null, bd = 1e9; for (const r of ROADS) if (['s', 't', 'r'].includes(r.c)) for (let s = 0; s <= r.L; s += 5) { const q = onRoad(r, s), d = hyp(q.x - px, q.y - py); if (d < bd) { bd = d; best = { r, s }; } } return best; }; if (!near.c) near.c = near(1440, 800); const nr = near.c; if (nr) for (let i = 0; i < 5; i++) { const q = onRoad(nr.r, nr.s + 8 + i * 6.5); drawCarShape(q.x - Math.sin(q.ang) * 4.2, q.y + Math.cos(q.ang) * 4.2, q.ang, 4.6, 1.9, i % 2 ? '#f4f4f0' : '#e8e8e0', false); ctx.save(); ctx.fillStyle = '#ffd400'; ctx.fillRect(wx(q.x - Math.sin(q.ang) * 4.2) - ws(.5), wy(q.y + Math.cos(q.ang) * 4.2) - ws(.4), ws(1), ws(.8)); ctx.restore(); } if (nr && CAM.s > .6) { const q = onRoad(nr.r, nr.s + 24); T('TAXA', wx(q.x) - ws(Math.sin(q.ang) * 12), wy(q.y) + ws(Math.cos(q.ang) * 12), 9, '#ffd400', 'center', 700); } const b0 = OSM.bus[0]; if (b0) { drawCarShape(b0[0] - 6, b0[1] + 4, .5, 12, 2.6, '#f2b705', true); drawCarShape(b0[0] - 12, b0[1] + 17, .5, 12, 2.6, '#f2b705', true); } }
   { const now = performance.now() / 1000; const dtT = Math.min(.1, now - (trafT || now)); trafT = now; for (const c of TRAF) { if (!paused && scene === 'game') { c.s += c.v * dtT; if (c.s > c.q.L) c.v = -Math.abs(c.v), c.s = c.q.L; if (c.s < 0) c.v = Math.abs(c.v), c.s = 0; } if (CAM.s < .25) continue; const q = onRoad(c.q, c.s), dir = c.v > 0 ? 1 : -1; const a = q.ang + (dir < 0 ? PI : 0); drawCarShape(q.x - Math.sin(q.ang) * c.off * dir * -1, q.y + Math.cos(q.ang) * c.off * dir * -1, a, c.bus ? 11 : 4.4, c.bus ? 2.6 : 1.8, c.col, c.bus); } }
   if (CAM.s > .45) for (const c of CARS) { ctx.fillStyle = c[2]; ctx.fillRect(wx(c[0]) - ws(2.2), wy(c[1]) - ws(.9), ws(4.4), ws(1.8)); }
-  if (CAM.s > .3) { T('Airport Hotel', wx(1507), wy(780), 10, '#fff', 'center', 700); T('Aalborg Lufthavn St.', wx(1600), wy(905), 10, '#fff', 'left', 700); T('P', wx(1617), wy(760), 12, '#7fb3ff', 'center', 700); }
+  if (CAM.s > .3) { T('Aalborg Lufthavn St.', wx(1600), wy(905), 10, '#fff', 'left', 700); T('P', wx(1617), wy(760), 12, '#7fb3ff', 'center', 700); }
 }
+// ---- bygninger på flyvepladsen (tegnes oven på belægning, veje og parkering)
+function obbOf(P) { let best = null; for (let d = 0; d < 90; d += 2) { const a = d * PI / 180, c = Math.cos(a), sn = Math.sin(a); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const q of P) { const x = q[0] * c + q[1] * sn, y = -q[0] * sn + q[1] * c; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } const ar = (x1 - x0) * (y1 - y0); if (!best || ar < best.ar) best = { ar, a, x0, x1, y0, y1 }; } const c = Math.cos(best.a), sn = Math.sin(best.a), mx = (best.x0 + best.x1) / 2, my = (best.y0 + best.y1) / 2; let hw = (best.x1 - best.x0) / 2, hh = (best.y1 - best.y0) / 2, a = best.a; if (hh > hw) { [hw, hh] = [hh, hw]; a += PI / 2; } return { cx: mx * c - my * sn, cy: mx * sn + my * c, a, hw, hh }; }
+const AIRB = (() => { const named = [[1068, 826, 'hangar', 7], [1043, 878, 'hangar2', 5], [1452, 897, 'nf', 6], [1511, 808, 'hotel', 8], [1484, 869, 'barn', 5], [1585, 1143, 'mil', 6], [1152, 1067, 'hangar2', 5]], out = [];
+  const cen = b => [b.reduce((q, p) => q + p[0], 0) / b.length, b.reduce((q, p) => q + p[1], 0) / b.length];
+  const ar = P => { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return Math.abs(a) / 2; };
+  OSM.bld.forEach((b, i) => { const c = cen(b); if (c[0] < 900 || c[0] > 1800 || c[1] < 500 || c[1] > 1260) return; const nm = named.find(n => hyp(n[0] - c[0], n[1] - c[1]) < 4); const A = ar(b); let kind = nm ? nm[2] : A > 1500 ? 'arch' : A > 500 ? 'flat' : 'small'; out.push({ p: b, o: obbOf(b), A, kind, h: kind === 'hotel' ? 9 : kind === 'small' ? 2 : 4, i }); });
+  return out; })();
+function clipPoly(P) { ctx.beginPath(); P.forEach((p, i) => i ? ctx.lineTo(wx(p[0]), wy(p[1])) : ctx.moveTo(wx(p[0]), wy(p[1]))); ctx.closePath(); ctx.clip(); }
+function drawBld(b) { const o = b.o, k = ws(1), K = b.kind; ctx.save(); ctx.translate(ws(b.h * .5), ws(b.h * .7)); poly(b.p, 'rgba(0,0,0,.27)'); ctx.restore();
+  const base = { arch: '#8e9b96', hangar: '#8e9b96', hangar2: '#9aa5a0', nf: '#a3abb0', mil: '#8f979c', flat: '#5b6169', small: '#8d8479', barn: '#b8693b', hotel: '#e6e8ea' }[K]; poly(b.p, base);
+  if (CAM.s < .3) return; ctx.save(); clipPoly(b.p); ctx.translate(wx(o.cx), wy(o.cy)); ctx.rotate(o.a); ctx.scale(k, k); const hw = o.hw, hh = o.hh;
+  if (K === 'hangar' || K === 'arch' || K === 'hangar2' || K === 'nf' || K === 'mil') { const n = 8; for (let i = 0; i < n; i++) { const t = (i + .5) / n, br = Math.sin(t * PI); ctx.fillStyle = `rgba(${255},${255},${255},${.05 + br * .22})`; ctx.fillRect(-hw, -hh + i * 2 * hh / n, 2 * hw, 2 * hh / n + .3); ctx.fillStyle = `rgba(0,0,0,${(1 - br) * .16})`; ctx.fillRect(-hw, -hh + i * 2 * hh / n, 2 * hw, 2 * hh / n + .3); } if (CAM.s > .5) { ctx.strokeStyle = 'rgba(40,55,50,.35)'; ctx.lineWidth = .18; for (let x = -hw + 4; x < hw; x += 5) { ctx.beginPath(); ctx.moveTo(x, -hh); ctx.lineTo(x, hh); ctx.stroke(); } ctx.fillStyle = 'rgba(30,38,44,.75)'; ctx.fillRect(-hw, -hh * .8, 1.4, hh * 1.6); ctx.fillRect(hw - 1.4, -hh * .8, 1.4, hh * 1.6); } }
+  else if (K === 'barn') { ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(-hw, -hh, 2 * hw, hh); ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.fillRect(-hw, 0, 2 * hw, hh); ctx.strokeStyle = 'rgba(60,30,15,.5)'; ctx.lineWidth = .3; ctx.beginPath(); ctx.moveTo(-hw, 0); ctx.lineTo(hw, 0); ctx.stroke(); }
+  else if (K === 'hotel') { ctx.fillStyle = '#9aa2a8'; ctx.fillRect(-hw + 1.6, -hh + 1.6, 2 * hw - 3.2, 2 * hh - 3.2); ctx.fillStyle = '#c9ced2'; ctx.fillRect(-hw + 4, -hh + 4, 2 * hw - 8, 2 * hh - 8); if (CAM.s > .6) { ctx.fillStyle = 'rgba(70,100,130,.55)'; for (let x = -hw + 2.2; x < hw - 2; x += 3) { ctx.fillRect(x, -hh - .1, 1.6, .9); ctx.fillRect(x, hh - .8, 1.6, .9); } } }
+  else if (K === 'flat') { ctx.strokeStyle = 'rgba(210,216,222,.55)'; ctx.lineWidth = .7; ctx.strokeRect(-hw + .6, -hh + .6, 2 * hw - 1.2, 2 * hh - 1.2); ctx.fillStyle = 'rgba(170,180,190,.35)'; ctx.fillRect(-hw * .5, -hh * .35, hw * .35, hh * .3); ctx.fillRect(hw * .1, -hh * .2, hw * .3, hh * .4); }
+  else { ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(-hw, -hh, 2 * hw, hh); ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.fillRect(-hw, 0, 2 * hw, hh); }
+  ctx.restore(); }
+const GAR = { a0: 352, a1: 394, o0: -2, o1: 15 }, FUEL = [[372, 36], [372, 54]];
+function quadTP(a0, a1, o0, o1) { return [TP(a0, o0), TP(a1, o0), TP(a1, o1), TP(a0, o1)]; }
+const ROOFC = '#474d55';
+function terminalRoof(over) { const tb = OSM.term;
+  if (over) { // taget over ankomstsiden: bagagevogne og køretøjer kommer ud under overhænget
+    const q = quadTP(236, 292, 2, 12); poly(q, ROOFC); ctx.save(); clipPoly(q); line([TP(236, 12), TP(292, 12)], Math.max(1, ws(2)), 'rgba(0,0,0,.22)'); ctx.restore(); line([TP(236, 2), TP(292, 2)], Math.max(1, ws(.8)), 'rgba(15,20,25,.7)');
+    const g = quadTP(GAR.a0, GAR.a1, GAR.o0, GAR.o1); poly(g, '#6d747b'); line([TP(GAR.a0, GAR.o0), TP(GAR.a1, GAR.o0)], Math.max(1, ws(.9)), 'rgba(15,20,25,.75)'); ctx.save(); clipPoly(g); line([TP(GAR.a0, GAR.o0 + 5), TP(GAR.a1, GAR.o0 + 5)], Math.max(1, ws(2)), 'rgba(0,0,0,.14)'); ctx.restore();
+    if (CAM.s > .5) { for (let i = 0; i < 4; i++) { const a = GAR.a0 + 4 + i * 9.5; poly(quadTP(a, a + 7, GAR.o0 - .1, GAR.o0 + 1.6), '#2a3036'); } }
+    return; }
+  ctx.save(); ctx.translate(ws(5), ws(6)); poly(tb, 'rgba(0,0,0,.32)'); ctx.restore(); poly(tb, ROOFC);
+  poly(quadTP(60, 338, 7, 40), '#555c65'); if (CAM.s > .3) { for (const o of [14, 22, 30]) { poly(quadTP(70, 330, o, o + 3.2), 'rgba(150,190,220,.65)'); } for (let a = 78; a < 330; a += 26) poly(quadTP(a, a + 2.2, 7, 40), 'rgba(0,0,0,.18)'); }
+  poly(quadTP(54, 344, 2, 6), '#8fb7d8'); if (CAM.s > .5) for (let a = 60; a < 344; a += 8) line([TP(a, 2), TP(a, 6)], Math.max(.5, ws(.15)), 'rgba(40,70,100,.6)');
+  const cn = OSM.bld.find(b => hyp(b[0][0] - 1399, b[0][1] - 747) < 60 && b.length === 12) || null; poly(quadTP(52, 346, 42, 62), 'rgba(0,0,0,.2)'); poly(quadTP(50, 346, 42, 61), '#c4c9ce'); if (CAM.s > .4) { for (let a = 56; a < 346; a += 12) circ(wx(TP(a, 59)[0]), wy(TP(a, 59)[1]), Math.max(.8, ws(.7)), '#7a8189'); line([TP(50, 42), TP(346, 42)], Math.max(1, ws(.5)), '#9ea5ab'); }
+  { const c = TP(190, 27); ctx.save(); ctx.translate(wx(c[0]), wy(c[1])); ctx.rotate(Math.atan2(TPu[1], TPu[0])); if (CAM.s > .35) T('AALBORG LUFTHAVN', 0, 0, Math.min(14, Math.max(7, ws(6))), '#d7dde3', 'center', 700); ctx.restore(); }
+}
+function fuelFarm() { const [A, B] = [quadTP(356, 394, 26, 66)][0] ? [0, 0] : [0, 0]; const fence = quadTP(486, 518, -66, -22); poly(fence, 'rgba(150,150,140,.45)'); line(fence.concat([fence[0]]), Math.max(.8, ws(.5)), '#555a5f'); for (const [a, o] of [[496, -55], [496, -34], [509, -55], [509, -34]]) { const c = TP(a, o), r = Math.max(2, ws(6)); ctx.save(); ctx.translate(ws(1.8), ws(2.2)); ctx.beginPath(); ctx.arc(wx(c[0]), wy(c[1]), r, 0, TAU); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fill(); ctx.restore(); const g = ctx.createRadialGradient(wx(c[0]) - r * .3, wy(c[1]) - r * .3, r * .1, wx(c[0]), wy(c[1]), r); g.addColorStop(0, '#f4f6f7'); g.addColorStop(1, '#b4bcc2'); ctx.beginPath(); ctx.arc(wx(c[0]), wy(c[1]), r, 0, TAU); ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = Math.max(.6, ws(.3)); ctx.strokeStyle = '#8b949b'; ctx.stroke(); if (CAM.s > .5) { ctx.beginPath(); ctx.arc(wx(c[0]), wy(c[1]), r * .45, 0, TAU); ctx.strokeStyle = 'rgba(120,130,138,.7)'; ctx.stroke(); } }
+  if (CAM.s > .45) { const c = TP(502, -16); ctx.save(); ctx.translate(wx(c[0]), wy(c[1])); ctx.rotate(Math.atan2(TPu[1], TPu[0])); T('BRÆNDSTOF', 0, 0, Math.max(7, Math.min(10, ws(2.6))), '#fff', 'center', 700); ctx.restore(); } }
 function buildings() {
-  // terminal efter OpenStreetMap-omridset
-  const tb = OSM.term; ctx.save(); ctx.translate(ws(4), ws(5)); poly(tb, 'rgba(0,0,0,.3)'); ctx.restore(); poly(tb, '#dfe3e6');
-  const g1 = TP(51, 13), g2 = TP(344, 2); line([g1, g2], Math.max(1.5, ws(3)), '#2f5f8a');
-  if (CAM.s > .5) { for (let a = 120; a < 260; a += 9) poly([TP(a, 20), TP(a + 5, 20), TP(a + 5, 40), TP(a, 40)], 'rgba(120,170,210,.55)'); for (const a of [70, 90, 290, 315]) poly([TP(a, 26), TP(a + 10, 26), TP(a + 10, 34), TP(a, 34)], '#a9b0b6'); }
-  const bh = [TP(244, 1), TP(280, 1), TP(280, 6), TP(244, 6)]; poly(bh, '#4a4f55'); if (CAM.s > .9) { const c = TP(262, 12); ctx.save(); ctx.translate(wx(c[0]), wy(c[1])); ctx.rotate(Math.atan2(TPu[1], TPu[0])); T('BAGAGEHAL', 0, 0, Math.max(7, Math.min(11, ws(3))), '#2a3340', 'center', 700); ctx.restore(); }
-  if (CAM.s > .35) { const c = TP(190, 30); ctx.save(); ctx.translate(wx(c[0]), wy(c[1])); ctx.rotate(Math.atan2(TPu[1], TPu[0])); T('AALBORG LUFTHAVN', 0, 0, Math.min(14, Math.max(7, ws(7))), '#3b4b5a', 'center', 700); ctx.restore(); }
+  for (const b of AIRB) if (b.kind !== 'hotel') drawBld(b);
+  fuelFarm();
+  terminalRoof(false);
+  for (const b of AIRB) if (b.kind === 'hotel') drawBld(b);
+  if (CAM.s > .3) { const hb = AIRB.find(b => b.kind === 'hotel'); T('Airport Hotel', wx(hb.o.cx), wy(hb.o.cy) - Math.max(9, ws(14)), 10, '#fff', 'center', 700); const hg = AIRB.find(b => b.kind === 'hangar'); T('HANGAR', wx(hg.o.cx), wy(hg.o.cy), 9, 'rgba(255,255,255,.85)', 'center', 700); if (CAM.s > .45) { const g = TP((GAR.a0 + GAR.a1) / 2, 6); ctx.save(); ctx.translate(wx(g[0]), wy(g[1])); ctx.rotate(Math.atan2(TPu[1], TPu[0])); T('SERVICE', 0, 0, Math.max(7, Math.min(10, ws(2.4))), '#e8ecef', 'center', 700); ctx.restore(); } }
   const tw = D.regions.find(r => r.name === 'Tower location'); poly(tw.pts, '#8e9296'); circ(wx(961) + ws(2), wy(307) + ws(3), Math.max(2, ws(7)), 'rgba(0,0,0,.3)'); circ(wx(961), wy(307), Math.max(2, ws(7)), '#e8e3d6'); circ(wx(961), wy(307), Math.max(1.4, ws(4.5)), '#2f4f6f');
   if (CAM.s > .2) T('TÅRN', wx(961), wy(307) + Math.max(10, ws(12)), 9, '#fff', 'center', 700);
 }
@@ -810,6 +844,7 @@ function drawGame() {
   for (const p of ground) drawPlane(p);
   for (const v of G.veh) { if (v.hid) continue; if (v.k === 'stair' || v.k === 'stair2') drawStairTruck(v, 1); else if (v.k === 'cat') drawCater(v); else if (v.k === 'fuel') { drawVeh(v.x, v.y, v.ang, VEH.fuel, true); drawFuelHose(v); } }
   for (const p of ground) drawOwnStair(p);
+  terminalRoof(true);
   for (const p of G.planes) if (p.state === 'push' && p.tugP) { const t = p.tugP; drawVeh(t.x, t.y, t.ang, VEH.tug, true, t.steer); }
   for (const p of air) drawPlane(p);
   rotEnd();
