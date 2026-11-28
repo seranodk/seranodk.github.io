@@ -2,6 +2,11 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 2.7
+- Bane, Taxi og Terminal er flyttet op i toppen som tre ikoner; teksten om baneretning er fjernet
+- Bane-knappen viser nu den halvdel af banen, hvor flyene starter og lander, centreret omkring startpunktet
+- Flyene i oversigten står i rækkefølge efter afgangstid, og afgangstiden vises på hvert fly
+
 ## Version 2.6
 - Pushback-traktoren står nu foran flyet, så kun de sidste ca. 30 % af den er under næsen, og trækstangen til næsehjulet ses
 - Fly drejer blødt mod destinationens retning, når de er kommet op i højde efter start

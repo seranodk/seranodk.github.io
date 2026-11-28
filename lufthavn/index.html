@@ -32,7 +32,7 @@ const OSM={"thisted":[[[2741.0,2441.5],[2768.5,2463.0]],[[2442.0,1032.0],[2440.0
 //  AALBORG LUFTHAVN – flyveleder i Aalborg Lufthavn (EKYT)
 //  Geometri: VATSIM Scandinavia jordkort (EKDK-sectorfiles, GRplugin/Ground Network)
 // ======================================================================
-const VERSION = '2.6';
+const VERSION = '2.7';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none'; document.body.appendChild(saEl);
 let DPR = 1, SW = 390, SH = 844, SA = { l: 0, r: 0, t: 0, b: 0 };
@@ -758,11 +758,16 @@ function statusOf(p) {
     case 'ga': return ['Går om', ''];
   } return ['', ''];
 }
+function hudIcon(k, cx, cy) { ctx.save(); ctx.translate(cx, cy); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  if (k === 'rwy') { ctx.fillStyle = '#7d8896'; ctx.beginPath(); ctx.moveTo(-3.5, -12); ctx.lineTo(3.5, -12); ctx.lineTo(12, 12); ctx.lineTo(-12, 12); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(-3.5, -12); ctx.lineTo(-12, 12); ctx.moveTo(3.5, -12); ctx.lineTo(12, 12); ctx.stroke(); ctx.fillStyle = '#fff'; [[-9, 2.4, 1.2], [-3.5, 3.4, 1.8], [3, 4.6, 2.6]].forEach(([y, w, h]) => ctx.fillRect(-w / 2, y, w, h)); }
+  else if (k === 'taxi') { ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(-11, 10); ctx.bezierCurveTo(-11, -2, 2, 6, 2, -4); ctx.lineTo(2, -8); ctx.stroke(); ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.moveTo(2, -13); ctx.lineTo(-3.4, -6); ctx.lineTo(7.4, -6); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(-11, 10, 2.2, 0, TAU); ctx.fill(); ctx.fillRect(6, 4, 6, 2); ctx.fillRect(6, 8, 6, 2); }
+  else { ctx.fillStyle = '#dfe8f5'; ctx.fillRect(-12, -1, 17, 11); ctx.fillRect(6, -10, 6, 20); ctx.fillStyle = '#9fc7ff'; ctx.fillRect(5, -12, 8, 4); ctx.fillStyle = '#2b4a75'; for (let i = 0; i < 4; i++) ctx.fillRect(-10 + i * 4, 2, 2.4, 3); ctx.fillRect(8, -5, 2, 2); ctx.fillRect(8, 0, 2, 2); ctx.fillStyle = '#ffd166'; ctx.fillRect(-12, 10, 24, 1.6); }
+  ctx.restore(); }
 function drawHUD() {
   BTNS = BTNS || [];
   const top = SA.t + 6; rr(8, top, SW - 16, 56, 12); ctx.fillStyle = 'rgba(10,20,36,.9)'; ctx.fill();
-  T(DAYS[G.day].toUpperCase() + (warp > 1 ? '  ⏩ SPOLER' : ''), 18, top + 16, 12, warp > 1 ? '#3ddc97' : '#9fc7ff', 'left', 700); T(fmt(G.t), 18, top + 39, 22, '#fff', 'left', 700);
-  const mx = Math.max(128, SW * .36); T('Bane ' + settings.rw, mx, top + 16, 13, '#ffd166', 'left', 700); T((settings.rw === '26R' ? '260°' : '080°') + '/12 kt', mx, top + 38, 12, '#cfe0ff', 'left', 600, FONT2);
+  T(DAYS[G.day].toUpperCase() + (warp > 1 ? ' ⏩' : ''), 18, top + 16, 12, warp > 1 ? '#3ddc97' : '#9fc7ff', 'left', 700); T(fmt(G.t), 18, top + 39, 22, '#fff', 'left', 700);
+  [['rwy', () => { const L = RW.len; goCam(RW.thr[0] + RW.ux * L * .2, RW.thr[1] + RW.uy * L * .2, SW / (L * .58)); }], ['taxi', () => goCam(820, 280, SW / 1050)], ['term', () => goCam(1360, 780, SW / 470)]].forEach(([k, f], i) => { const x = 106 + i * 40, y = top + 10, w = 36, h = 36; rr(x, y, w, h, 9); const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#2b4a75'); g.addColorStop(1, '#1a2f4d'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 1; ctx.stroke(); hudIcon(k, x + w / 2, y + h / 2); button('hz' + k, x, y, w, h, f); });
   const pct = G.done ? Math.round(G.onTime / G.done * 100) : 100; T('Til tiden', SW - 112, top + 16, 10, '#cfe0ff', 'right', 600, FONT2); T(pct + ' %', SW - 112, top + 39, 18, '#3ddc97', 'right', 700);
   btn('spd', SW - 102, top + 8, 44, 40, (paused ? '▶' : (speed === .5 ? '0,5×' : '2×')), '#2b4a75', '#1a2f4d', () => { if (paused) paused = false; else speed = speed === 2 ? .5 : 2; }, 15);
   btn('pause', SW - 54, top + 8, 40, 40, '❚❚', '#2b4a75', '#1a2f4d', () => { scene = 'pause'; }, 13);
@@ -770,7 +775,7 @@ function drawHUD() {
   let my = top + 90; for (const m of G.msg) { ctx.globalAlpha = Math.min(1, m.life * 1.5); ctx.font = `600 12px ${FONT2}`; const w = Math.min(SW - 16, ctx.measureText(m.t).width + 24); rr(SW / 2 - w / 2, my, w, 24, 12); ctx.fillStyle = m.kind === 'warn' ? 'rgba(150,30,40,.92)' : m.kind === 'radio' ? 'rgba(14,72,92,.93)' : 'rgba(10,20,36,.85)'; ctx.fill(); T((m.kind === 'radio' ? '📻 ' : '') + m.t, SW / 2, my + 12, 12, m.kind === 'warn' ? '#ffd0d5' : m.kind === 'radio' ? '#d6f4ff' : '#e6efff', 'center', 600, FONT2); my += 28; } ctx.globalAlpha = 1;
   G.events.forEach((e, i) => { ctx.globalAlpha = Math.min(1, e.life); T(e.t, SW - 14, my + 10 + i * 16, 12, e.c, 'right', 700); }); ctx.globalAlpha = 1;
   // zoom-genveje
-  const zy = SH - panelDrawH() - 46; [['Bane', () => goCam(RW.thr[0] + RW.ux * 1300, RW.thr[1] + RW.uy * 1300 + 120, SW / 2900)], ['Taxi', () => goCam(820, 280, SW / 1050)], ['Terminal', () => goCam(1360, 780, SW / 470)]].forEach(([l, f], i) => { const w = l.length > 4 ? 78 : 60, x = 8 + [0, 66, 132][i]; rr(x, zy, w, 34, 10); ctx.fillStyle = 'rgba(10,20,36,.82)'; ctx.fill(); T(l, x + w / 2, zy + 18, 13, '#cfe0ff', 'center', 700); button('z' + l, x, zy, w, 34, f); });
+  const zy = SH - panelDrawH() - 46;
   if (G.sel && G.sel.state !== 'gone') { const on = G.follow; const x = SW - 92; rr(x, zy, 84, 34, 10); ctx.fillStyle = on ? 'rgba(61,220,151,.85)' : 'rgba(10,20,36,.82)'; ctx.fill(); T(on ? 'Følger' : 'Følg fly', x + 42, zy + 18, 13, on ? '#06241a' : '#cfe0ff', 'center', 700); button('follow', x, zy, 84, 34, () => { G.follow = !G.follow; }); }
   drawPanel();
 }
@@ -794,11 +799,11 @@ function drawPanel() {
     const next = G.planes.filter(q => q.state === 'sched').sort((a, b) => a.sta - b.sta)[0];
     if (next || (G.tab !== 'rwy' && G.planes.filter(q => q.state !== 'gone' && q.state !== 'sched' && !onRwyList(q)).length > 2)) T((tab === 'fly' && G.planes.filter(q => q.state !== 'gone' && q.state !== 'sched' && !onRwyList(q)).length > 2 ? '+' + (G.planes.filter(q => q.state !== 'gone' && q.state !== 'sched' && !onRwyList(q)).length - 2) + ' flere  ·  ' : '') + (next ? 'Næste: ' + next.csIn + ' ' + fmt(next.sta) : ''), SW - 18, y0 + 18, 12, '#8fa6c8', 'right', 600, FONT2);
     if (tab === 'fly') {
-    const act = G.planes.filter(q => q.state !== 'gone' && q.state !== 'sched' && !onRwyList(q)); const pr = { land: 0, tko: 1, push: 2, svc: 3, wait: 4, '': 5 }; act.sort((a, b) => pr[a.need] - pr[b.need] || a.id - b.id);
+    const act = G.planes.filter(q => q.state !== 'gone' && q.state !== 'sched' && !onRwyList(q)); act.sort((a, b) => a.std - b.std || a.id - b.id);
     if (!act.length) T('Ingen fly i øjeblikket', SW / 2, y0 + 80, 13, '#8fa6c8', 'center', 600, FONT2);
     act.slice(0, 2).forEach((q, i) => { const y = y0 + 36 + i * 42; rr(14, y, SW - 28, 38, 9); ctx.fillStyle = q.need ? 'rgba(255,209,102,.14)' : 'rgba(255,255,255,.06)'; ctx.fill(); if (q.need) { ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.2; ctx.stroke(); } ctx.fillStyle = q.state === 'app' || q.dest === 'stand' || q.dest === 'hp' || q.state === 'roll' ? '#4d8cff' : '#3ddc97'; ctx.fillRect(14, y, 5, 38);
       const na = nextAct(q), rx = na ? SW - 26 - 92 : SW - 26;
-      T(q.cs, 26, y + 13, 15, '#fff', 'left', 700); { const dd = destOf(q); ctx.font = `700 15px ${FONT}`; const cw = ctx.measureText(q.cs).width; T(dd[0] === 'til ' ? '→ ' + dd[1] : '← ' + dd[1], 26 + cw + 8, y + 13, 12.5, dd[0] === 'til ' ? '#7fe0a8' : '#9fc7ff', 'left', 700); } const [a, b] = statusOf(q); if (na) T(a + ' · ' + (q.pax || 0) + ' pax', 26, y + 28, 11, q.need ? '#ffd166' : '#cfe0ff', 'left', 700, FONT2); else { T(q.T.nm + ' · ' + LIV[q.liv].nm, 26, y + 28, 10.5, '#9fb3d6', 'left', 600, FONT2); T(a, rx, y + 13, 12, q.need ? '#ffd166' : '#cfe0ff', 'right', 700); T(b, rx, y + 28, 10.5, '#9fb3d6', 'right', 600, FONT2); } button('sel' + q.id, 14, y, SW - 28, 38, () => { G.sel = q; G.follow = true; });
+      T(q.cs, 26, y + 13, 15, '#fff', 'left', 700); { const dd = destOf(q); ctx.font = `700 15px ${FONT}`; const cw = ctx.measureText(q.cs).width; T(dd[0] === 'til ' ? '→ ' + dd[1] : '← ' + dd[1], 26 + cw + 8, y + 13, 12.5, dd[0] === 'til ' ? '#7fe0a8' : '#9fc7ff', 'left', 700); } const [a, b] = statusOf(q); if (na) T('afg. ' + fmt(q.std) + ' · ' + a, 26, y + 28, 11, q.need ? '#ffd166' : '#cfe0ff', 'left', 700, FONT2); else { T('afg. ' + fmt(q.std) + ' · ' + q.T.nm, 26, y + 28, 10.5, '#9fb3d6', 'left', 600, FONT2); T(a, rx, y + 13, 12, q.need ? '#ffd166' : '#cfe0ff', 'right', 700); T(b, rx, y + 28, 10.5, '#9fb3d6', 'right', 600, FONT2); } button('sel' + q.id, 14, y, SW - 28, 38, () => { G.sel = q; G.follow = true; });
       if (na) btn('na' + q.id, SW - 26 - 86, y + 4, 86, 30, na[0], na[2], na[3], na[1], 12); });
     } else {
       const arrs = G.planes.filter(q => q.state === 'app').sort((a, b) => b.d - a.d), blk = rwyBlock(null, 90), dep = G.planes.filter(onRwyList);
