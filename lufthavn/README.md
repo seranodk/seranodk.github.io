@@ -2,6 +2,14 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 3.9
+- Flykort viser x/y pax om bord (ombordstigne / skal med)
+- Køretøjer kører ikke længere ind i fly (blokering mod alle fly på jorden)
+- Normal: begrænset antal køretøjer (trapper, brændstof, catering, rengøring, bagage) – Let: ubegrænset
+- Biler på parkeringspladsen vendt 90° og med mere mellemrum
+- Busser, taxaer og biler kører via rundkørslen; busser kører kun sydpå (ned på skærmen)
+- Overflødige veje i syd fjernet
+
 ## Version 3.8
 - Ingen valg af afkørsel og stand: flyet vælger selv
 - Ét TAKEOFF-valg ved banen i stedet for to knapper

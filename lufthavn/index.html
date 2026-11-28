@@ -32,7 +32,7 @@ const OSM={"thisted":[[[2741.0,2441.5],[2768.5,2463.0]],[[2442.0,1032.0],[2440.0
 //  AALBORG LUFTHAVN – flyveleder i Aalborg Lufthavn (EKYT)
 //  Geometri: VATSIM Scandinavia jordkort (EKDK-sectorfiles, GRplugin/Ground Network)
 // ======================================================================
-const VERSION = '3.8';
+const VERSION = '3.9';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none'; document.body.appendChild(saEl);
 let DPR = 1, SW = 390, SH = 844, SA = { l: 0, r: 0, t: 0, b: 0 };
@@ -425,7 +425,7 @@ function planeHit(T, f, r, pad) { pad = pad || 0; const a = Math.abs(r), half = 
   return null; }
 const BAGRB = p => p.T.fw / 2 + 3.2, BAGFT = p => { const T = p.T, rb = BAGRB(p), wt = wingTrail(T, rb), sl = T.L / 2 - T.hle - (rb - .4) * T.sw * 1.1; return Math.max(wt - 10.8, sl + 2.7); };
 // rute: hjem -> servicevejen foran terminalen -> ud langs flyet uden for vingespidsen -> plads
-function vehRoute(p, k, home, back) { const [f, s] = VEH[k].at(p); const side = s >= 0 ? 1 : -1; const T = p.T, off = T.S / 2 + 9.5; const nose = rel(p, T.L / 2 + 4, side * off); const aN = projA(nose); const tgt = rel(p, f, s); const abeam = rel(p, f + (f > 0 ? 3 : -3), side * off);
+function vehRoute(p, k, home, back) { const [f, s] = VEH[k].at(p); const side = s >= 0 ? 1 : -1; const T = p.T, off = T.S / 2 + 6.5; const nose = rel(p, T.L / 2 + 4, side * off); const aN = projA(nose); const tgt = rel(p, f, s); const abeam = rel(p, f + (f > 0 ? 3 : -3), side * off);
   if (k === 'bag') { const rb = BAGRB(p), ft = BAGFT(p), wt = wingTrail(T, rb);
     if (back) return [rel(p, ft - 3.5, rb + 2.2), rel(p, T.L / 2 - T.hle - 4, rb + 9), rel(p, -T.L / 2 - 3.5, 17), rel(p, -T.L / 2 - 8, off), nose, TP(aN, -5), TP(projA(home), -5), home];
     return [TP(projA(home), -5), TP(aN, -5), nose, rel(p, wt - 5.5, off), rel(p, wt - 9, rb + 11.5), rel(p, ft + 6.5, rb + 3.0), rel(p, ft + 3.2, rb + .3), tgt]; }
@@ -435,22 +435,27 @@ function vehRoute(p, k, home, back) { const [f, s] = VEH[k].at(p); const side = 
 function roundPath(pts, lane) { let P = pts.map(q => [q[0], q[1]]); for (let it = 0; it < 3; it++) { const N = [P[0]]; for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1]; if (i > 0) N.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25]); if (i < P.length - 2) N.push([a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } N.push(P[P.length - 1]); P = N; }
   const R = []; for (const q of P) if (!R.length || hyp(q[0] - R[R.length - 1][0], q[1] - R[R.length - 1][1]) > .5) R.push(q); const n = R.length, cum = [0]; for (let i = 1; i < n; i++) cum.push(cum[i - 1] + hyp(R[i][0] - R[i - 1][0], R[i][1] - R[i - 1][1])); const tot = cum[n - 1];
   if (!lane) return R; return R.map((q, i) => { const a = R[Math.max(0, i - 1)], b = R[Math.min(n - 1, i + 1)]; const tx = b[0] - a[0], ty = b[1] - a[1], tl = hyp(tx, ty) || 1; const w = Math.min(1, cum[i] / 14, (tot - cum[i]) / 14) * lane; return [q[0] - ty / tl * w, q[1] + tx / tl * w]; }); }
-function vehSpawn(p, k, unload) { const home = k === 'bag' ? BAGHALL : k === 'fuel' ? FUELHOME : DEPOT; const v = { k, p, x: home[0], y: home[1], ang: Math.atan2(TPu[1], TPu[0]), wi: 0, ph: 'go', t: 0, dur: VEH[k].dur, unload, hist: [], hid: true, id: (window.__vid = (window.__vid || 0) + 1) }; v.wp = roundPath([home].concat(vehRoute(p, k, home)), 2.4); v.wp.shift(); v.home = home; G.veh.push(v); return v; }
-function sendHome(v) { v.angT = undefined; if (v.own) { v.ph = 'back'; v.docked = false; return; } v.ph = 'back'; v.wp = roundPath([[v.x, v.y]].concat(v.k === 'bag' ? vehRoute(v.p, v.k, v.home, true) : vehRoute(v.p, v.k, v.home).reverse().slice(1).concat([v.home])), 2.4); v.wp.shift(); v.wi = 0; if (v.k === 'stair' || v.k === 'stair2') v.docked = false; }
+function vehSpawn(p, k, unload) { const home = k === 'bag' ? BAGHALL : k === 'fuel' ? FUELHOME : DEPOT; const v = { k, p, x: home[0], y: home[1], ang: Math.atan2(TPu[1], TPu[0]), wi: 0, ph: 'go', t: 0, dur: VEH[k].dur, unload, hist: [], hid: true, queued: true, id: (window.__vid = (window.__vid || 0) + 1) }; v.wp = roundPath([home].concat(vehRoute(p, k, home)), 2.4); v.wp.shift(); v.home = home; G.veh.push(v); return v; }
+function sendHome(v) { v.angT = undefined; if (!v.own && (v.queued || (v.hid && v.ph === 'go'))) { v.dead = true; if (v.p.stair === v) v.p.stair = null; if (v.p.stair2 === v) v.p.stair2 = null; return; }
+  if (!v.own && v.ph === 'go') { const w = v.wp.slice(0, v.wi).reverse(); w.push(v.home); v.wp = w; v.wi = 0; v.ph = 'back'; v.docked = false; return; } if (v.own) { v.ph = 'back'; v.docked = false; return; } v.ph = 'back'; v.wp = roundPath([[v.x, v.y]].concat(v.k === 'bag' ? vehRoute(v.p, v.k, v.home, true) : vehRoute(v.p, v.k, v.home).reverse().slice(1).concat([v.home])), 2.4); v.wp.shift(); v.wi = 0; if (v.k === 'stair' || v.k === 'stair2') v.docked = false; }
 function mkStairs(p) { if (p.T.prop) { p.stair = { own: true, ph: 'go', t: 0, docked: false, p }; return; } p.stair = vehSpawn(p, 'stair'); if (REAR2[p.type]) p.stair2 = vehSpawn(p, 'stair2'); }
 function anyDocked(p) { return !!((p.stair && p.stair.docked) || (p.stair2 && p.stair2.docked)); }
 function callStairs(p) { if (p.stair || p.phase !== 'arrived') return; mkStairs(p); p.phase = 'deboard'; radio(); }
 function sendPrep(p) { if (p.phase !== 'svc' && p.phase !== 'deboard') return; if (p.phase === 'deboard') p.prepQueued = true; for (const k of ['fuel', 'cat', 'clean']) if (p.svc[k] === 0) { if ((k === 'cat' || k === 'clean') && p.phase === 'deboard') continue; p.svc[k] = 1; vehSpawn(p, k); } radio(); }
 function startBoarding(p) { if (p.phase !== 'boardready') return; p.phase = 'board'; p.paxOut = paxFor(p); p.pax = 0; if (p.svc.bag === 0) { p.svc.bag = 1; vehSpawn(p, 'bag'); } if (!p.stair) mkStairs(p); radio(); msg(p.cs + ' boarder ' + p.paxOut + ' passagerer'); }
 function sendSvc(p, k) { if (k === 'bag') { if (p.svc.bag === 0) { p.svc.bag = 1; vehSpawn(p, 'bag'); } } else sendPrep(p); }
+const FLEET = { stair: 3, fuel: 2, cat: 2, clean: 2, bag: 2 };
+function fleetKey(k) { return k === 'stair2' ? 'stair' : k; }
 function stepVeh(v, dt) { const V = VEH[v.k];
+  if (v.queued) { const key = fleetKey(v.k), lim = FLEET[key]; let n = 0; for (const o of G.veh) if (o !== v && !o.dead && !o.queued && fleetKey(o.k) === key) n++; if (settings.diff !== 'let' && lim && n >= lim) return; v.queued = false; }
   if (v.hid) { for (const o of G.veh) if (o !== v && !o.dead && !o.hid && hyp(o.x - v.x, o.y - v.y) < 9) return; v.hid = false; }
   if (v.ph === 'work') { if (v.angT !== undefined) v.ang = lerpAng(v.ang, v.angT, Math.min(1, dt * 3)); if (v.k === 'stair' || v.k === 'stair2') { v.docked = true; return; } v.t += dt; if (v.t >= v.dur) { if (!v.unload) v.p.svc[v.k] = 3; sendHome(v); } return; }
   const tg = v.wp[v.wi]; const dx = tg[0] - v.x, dy = tg[1] - v.y, d = hyp(dx, dy); const E = v.wp[v.wp.length - 1], rem = hyp(E[0] - v.x, E[1] - v.y);
   if (d < .6) { v.wi++; if (v.wi >= v.wp.length) { v.spd = 0; if (v.ph === 'go') { v.ph = 'work'; if (!v.unload && v.k !== 'stair' && v.k !== 'stair2') v.p.svc[v.k] = 2; if (v.k !== 'bag') v.angT = v.p.ang + V.a; } else { v.dead = true; if (v.k === 'stair' && v.p.stair === v) v.p.stair = null; if (v.k === 'stair2' && v.p.stair2 === v) v.p.stair2 = null; } } return; }
-  let la = v.wp[Math.min(v.wp.length - 1, v.wi + 3)]; if (d > 5) la = tg; if (!v._i) { v._i = 1; if (v.ph === 'go' || v.k === 'tug') v.ang = Math.atan2(tg[1] - v.y, tg[0] - v.x); } const mx = dx / d, my = dy / d; let blk = false;
+  let la = v.wp[Math.min(v.wp.length - 1, v.wi + 3)]; if (d > 5) la = tg; if (!v._i) { v._i = 1; if (v.ph === 'go' || v.k === 'tug') v.ang = Math.atan2(tg[1] - v.y, tg[0] - v.x); } const mx = dx / d, my = dy / d; let blk = false, pblk = false;
   { const sz = o => (o.k === 'bag' ? VEH.bagtug.L + 8 : (VEH[o.k] || { L: 6 }).L), me = sz(v); const chk = (ox, oy, ol, yl) => { const rx = ox - v.x, ry = oy - v.y, ah = rx * mx + ry * my, la2 = Math.abs(rx * -my + ry * mx); if (yl && ah > 0 && ah < (me + ol) / 2 + 2.6 && la2 < 2.8) blk = true; };
     for (const o of G.veh) if (o !== v && !o.dead && !o.hid) chk(o.x, o.y, sz(o), (o.id || 0) < (v.id || 0) || o.ph === 'work' || ((o.spd || 0) < .3 && (o.wait || 0) < 8)); for (const q of G.planes) if (q.tugP) chk(q.tugP.x, q.tugP.y, 4, true); }
+  if (!blk) for (const q of G.planes) { if (q === v.p || !['stand', 'push', 'taxi', 'wait', 'turn'].includes(q.state) || hyp(q.x - v.x, q.y - v.y) > 70) continue; const o = rel(q, 0, 0), f1 = rel(q, 1, 0), r1 = rel(q, 0, 1), F = [f1[0] - o[0], f1[1] - o[1]], Rr = [r1[0] - o[0], r1[1] - o[1]]; for (const k of [3, 7]) { const dx = v.x + mx * k - o[0], dy = v.y + my * k - o[1]; if (planeHit(q.T, dx * F[0] + dy * F[1], dx * Rr[0] + dy * Rr[1], 2.2)) { blk = true; pblk = true; break; } } if (blk) break; }
   const isSt = v.k === 'stair' || v.k === 'stair2', ca = Math.abs(lerpAng(0, Math.atan2(la[1] - v.y, la[0] - v.x) - Math.atan2(dy, dx), 1));
   let tsp = Math.max(1.1, Math.min(isSt && v.ph === 'back' ? 4 : 11, rem * .8 + .4, 11 - ca * 6)); v.spd = v.spd || 0;
   const rv = isSt && v.ph === 'back' ? PI : 0, want = Math.atan2(my, mx) + rv, he = Math.atan2(Math.sin(want - v.ang), Math.cos(want - v.ang)); v.ang += clamp(he, -4.5 * dt, 4.5 * dt); if (Math.abs(he) > .9) tsp = Math.min(tsp, Math.abs(he) > 1.6 ? 0 : .5);
@@ -649,18 +654,44 @@ function apronMarkings() {
 }
 const RDW = { p: 11, t: 8, r: 6, s: 5.5, pa: 3.6, f: 3 };
 function softRoad(p, R) { if (p.length < 3) return p; const out = [p[0]]; for (let i = 1; i < p.length - 1; i++) { const a = p[i - 1], v = p[i], b = p[i + 1]; const l1 = hyp(v[0] - a[0], v[1] - a[1]), l2 = hyp(b[0] - v[0], b[1] - v[1]); if (l1 < 1e-6 || l2 < 1e-6) continue; const d1 = [(v[0] - a[0]) / l1, (v[1] - a[1]) / l1], d2 = [(b[0] - v[0]) / l2, (b[1] - v[1]) / l2]; const cs = d1[0] * d2[0] + d1[1] * d2[1]; if (cs > .985) { out.push(v); continue; } const r = Math.min(R, l1 * .45, l2 * .45), P0 = [v[0] - d1[0] * r, v[1] - d1[1] * r], P2 = [v[0] + d2[0] * r, v[1] + d2[1] * r]; for (let k = 0; k <= 5; k++) { const t = k / 5, u = 1 - t; out.push([u * u * P0[0] + 2 * u * t * v[0] + t * t * P2[0], u * u * P0[1] + 2 * u * t * v[1] + t * t * P2[1]]); } } out.push(p[p.length - 1]); return out; }
+{ const DROP = new Set([0, 10, 21, 22, 142, 143, 145]); OSM.roads = OSM.roads.filter((_, i) => !DROP.has(i)); }
 const ROADS = OSM.roads.map(r0 => { const r = { c: r0.c, p: ['p', 't', 'r', 's'].includes(r0.c) ? softRoad(r0.p, r0.c === 'p' ? 22 : r0.c === 't' ? 16 : 11) : r0.p }; let L = 0; const cum = [0]; for (let i = 1; i < r.p.length; i++) { L += hyp(r.p[i][0] - r.p[i - 1][0], r.p[i][1] - r.p[i - 1][1]); cum.push(L); } return { c: r.c, p: r.p, L, cum }; });
 function onRoad(r, s) { s = Math.max(0, Math.min(r.L, s)); let i = 1; while (i < r.p.length - 1 && r.cum[i] < s) i++; const a = r.p[i - 1], b = r.p[i], seg = r.cum[i] - r.cum[i - 1] || 1, f = (s - r.cum[i - 1]) / seg; return { x: a[0] + (b[0] - a[0]) * f, y: a[1] + (b[1] - a[1]) * f, ang: Math.atan2(b[1] - a[1], b[0] - a[0]) }; }
-const TRAF = (() => { const r = seeded(31), out = [], cols = ['#c0392b', '#2c3e50', '#e8e8e8', '#34495e', '#7f8c8d', '#1e6fb0', '#f1c40f', '#d8d8d8']; const cand = ROADS.filter(q => ['p', 't', 's', 'r'].includes(q.c) && q.L > 70); for (let i = 0; i < 26 && cand.length; i++) { const q = cand[Math.floor(r() * cand.length)]; const bus = false; out.push({ q, s: r() * q.L, v: (bus ? 7 : 5 + r() * 5) * (r() < .5 ? -1 : 1), col: bus ? '#f2b705' : cols[Math.floor(r() * cols.length)], bus, off: 1.8 }); } return out; })();
-const SHUT = (() => { const vv = q => -q[0] * R1.u.uy + q[1] * R1.u.ux; let best = null, bv = 0; for (const r of ROADS) if (['t', 'r', 's'].includes(r.c) && r.L > 150) { const d = Math.abs(vv(r.p[0]) - vv(r.p[r.p.length - 1])); if (d > bv) { bv = d; best = r; } } if (!best) return [];
-  const farS = vv(best.p[0]) > vv(best.p[best.p.length - 1]) ? 0 : best.L, nearS = best.L - farS, r = seeded(77), out = [];
-  for (let i = 0; i < 5; i++) { const bus = i < 2, ph = ['dwell', 'out', 'away', 'in', 'away'][i]; out.push({ q: best, bus, taxi: !bus, col: bus ? '#f2b705' : '#f4f4f0', farS, nearS, ph, s: ph === 'out' ? nearS + (farS - nearS) * .4 : ph === 'in' ? nearS + (farS - nearS) * .6 : ph === 'away' ? farS : nearS, t: 3 + r() * 20, dir: ph === 'out' ? 1 : -1, v: bus ? 8 : 11 }); }
-  return out; })();
-function stepShut(dt) { for (const c of SHUT) { const sg = c.farS > c.nearS ? 1 : -1;
-  if (c.ph === 'dwell') { c.t -= dt; if (c.t <= 0) { c.ph = 'out'; c.dir = 1; } }
-  else if (c.ph === 'out') { c.s += sg * c.v * dt; if ((c.s - c.farS) * sg >= 0) { c.s = c.farS; c.ph = 'away'; c.t = 14 + Math.random() * 30; } }
-  else if (c.ph === 'away') { c.t -= dt; if (c.t <= 0) { c.ph = 'in'; c.dir = -1; c.s = c.farS; } }
-  else if (c.ph === 'in') { c.s -= sg * c.v * dt; if ((c.s - c.nearS) * sg <= 0) { c.s = c.nearS; c.ph = 'dwell'; c.t = c.bus ? 9 + Math.random() * 6 : 3 + Math.random() * 6; } } } }
+// vejnet til trafik: kryds, rundkørsel (ensrettet, mod uret) og ruter for busser/taxa
+const RG = (() => {
+  const rr = ROADS.filter(r => ['p', 't', 'r', 's'].includes(r.c) && r.L > 3), nodes = [], pieces = [];
+  const nodeAt = (x, y) => { for (const n of nodes) if (hyp(n.x - x, n.y - y) < 6) return n; const n = { id: nodes.length, x, y, out: [] }; nodes.push(n); return n; };
+  const proj = (o, px, py) => { let bd = 1e9, bs = 0; for (let i = 1; i < o.p.length; i++) { const a = o.p[i - 1], b = o.p[i], dx = b[0] - a[0], dy = b[1] - a[1], ll = dx * dx + dy * dy || 1, t = clamp(((px - a[0]) * dx + (py - a[1]) * dy) / ll, 0, 1), d = hyp(px - a[0] - dx * t, py - a[1] - dy * t); if (d < bd) { bd = d; bs = o.cum[i - 1] + t * (o.cum[i] - o.cum[i - 1]); } } return [bd, bs]; };
+  const cuts = rr.map(() => []);
+  rr.forEach((r, i) => { for (const [pt, s0] of [[r.p[0], 0], [r.p[r.p.length - 1], r.L]]) { const n = nodeAt(pt[0], pt[1]); cuts[i].push({ s: s0, n }); rr.forEach((o, j) => { if (j === i) return; const [d, s] = proj(o, pt[0], pt[1]); if (d < 5) cuts[j].push({ s, n }); }); } });
+  rr.forEach((r, i) => { const c = cuts[i].sort((a, b) => a.s - b.s); const ring = hyp(r.p[0][0] - r.p[r.p.length - 1][0], r.p[0][1] - r.p[r.p.length - 1][1]) < 6 && r.L > 40 && r.L < 260; let ow = 0; if (ring) { let A = 0; for (let k = 0; k < r.p.length; k++) { const a = r.p[k], b = r.p[(k + 1) % r.p.length]; A += a[0] * b[1] - b[0] * a[1]; } ow = A < 0 ? 1 : -1; }
+    for (let k = 1; k < c.length; k++) { if (c[k].s - c[k - 1].s < 1.5) continue; const pc = { r, s0: c[k - 1].s, s1: c[k].s, a: c[k - 1].n, b: c[k].n, len: c[k].s - c[k - 1].s, ow }; pieces.push(pc); pc.a.out.push({ pc, dir: 1 }); pc.b.out.push({ pc, dir: -1 }); } });
+  const ok = o => !o.pc.ow || o.pc.ow === o.dir, endN = (pc, dir) => dir === 1 ? pc.b : pc.a;
+  const distTo = goal => { const d = new Map(); nodes.forEach(n => d.set(n, 1e9)); d.set(goal, 0); for (let it = 0; it < nodes.length + 2; it++) { let ch = false; for (const n of nodes) for (const o of n.out) { if (!ok(o)) continue; const v = o.pc.len + d.get(endN(o.pc, o.dir)); if (v < d.get(n)) { d.set(n, v); ch = true; } } if (!ch) break; } return d; };
+  return { nodes, pieces, ok, endN, distTo };
+})();
+function walkPose(w) { const q = onRoad(w.pc.r, w.dir === 1 ? w.pc.s0 + w.t : w.pc.s1 - w.t), d = w.dir, off = w.pc.ow ? .6 : 1.8; w.ang = q.ang + (d < 0 ? PI : 0); return { x: q.x - Math.sin(q.ang) * off * d, y: q.y + Math.cos(q.ang) * off * d, a: w.ang }; }
+function stepWalk(w, dt, pick) { w.t += w.v * dt; let g = 0; while (w.t >= w.pc.len && g++ < 6) { const over = w.t - w.pc.len, n = RG.endN(w.pc, w.dir), opts = n.out.filter(RG.ok); if (!opts.length) { w.t = w.pc.len; return 'dead'; } const ch = pick(n, opts, w); if (!ch) { w.t = w.pc.len; w.node = n; return 'goal'; } w.pc = ch.pc; w.dir = ch.dir; w.t = over; } return null; }
+const RING_C = (() => { const rp = RG.pieces.filter(q => q.ow && q.r.c === 't' && q.r.L > 40); if (!rp.length) return null; let x = 0, y = 0; for (const q of rp[0].r.p) { x += q[0]; y += q[1]; } return [x / rp[0].r.p.length, y / rp[0].r.p.length]; })();
+const pickRand = (n, opts, w) => { let c = opts.filter(o => o.pc !== w.pc); if (!c.length) c = opts; if (RING_C) { const nr = c.filter(o => { const m = RG.endN(o.pc, o.dir); return hyp(m.x - RING_C[0], m.y - RING_C[1]) < 520; }); if (nr.length) c = nr; } return c[Math.floor(Math.random() * c.length)]; };
+const pickGoal = (dist, goal) => (n, opts, w) => { if (n === goal) return null; let best = null, bv = 1e9; for (const o of opts) { let v = o.pc.len + dist.get(RG.endN(o.pc, o.dir)); if (o.pc === w.pc) v += 1e5; if (v < bv) { bv = v; best = o; } } return best; };
+const TRAF = (() => { const r = seeded(31), out = [], cols = ['#c0392b', '#2c3e50', '#e8e8e8', '#34495e', '#7f8c8d', '#1e6fb0', '#f1c40f', '#d8d8d8']; const P = RG.pieces.filter(q => !RING_C || hyp(q.r.p[0][0] - RING_C[0], q.r.p[0][1] - RING_C[1]) < 450); for (let i = 0; i < 28 && P.length; i++) { const pc = P[Math.floor(r() * P.length)]; const dir = pc.ow || (r() < .5 ? 1 : -1); out.push({ pc, dir, t: r() * pc.len, v: 5 + r() * 5, col: cols[Math.floor(r() * cols.length)] }); } return out; })();
+const SHUT = (() => { const vv = q => -q[0] * R1.u.uy + q[1] * R1.u.ux, b0 = OSM.bus[0]; if (!b0 || !RING_C) return [];
+  const cand = RG.nodes.slice().sort((a, b) => hyp(a.x - b0[0], a.y - b0[1]) - hyp(b.x - b0[0], b.y - b0[1])).slice(0, 12); const rings = RG.pieces.filter(q => q.ow && q.r.c === 't' && q.r.L > 40 && q.len > 15 && q.a !== q.b);
+  for (const st of cand) { const dIn = RG.distTo(st); let far = null, fv = -1e9; for (const n of RG.nodes) if (dIn.get(n) < 1e8 && vv([n.x, n.y]) > fv) { const dd = RG.distTo(n); if (dd.get(st) < 1e8) { fv = vv([n.x, n.y]); far = n; } } if (!far || vv([far.x, far.y]) - vv([st.x, st.y]) < 250) continue;
+    const dOut = RG.distTo(far); for (const P of rings) { const A = P.ow === 1 ? P.a : P.b, B = P.ow === 1 ? P.b : P.a, dA = RG.distTo(A); if (dA.get(st) > 1e8 || dA.get(far) > 1e8 || dOut.get(B) > 1e8 || dIn.get(B) > 1e8) continue;
+      const forced = { pc: P, dir: P.ow }, mk = (bus, i, r) => { const c = { bus, taxi: !bus, col: bus ? '#f2b705' : '#f4f4f0', ph: i % 2 ? 'away' : 'dwell', t: 2 + i * 7 + r() * 8, v: bus ? 8 : 11, ang: 0, stop: st, far, stage: 0 };
+        const route = (dist, goal) => (n, opts, w) => { if (c.stage === 0) { if (n === A && w.pc) { c.stage = 1; return forced; } return pickGoal(dA, A)(n, opts, w); } return pickGoal(dist, goal)(n, opts, w); };
+        c.pOut = route(dOut, far); c.pIn = route(dIn, st); return c; };
+      const r = seeded(77), out = []; for (let i = 0; i < 5; i++) out.push(mk(i < 2, i, r)); return out; } }
+  return []; })();
+function shutLaunch(c, from, pick) { c.stage = 0; const opts = from.out.filter(RG.ok); const o = pick(from, opts, { pc: null }) || opts[0]; if (!o) return false; c.pc = o.pc; c.dir = o.dir; c.t = 0; return true; }
+for (const c of SHUT) { const o = c.pOut(c.stop, c.stop.out.filter(RG.ok), { pc: null }); if (o) { const q = onRoad(o.pc.r, o.dir === 1 ? o.pc.s0 : o.pc.s1); c.ang = q.ang + (o.dir < 0 ? PI : 0); } }
+function stepShut(c, dt) {
+  if (c.ph === 'dwell') { c.t -= dt; if (c.t <= 0 && shutLaunch(c, c.stop, c.pOut)) c.ph = 'out'; }
+  else if (c.ph === 'away') { c.t -= dt; if (c.t <= 0 && shutLaunch(c, c.far, c.pIn)) c.ph = 'in'; }
+  else if (c.ph === 'out') { if (stepWalk(c, dt, c.pOut)) { c.ph = 'away'; c.t = 15 + Math.random() * 30; } }
+  else if (c.ph === 'in') { if (stepWalk(c, dt, c.pIn)) { c.ph = 'dwell'; c.t = c.bus ? 9 + Math.random() * 6 : 3 + Math.random() * 6; } } }
 const CARS = (() => { const r = seeded(11), out = [], cc = ['#c0392b', '#2c3e50', '#ecf0f1', '#7f8c8d', '#2980b9', '#1e1e1e', '#d0d3d4'];
   const segs = []; for (const rd of ROADS) { if (rd.c === 'f') continue; for (let i = 1; i < rd.p.length; i++) { const a = rd.p[i - 1], b = rd.p[i]; segs.push([a[0], a[1], b[0], b[1]]); } }
   for (const pk of OSM.park) { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const q of pk) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }
@@ -670,7 +701,7 @@ const CARS = (() => { const r = seeded(11), out = [], cc = ['#c0392b', '#2c3e50'
     if (!sc && !ss) for (let i = 0; i < pk.length; i++) { const a = pk[i], b = pk[(i + 1) % pk.length]; acc(a[0], a[1], b[0], b[1]); }
     const th = .5 * Math.atan2(ss, sc), cx = Math.cos(th), sx = Math.sin(th), n0 = [(x0 + x1) / 2, (y0 + y1) / 2], R = hyp(x1 - x0, y1 - y0) / 2;
     const dseg = (px, py) => { let bd = 1e9; for (const g of near) { const dx = g[2] - g[0], dy = g[3] - g[1], ll = dx * dx + dy * dy || 1, t = clamp(((px - g[0]) * dx + (py - g[1]) * dy) / ll, 0, 1), d = hyp(px - g[0] - dx * t, py - g[1] - dy * t); if (d < bd) bd = d; } return bd; };
-    let cnt = 0; for (let a = -R; a <= R && cnt < 3000; a += 5.4) for (let b = -R; b <= R && cnt < 3000; b += 2.7) { const px = n0[0] + cx * a - sx * b, py = n0[1] + sx * a + cx * b; if (px < x0 || px > x1 || py < y0 || py > y1) continue; if (!pip([px, py], pk)) continue; if (!pip([px + cx * 2.4, py + sx * 2.4], pk) || !pip([px - cx * 2.4, py - sx * 2.4], pk)) continue; if (dseg(px, py) < 3.6) continue; if (r() < .35) continue; out.push([px, py, cc[Math.floor(r() * 7)], th]); cnt++; } }
+    let cnt = 0; for (let a = -R; a <= R && cnt < 3000; a += 3.3) for (let b = -R; b <= R && cnt < 3000; b += 5.9) { const px = n0[0] + cx * a - sx * b, py = n0[1] + sx * a + cx * b; if (px < x0 || px > x1 || py < y0 || py > y1) continue; if (!pip([px, py], pk)) continue; if (!pip([px - sx * 2.6, py + cx * 2.6], pk) || !pip([px + sx * 2.6, py - cx * 2.6], pk)) continue; if (dseg(px, py) < 4) continue; if (r() < .3) continue; out.push([px, py, cc[Math.floor(r() * 7)], th + PI / 2]); cnt++; } }
   return out; })();
 let trafT = 0;
 function drawCarShape(x, y, ang, L, W, col, bus) { ctx.save(); ctx.translate(wx(x), wy(y)); ctx.rotate(ang); const k = ws(1); ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(-L / 2 * k + k * .5, -W / 2 * k + k * .5, L * k, W * k); ctx.fillStyle = col; ctx.fillRect(-L / 2 * k, -W / 2 * k, L * k, W * k); ctx.fillStyle = 'rgba(30,45,60,.75)'; ctx.fillRect(L * .12 * k, -W * .38 * k, L * .2 * k, W * .76 * k); if (bus) { ctx.fillStyle = 'rgba(255,255,255,.7)'; for (let i = -3; i <= 1; i++) ctx.fillRect((i * 1.9 - .5) * k, -W * .4 * k, 1.2 * k, W * .8 * k); } ctx.restore(); }
@@ -685,8 +716,9 @@ function landside() {
   // busstoppesteder og taxaholdeplads
   if (CAM.s > .25) { for (const b of OSM.bus) { circ(wx(b[0]), wy(b[1]), Math.max(2, ws(3)), '#f2b705'); } }
   if (CAM.s > .4) { const near = (px, py) => { let best = null, bd = 1e9; for (const r of ROADS) if (['s', 't', 'r'].includes(r.c)) for (let s = 0; s <= r.L; s += 5) { const q = onRoad(r, s), d = hyp(q.x - px, q.y - py); if (d < bd) { bd = d; best = { r, s }; } } return best; }; if (!near.c) near.c = near(1440, 800); const nr = near.c; if (nr) for (let i = 0; i < 5; i++) { const q = onRoad(nr.r, nr.s + 8 + i * 6.5); drawCarShape(q.x - Math.sin(q.ang) * 4.2, q.y + Math.cos(q.ang) * 4.2, q.ang, 4.6, 1.9, i % 2 ? '#f4f4f0' : '#e8e8e0', false); ctx.save(); ctx.fillStyle = '#ffd400'; ctx.fillRect(wx(q.x - Math.sin(q.ang) * 4.2) - ws(.5), wy(q.y + Math.cos(q.ang) * 4.2) - ws(.4), ws(1), ws(.8)); ctx.restore(); } if (nr && CAM.s > .6) { const q = onRoad(nr.r, nr.s + 24); T('TAXA', wx(q.x) - ws(Math.sin(q.ang) * 12), wy(q.y) + ws(Math.cos(q.ang) * 12), 9, '#ffd400', 'center', 700); } const b0 = OSM.bus[0]; if (b0) { drawCarShape(b0[0] - 6, b0[1] + 4, .5, 12, 2.6, '#f2b705', true); drawCarShape(b0[0] - 12, b0[1] + 17, .5, 12, 2.6, '#f2b705', true); } }
-  { const now = performance.now() / 1000; const dtT = Math.min(.1, now - (trafT || now)); trafT = now; if (!paused && scene === 'game') stepShut(dtT); for (const c of SHUT) { if (c.ph === 'away' || CAM.s < .25) continue; const q = onRoad(c.q, c.s), sg = c.farS > c.nearS ? 1 : -1, dir = c.ph === 'out' ? sg : c.ph === 'in' ? -sg : (c.dir || 1) * sg; const a = q.ang + (dir < 0 ? PI : 0); drawCarShape(q.x + Math.sin(q.ang) * 1.8 * dir, q.y - Math.cos(q.ang) * 1.8 * dir, a, c.bus ? 11 : 4.6, c.bus ? 2.6 : 1.9, c.col, c.bus); if (c.taxi) { ctx.save(); ctx.fillStyle = '#ffd400'; ctx.fillRect(wx(q.x) - ws(.5), wy(q.y) - ws(.4), ws(1), ws(.8)); ctx.restore(); } }
-  for (const c of TRAF) { if (!paused && scene === 'game') { c.s += c.v * dtT; if (c.s > c.q.L) c.v = -Math.abs(c.v), c.s = c.q.L; if (c.s < 0) c.v = Math.abs(c.v), c.s = 0; } if (CAM.s < .25) continue; const q = onRoad(c.q, c.s), dir = c.v > 0 ? 1 : -1; const a = q.ang + (dir < 0 ? PI : 0); drawCarShape(q.x - Math.sin(q.ang) * c.off * dir * -1, q.y + Math.cos(q.ang) * c.off * dir * -1, a, c.bus ? 11 : 4.4, c.bus ? 2.6 : 1.8, c.col, c.bus); } }
+  { const now = performance.now() / 1000; const dtT = Math.min(.1, now - (trafT || now)); trafT = now; const run = !paused && scene === 'game';
+    for (const c of SHUT) { if (run) stepShut(c, dtT); if (c.ph === 'away' || CAM.s < .25) continue; let X, Y, A; if (c.ph === 'dwell') { A = c.ang; X = c.stop.x - Math.sin(A) * 1.8; Y = c.stop.y + Math.cos(A) * 1.8; } else { const q = walkPose(c); X = q.x; Y = q.y; A = q.a; } drawCarShape(X, Y, A, c.bus ? 11 : 4.6, c.bus ? 2.6 : 1.9, c.col, c.bus); if (c.taxi) { ctx.save(); ctx.fillStyle = '#ffd400'; ctx.fillRect(wx(X) - ws(.5), wy(Y) - ws(.4), ws(1), ws(.8)); ctx.restore(); } }
+    for (const c of TRAF) { if (run) stepWalk(c, dtT, pickRand); if (CAM.s < .25) continue; const q = walkPose(c); drawCarShape(q.x, q.y, q.a, 4.4, 1.8, c.col, false); } }
   if (CAM.s > .45) for (const c of CARS) { const X = wx(c[0]), Y = wy(c[1]); if (X < -30 || X > SW + 30 || Y < -30 || Y > SH + 30) continue; drawCarShape(c[0], c[1], c[3], 4.4, 1.8, c[2], false); }
   if (CAM.s > .3) { T('Aalborg Lufthavn St.', wx(1600), wy(905), 10, '#fff', 'left', 700); T('P', wx(1617), wy(760), 12, '#7fb3ff', 'center', 700); }
 }
@@ -838,7 +870,7 @@ function statusOf(p) {
     case 'roll': return ['Udrulning · afkørsel ' + p.exit, Math.round(p.v * 1.94) + ' kt'];
     case 'taxi': return [p.dest === 'stand' ? 'Taxi → stand ' + p.standT.n : p.dest === 'rwy' ? 'Taxi → ' + (settings.rw === '26R' ? 'A' : 'E') + ' · ' + settings.rw : p.dest === 'hp' ? 'Forlader banen' : 'Taxi', Math.round(p.v * 1.94) + ' kt'];
     case 'wait': return ['Venter', p.waitWhy || ''];
-    case 'stand': return ['Stand ' + p.stand.n + ' · ' + ({ arrived: 'venter på trappe', deboard: 'passagerer ud', svc: 'klargøring', boardready: 'klar til boarding', board: 'boarding', closing: 'lukker døre', ready: 'klar til pushback' })[p.phase], (p.pax || 0) + ' pax om bord · afg. ' + fmt(p.std)];
+    case 'stand': return ['Stand ' + p.stand.n + ' · ' + ({ arrived: 'venter på trappe', deboard: 'passagerer ud', svc: 'klargøring', boardready: 'klar til boarding', board: 'boarding', closing: 'lukker døre', ready: 'klar til pushback' })[p.phase], (p.pax || 0) + (p.paxOut ? '/' + p.paxOut : '') + ' pax om bord · afg. ' + fmt(p.std)];
     case 'push': return ['Pushback', ''];
     case 'turn': return [p.tt < 7 ? 'Motorstart' : 'Vender selv', 'ingen pushback'];
     case 'start': return ['Motorstart', ''];
@@ -1008,7 +1040,7 @@ function loop(now) { requestAnimationFrame(loop); let dt = Math.min(.05, (now - 
   } catch (e) { console.error(e); }
 }
 requestAnimationFrame(loop);
-window.__lh = { SHUT, OSM, ROADS, TRAF, CARS, connBands, FILLETS, EXITS, R1, R2, D, planeHit, rel, VEH, get G() { return G; }, newGame, callStairs, sendPrep, startBoarding, update, STANDS, EDGES, NODES, HP, requestPush, lineUp, startTko, sendSvc, goCam, get CAM() { return CAM; }, set CAM(v) { CAM = v; }, settings, findRoute };
+window.__lh = { RG, SHUT, OSM, ROADS, TRAF, CARS, connBands, FILLETS, EXITS, R1, R2, D, planeHit, rel, VEH, get G() { return G; }, newGame, callStairs, sendPrep, startBoarding, update, STANDS, EDGES, NODES, HP, requestPush, lineUp, startTko, sendSvc, goCam, get CAM() { return CAM; }, set CAM(v) { CAM = v; }, settings, findRoute };
 
 </script>
 </body>
