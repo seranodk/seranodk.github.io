@@ -32,7 +32,7 @@ const OSM={"thisted":[[[2741.0,2441.5],[2768.5,2463.0]],[[2442.0,1032.0],[2440.0
 //  AALBORG LUFTHAVN – flyveleder i Aalborg Lufthavn (EKYT)
 //  Geometri: VATSIM Scandinavia jordkort (EKDK-sectorfiles, GRplugin/Ground Network)
 // ======================================================================
-const VERSION = '5.5';
+const VERSION = '5.6';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none'; document.body.appendChild(saEl);
 let DPR = 1, SW = 390, SH = 844, SA = { l: 0, r: 0, t: 0, b: 0 };
@@ -82,6 +82,7 @@ const EXITS = {};
 for (const n of D.net) { const f = n.h.split(':'); if (f[0] === 'TAXI' && f[1] === 'C-G1') continue; if (f[0] === 'EXIT') { EXITS[f[1] + ':' + f[2]] = addEdge(f[1] + f[2], n.pts, 'exit'); } else if (f[0] === 'TAXI') { const nm = f[1]; addEdge(nm, n.pts, /^C-G\d+$/.test(nm) || nm === 'C-GA1' ? 'lead' : (/^C\/(\d+)$/.test(nm) && +nm.split('/')[1] <= 10) || nm.startsWith('C-') ? 'lane' : nm.startsWith('RWY') ? 'rwytaxi' : 'taxi'); } }
 D.texts = D.texts.filter(t => t.t !== '1'); for (const t of D.texts) if (/^[2-8]$/.test(t.t)) t.t = String(+t.t - 1);
 const STANDS = [], OLDL = [];
+OSM.rail = [OSM.rail[3].concat(OSM.rail[2].slice(1)).concat([[1572.4, 902.2]])];
 OSM.roads = OSM.roads.filter(r => !r.p.some(q => hyp(q[0] - 1205.5, q[1] - 878.9) < 60));
 for (const e of EDGES) if (e.kind === 'lead' && e.name !== 'C-GA1') { const n = +e.name.slice(3); const p = e.pts, q = p[p.length - 1], r = p[p.length - 2]; const ang = Math.atan2(q[1] - r[1], q[0] - r[0]); const span = n <= 3 ? 30 : n === 10 ? 65 : n >= 11 ? 30 : 40, nn = n >= 2 && n <= 8 ? n - 1 : n; let sx = q[0], sy = q[1];
   STANDS.push({ n: nn, lead: e, node: e.b, lane: e.a, ang, x: sx, y: sy, span, occ: null }); }
@@ -633,8 +634,8 @@ function drawWorld() {
   drawConn();
   // taxivejskanter (gul kantlinje) og kantlys
   ctx.save(); connExclude(); ctx.strokeStyle = 'rgba(232,185,35,.85)'; ctx.lineWidth = Math.max(.5, ws(.25));
-  for (const r of D.regions) if (r.map === 'Background' && r.pts.length > 3) { ctx.beginPath(); r.pts.forEach((p, i) => i ? ctx.lineTo(wx(p[0]), wy(p[1])) : ctx.moveTo(wx(p[0]), wy(p[1]))); ctx.closePath(); ctx.stroke(); }
-  if (CAM.s > .7) for (const r of D.regions) if (r.map === 'Background') { const P = r.pts; let acc = 0; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], L = hyp(b[0] - a[0], b[1] - a[1]); for (let d = (30 - acc % 30); d < L; d += 30) circ(wx(a[0] + (b[0] - a[0]) * d / L), wy(a[1] + (b[1] - a[1]) * d / L), Math.max(.8, ws(.4)), '#3d7bff'); acc += L; } }
+  for (const r of D.regions) if (r.map === 'Background' && r.pts.length > 3 && !/MIL/.test(r.name)) { ctx.beginPath(); r.pts.forEach((p, i) => i ? ctx.lineTo(wx(p[0]), wy(p[1])) : ctx.moveTo(wx(p[0]), wy(p[1]))); ctx.closePath(); ctx.stroke(); }
+  if (CAM.s > .7) for (const r of D.regions) if (r.map === 'Background' && !/MIL/.test(r.name)) { const P = r.pts; let acc = 0; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], L = hyp(b[0] - a[0], b[1] - a[1]); for (let d = (30 - acc % 30); d < L; d += 30) circ(wx(a[0] + (b[0] - a[0]) * d / L), wy(a[1] + (b[1] - a[1]) * d / L), Math.max(.8, ws(.4)), '#3d7bff'); acc += L; } }
   ctx.restore();
   // baner med skuldre
   for (const R of [R1, R2]) { const sh = R === R1 ? 7.5 : 3; ctx.save(); ctx.translate(wx(R.a[0]), wy(R.a[1])); ctx.rotate(Math.atan2(R.u.uy, R.u.ux)); ctx.fillStyle = '#8a8d84'; ctx.fillRect(-ws(60), -ws(R.w / 2 + sh), ws(R.u.l + 120), ws(R.w + 2 * sh)); ctx.restore(); }
@@ -1211,7 +1212,7 @@ function buildNL() { const L = [], add = (x, y, c, r, a, z) => L.push([x, y, c, 
     for (let d = 0; d <= len; d += full ? 30 : 60) for (const sd of [-1, 1]) { const q = rwPt(R, d, sd * (w / 2 + 1.2)); add(q[0], q[1], (d < 600 || d > len - 600) && full ? LCA : LCW, 9, .8, .12); }
     if (full) { for (let d = 30; d < len - 30; d += 15) { const q = rwPt(R, d, 0), red = d > len - 300 || d < 300, am = (d > len - 900 || d < 900) && !red; add(q[0], q[1], red ? LCR : am ? LCA : LCW, 5.6, .65, .3); }
       for (const [d0, sg] of [[0, 1], [len, -1]]) for (let o = -w / 2; o <= w / 2; o += 3) { const g = rwPt(R, d0 - sg * 1.5, o), r = rwPt(R, d0 + sg * 1.5, o); add(g[0], g[1], LCG, 4, .7, .2); add(r[0], r[1], LCR, 3.4, .45, .2); } } }
-  for (const r of D.regions) if (r.map === 'Background' && r.pts.length > 3) { const P = r.pts; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], l = hyp(b[0] - a[0], b[1] - a[1]); for (let d = 0; d < l; d += 28) add(a[0] + (b[0] - a[0]) * d / l, a[1] + (b[1] - a[1]) * d / l, LCB, 5, .85, .45); } }
+  for (const r of D.regions) if (r.map === 'Background' && r.pts.length > 3 && !/MIL/.test(r.name)) { const P = r.pts; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], l = hyp(b[0] - a[0], b[1] - a[1]); for (let d = 0; d < l; d += 28) add(a[0] + (b[0] - a[0]) * d / l, a[1] + (b[1] - a[1]) * d / l, LCB, 5, .85, .45); } }
   for (const e of EDGES) { if (e.kind !== 'taxi' && e.kind !== 'exit' && e.kind !== 'rwytaxi') continue; let acc = 0; for (let i = 1; i < e.pts.length; i++) { const a = e.pts[i - 1], b = e.pts[i], l = hyp(b[0] - a[0], b[1] - a[1]); for (let d = (18 - acc % 18) % 18; d < l; d += 18) add(a[0] + (b[0] - a[0]) * d / l, a[1] + (b[1] - a[1]) * d / l, LCG, 3.6, .65, .6); acc += l; } }
   for (const a of MASTA) { const m = TP(a, -.8), f1 = TP(a, -42), f2 = TP(a, -95); add(f1[0], f1[1], LCF, 100, .27, .1); add(f2[0], f2[1], LCF, 90, .16, .1); add(m[0], m[1], LCW, 3.4, .95, .3); }
   const polys = []; for (const r of D.regions) if (r.map === 'Apron and Taxiway Surface' && r.name === 'Civil Apron') polys.push(r.pts); polys.push(PAD); for (const ap of OSM.apron) polys.push(ap);

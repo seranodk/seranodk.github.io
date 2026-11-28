@@ -2,6 +2,10 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 5.6
+- Alle gule markeringer på græsset i den militære del af lufthavnen er fjernet (kantlinjer og kantlys).
+- Togbanen er nu enkeltsporet og kører ind mellem de to perroner.
+
 ## Version 5.5
 - Standpladserne er rykket tilbage til terminalen; ét stand er fjernet, og de resterende 7 er spredt ud med ca. 50 m imellem, så køretøjer kan komme rundt om dem.
 - Natlyset er spredt diffust over hele standområdet; masterne står mellem standene.
