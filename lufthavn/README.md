@@ -2,6 +2,13 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 3.7
+- Tilkørsel B, C og D har samme glatte, centrerede asfalt og én gul midterlinje som A og E
+- Bunden 10 % af kortet fjernet, teksten "Limfjorden" fjernet
+- Busser og taxaer kører mod Nørresundby/Aalborg og kommer tilbage
+- Parkerede biler holder parallelt med parkeringspladsernes interne veje
+- Passagertæller viser x / total, både ved udstigning og boarding
+
 ## Version 3.6
 - Kun ét stopskilt/stoplinje ved hver tilkørsel (det øverste), centreret på asfalten
 - Østlig tilkørsel runder nu som den vestlige
