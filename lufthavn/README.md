@@ -2,6 +2,11 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 3.6
+- Kun ét stopskilt/stoplinje ved hver tilkørsel (det øverste), centreret på asfalten
+- Østlig tilkørsel runder nu som den vestlige
+- Flyene følger den midterste gule linje
+
 ## Version 3.5
 - Kun én gul midterlinje med grønne lys på baneforbindelserne (midt i asfalten), og den er rundet lidt mere
 - Blå kantlys langs forbindelsesstykkerne i stedet for de gamle kantlinjer

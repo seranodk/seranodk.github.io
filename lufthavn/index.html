@@ -32,7 +32,7 @@ const OSM={"thisted":[[[2741.0,2441.5],[2768.5,2463.0]],[[2442.0,1032.0],[2440.0
 //  AALBORG LUFTHAVN – flyveleder i Aalborg Lufthavn (EKYT)
 //  Geometri: VATSIM Scandinavia jordkort (EKDK-sectorfiles, GRplugin/Ground Network)
 // ======================================================================
-const VERSION = '3.5';
+const VERSION = '3.6';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none'; document.body.appendChild(saEl);
 let DPR = 1, SW = 390, SH = 844, SA = { l: 0, r: 0, t: 0, b: 0 };
@@ -95,6 +95,21 @@ function exitInfo(rw) { const F = rwFrame(rw); return EXIT_LIST[rw].map(c => { c
 function nrm(v) { const l = hyp(v[0], v[1]); return [v[0] / l, v[1] / l]; }
 function lineX(p1, d1, p2, d2) { const den = d1[0] * d2[1] - d1[1] * d2[0]; const t = ((p2[0] - p1[0]) * d2[1] - (p2[1] - p1[1]) * d2[0]) / den; return [p1[0] + d1[0] * t, p1[1] + d1[1] * t]; }
 function filletPts(I, din, dout, R, step = 2.5) { const cr = din[0] * dout[1] - din[1] * dout[0], dot = din[0] * dout[0] + din[1] * dout[1]; const phi = Math.atan2(Math.abs(cr), dot); const t = R * Math.tan(phi / 2); const T1 = [I[0] - din[0] * t, I[1] - din[1] * t], T2 = [I[0] + dout[0] * t, I[1] + dout[1] * t]; const s = cr >= 0 ? 1 : -1; const C = [T1[0] - din[1] * s * R, T1[1] + din[0] * s * R]; const a0 = Math.atan2(T1[1] - C[1], T1[0] - C[0]); const n = Math.max(4, Math.ceil(phi * R / step)); const pts = []; for (let i = 0; i <= n; i++) { const a = a0 + s * phi * i / n; pts.push([C[0] + Math.cos(a) * R, C[1] + Math.sin(a) * R]); } return { pts, T1, T2, t, phi, I }; }
+// glat forbindelsesstykke mellem banerne: flyene følger præcis den tegnede midterlinje
+(() => {
+  const resample = (Q, step) => { const out = [Q[0]]; let carry = 0; for (let i = 1; i < Q.length; i++) { const a = Q[i - 1], b = Q[i], L = hyp(b[0] - a[0], b[1] - a[1]); if (L < 1e-9) continue; let d = step - carry; while (d <= L) { out.push([a[0] + (b[0] - a[0]) * d / L, a[1] + (b[1] - a[1]) * d / L]); d += step; } carry = L - (d - step); } out.push(Q[Q.length - 1]); return out; };
+  for (const [k, nm, heavy] of [['08L:A', 'A', true], ['26R:E', 'E', false]]) {
+    const ex = EXITS[k], tx = EDGES.find(e => e.name === nm && e.kind === 'taxi'); if (!ex || !tx) continue;
+    const last = ex.pts[ex.pts.length - 1], N = nodeAt(last); let a = tx.pts.slice(); const rev = hyp(a[0][0] - last[0], a[0][1] - last[1]) > 3; if (rev) a.reverse();
+    let Q = ex.pts.concat(a.slice(1)), P;
+    if (!heavy) { for (let it = 0; it < 5; it++) { const M = [Q[0]]; for (let i = 0; i < Q.length - 1; i++) { const p = Q[i], q = Q[i + 1]; M.push([p[0] * .75 + q[0] * .25, p[1] * .75 + q[1] * .25], [p[0] * .25 + q[0] * .75, p[1] * .25 + q[1] * .75]); } M.push(Q[Q.length - 1]); Q = M; } P = resample(Q, 1); }
+    else { P = resample(Q, 1); for (let it = 0; it < 2600; it++) { let px = P[0][0], py = P[0][1]; for (let i = 1; i < P.length - 1; i++) { const cx = P[i][0], cy = P[i][1]; P[i][0] = cx * .5 + (px + P[i + 1][0]) * .25; P[i][1] = cy * .5 + (py + P[i + 1][1]) * .25; px = cx; py = cy; } } }
+    let bi = 0, bd = 1e9; for (let i = 0; i < P.length; i++) { const d = hyp(P[i][0] - last[0], P[i][1] - last[1]); if (d < bd) { bd = d; bi = i; } }
+    if (bi < 5 || bi > P.length - 6) continue;
+    const sub = arr => { const o = []; for (let i = 0; i < arr.length; i += 3) o.push(arr[i]); if (o[o.length - 1] !== arr[arr.length - 1]) o.push(arr[arr.length - 1]); return o; };
+    ex.pts = sub(P.slice(0, bi + 1)); ex.len = polyLen(ex.pts); let t = sub(P.slice(bi)); if (rev) t = t.reverse(); tx.pts = t; tx.len = polyLen(t); N.x = P[bi][0]; N.y = P[bi][1];
+  }
+})();
 const FILLETS = [];
 (() => { const EE = [R1.u.ux, R1.u.uy], EW = [-EE[0], -EE[1]];
   const LC = { p: [512.6, -153.4], d: nrm([83.6, 108.2]) }, LB = { p: [1124.3, -230.5], d: nrm([13.7, 121.5]) };
@@ -497,7 +512,7 @@ function taxiMarkings() {
   for (const l of D.lines) if (l.map === 'Taxi Centerlines' && !inConn([(l.a[0] + l.b[0]) / 2, (l.a[1] + l.b[1]) / 2]) && !inConn(l.a) && !inConn(l.b)) { ctx.beginPath(); ctx.moveTo(wx(l.a[0]), wy(l.a[1])); ctx.lineTo(wx(l.b[0]), wy(l.b[1])); ctx.stroke(); }
   ctx.restore();
   drawConnLines();
-  for (const l of D.lines) { if (l.map !== 'Stopbars') continue; const dx = l.b[0] - l.a[0], dy = l.b[1] - l.a[1], len = hyp(dx, dy); ctx.strokeStyle = '#e8b923'; ctx.lineWidth = Math.max(.6, ws(.3)); for (const o of [-1.5, -.5, .6, 1.6]) { ctx.beginPath(); ctx.moveTo(wx(l.a[0] - dy / len * o), wy(l.a[1] + dx / len * o)); ctx.lineTo(wx(l.b[0] - dy / len * o), wy(l.b[1] + dx / len * o)); ctx.stroke(); }
+  for (const l of stopbars()) { const dx = l.b[0] - l.a[0], dy = l.b[1] - l.a[1], len = hyp(dx, dy); ctx.strokeStyle = '#e8b923'; ctx.lineWidth = Math.max(.6, ws(.3)); for (const o of [-1.5, -.5, .6, 1.6]) { ctx.beginPath(); ctx.moveTo(wx(l.a[0] - dy / len * o), wy(l.a[1] + dx / len * o)); ctx.lineTo(wx(l.b[0] - dy / len * o), wy(l.b[1] + dx / len * o)); ctx.stroke(); }
     if (CAM.s > .25) for (let t = 0; t <= 1; t += 1 / Math.max(2, len / 3)) circ(wx(l.a[0] + dx * t), wy(l.a[1] + dy * t), Math.max(1, ws(.6)), '#ff2d2d'); }
   if (CAM.s > .16) for (const t of D.texts) { const st = /^\d+$/.test(t.t); if (st && CAM.s < .5) continue; const x = wx(t.p[0]), y = wy(t.p[1]); rr(x - 7, y - 7, st ? 16 : 14, 14, 3); ctx.fillStyle = st ? '#f2c230' : '#111'; ctx.fill(); T(t.t, x + (st ? 1 : 0), y, 10, st ? '#111' : '#f2c230', 'center', 700); }
 }
@@ -539,7 +554,7 @@ function airfieldGround() {
   if (CAM.s > .6) { for (let i = 0; i < HULLF.length; i++) { const a = HULLF[i], b = HULLF[(i + 1) % HULLF.length], L = hyp(b[0] - a[0], b[1] - a[1]); for (let d = 0; d < L; d += 6) circ(wx(a[0] + (b[0] - a[0]) * d / L), wy(a[1] + (b[1] - a[1]) * d / L), Math.max(.6, ws(.35)), '#4a4f4a'); } }
 }
 let CONNB = null; const CONNE = new Set();
-function connBands() { if (CONNB) return CONNB; CONNB = []; for (const [k, nm] of [['08L:A', 'A'], ['26R:E', 'E']]) { const ex = EXITS[k], tx = EDGES.find(e => e.name === nm && e.kind === 'taxi'); if (!ex || !tx) continue; CONNE.add(tx); for (const e of EDGES) if (e.kind === 'exit' && e.pts === ex.pts) CONNE.add(e); let a = tx.pts.slice(); const last = ex.pts[ex.pts.length - 1]; if (hyp(a[0][0] - last[0], a[0][1] - last[1]) > 3) a.reverse(); let P = ex.pts.concat(a.slice(1)); for (let it = 0; it < 5; it++) { const N = [P[0]]; for (let i = 0; i < P.length - 1; i++) { const p = P[i], q = P[i + 1]; N.push([p[0] * .75 + q[0] * .25, p[1] * .75 + q[1] * .25], [p[0] * .25 + q[0] * .75, p[1] * .25 + q[1] * .75]); } N.push(P[P.length - 1]); P = N; } let lo = 1e9, hi = -1e9; for (const q of P) { const d = (q[0] - R1.a[0]) * R1.u.ux + (q[1] - R1.a[1]) * R1.u.uy; lo = Math.min(lo, d); hi = Math.max(hi, d); } CONNB.push({ P, lo: lo - 60, hi: hi + 60 }); } return CONNB; }
+function connBands() { if (CONNB) return CONNB; CONNB = []; for (const [k, nm] of [['08L:A', 'A'], ['26R:E', 'E']]) { const ex = EXITS[k], tx = EDGES.find(e => e.name === nm && e.kind === 'taxi'); if (!ex || !tx) continue; CONNE.add(tx); for (const e of EDGES) if (e.kind === 'exit' && e.pts === ex.pts) CONNE.add(e); let a = tx.pts.slice(); const last = ex.pts[ex.pts.length - 1]; if (hyp(a[0][0] - last[0], a[0][1] - last[1]) > 3) a.reverse(); let P = ex.pts.concat(a.slice(1)); let lo = 1e9, hi = -1e9; for (const q of P) { const d = (q[0] - R1.a[0]) * R1.u.ux + (q[1] - R1.a[1]) * R1.u.uy; lo = Math.min(lo, d); hi = Math.max(hi, d); } CONNB.push({ P, lo: lo - 60, hi: hi + 60 }); } return CONNB; }
 function runwayRectPath(R, sh) { const p = [rwPt(R, -60, -(R.w / 2 + sh)), rwPt(R, R.u.l + 60, -(R.w / 2 + sh)), rwPt(R, R.u.l + 60, R.w / 2 + sh), rwPt(R, -60, R.w / 2 + sh)]; p.forEach((q, i) => i ? ctx.lineTo(wx(q[0]), wy(q[1])) : ctx.moveTo(wx(q[0]), wy(q[1]))); ctx.closePath(); }
 function connRect(B) { const lat2 = projLat(R1, [R2.a[0], R2.a[1]]) - (R2.w / 2 + 3); return [rwPt(R1, B.lo, R1.w / 2 + 7.5), rwPt(R1, B.hi, R1.w / 2 + 7.5), rwPt(R1, B.hi, lat2), rwPt(R1, B.lo, lat2)]; }
 function connExclude() { ctx.beginPath(); ctx.rect(-10, -10, SW + 20, SH + 20); for (const B of connBands()) { connRect(B).forEach((q, i) => i ? ctx.lineTo(wx(q[0]), wy(q[1])) : ctx.moveTo(wx(q[0]), wy(q[1]))); ctx.closePath(); } ctx.clip('evenodd'); }
@@ -549,6 +564,12 @@ function drawConnLines() { for (const B of connBands()) { if (!B.lp) { B.lp = []
     if (CAM.s > .55) for (const q of B.lp) { const X = wx(q[0]), Y = wy(q[1]); if (X < -10 || X > SW + 10 || Y < -10 || Y > SH + 10) continue; circ(X, Y, Math.max(1, ws(1.2)), 'rgba(60,255,130,.22)'); circ(X, Y, Math.max(.5, ws(.3)), '#6dff9c'); }
     if (CAM.s > .35) for (const q of B.bl) { const X = wx(q[0]), Y = wy(q[1]); if (X < -10 || X > SW + 10 || Y < -10 || Y > SH + 10) continue; circ(X, Y, Math.max(1.2, ws(1.4)), 'rgba(70,130,255,.25)'); circ(X, Y, Math.max(.6, ws(.4)), '#4f8bff'); }
     ctx.restore(); } }
+let SBARS = null;
+function stopbars() { if (SBARS) return SBARS; SBARS = []; const lines = []; for (const B of connBands()) lines.push({ conn: true, P: B.P }); for (const e of EDGES) if (e.kind === 'taxi' || e.kind === 'exit') if (!CONNE.has(e)) lines.push({ P: e.pts });
+  for (const l of D.lines) { if (l.map !== 'Stopbars') continue; const m = [(l.a[0] + l.b[0]) / 2, (l.a[1] + l.b[1]) / 2]; if (Math.abs(projLat(R1, m)) > Math.abs(projLat(R2, m))) continue;
+    let best = null, bd = 1e9, bc = false; for (const L of lines) { const P = L.P; for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], dx = b[0] - a[0], dy = b[1] - a[1], ll = dx * dx + dy * dy || 1, t = clamp(((m[0] - a[0]) * dx + (m[1] - a[1]) * dy) / ll, 0, 1), qx = a[0] + dx * t, qy = a[1] + dy * t, d = hyp(m[0] - qx, m[1] - qy); if (d < bd) { bd = d; best = [qx, qy, dx, dy]; bc = !!L.conn; } } }
+    if (!best || bd > 60) { SBARS.push(l); continue; } const tl = hyp(best[2], best[3]) || 1, nx = -best[3] / tl, ny = best[2] / tl, half = bc ? 25 : Math.max(8, hyp(l.b[0] - l.a[0], l.b[1] - l.a[1]) / 2); SBARS.push({ map: l.map, a: [best[0] - nx * half, best[1] - ny * half], b: [best[0] + nx * half, best[1] + ny * half] }); }
+  return SBARS; }
 function drawConn() { for (const B of connBands()) { ctx.save(); ctx.beginPath(); const c = connRect(B); c.forEach((q, i) => i ? ctx.lineTo(wx(q[0]), wy(q[1])) : ctx.moveTo(wx(q[0]), wy(q[1]))); ctx.closePath(); ctx.clip(); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; line(B.P, Math.max(2, ws(150)), '#7fa154'); grassStripes(); ctx.restore(); ctx.save(); ctx.lineJoin = 'round'; line(B.P, Math.max(2, ws(50)), '#8e9296'); ctx.restore(); } }
 function drawWorld() {
   surroundings(); airfieldGround(); landside();
@@ -588,7 +609,7 @@ function runwayExtras() {
     // vindpose
     const ws0 = rwPt(R, d0 + sgn * 250, side * -(w / 2 + 60)); const wa = Math.atan2(R.u.uy, R.u.ux) + (settings.rw === '26R' ? 0 : PI) + .2; ctx.save(); ctx.translate(wx(ws0[0]), wy(ws0[1])); ctx.rotate(wa); circ(0, 0, Math.max(1.5, ws(1.5)), '#ddd'); ctx.fillStyle = '#ff6a1a'; ctx.beginPath(); ctx.moveTo(0, -Math.max(1.5, ws(1.2))); ctx.lineTo(Math.max(8, ws(7)), -Math.max(1, ws(.7))); ctx.lineTo(Math.max(8, ws(7)), Math.max(1, ws(.7))); ctx.lineTo(0, Math.max(1.5, ws(1.2))); ctx.fill(); ctx.restore(); }
   // banetavle ved venteposition
-  if (CAM.s > 1) for (const l of D.lines) { if (l.map !== 'Stopbars') continue; const m = [(l.a[0] + l.b[0]) / 2, (l.a[1] + l.b[1]) / 2]; const near = Math.abs(projLat(R1, m)) < Math.abs(projLat(R2, m)) ? '08L-26R' : '08R-26L'; for (const e of [l.a]) { const dx = e[0] - m[0], dy = e[1] - m[1], k = 1 + 6 / hyp(dx, dy); const q = [m[0] + dx * k, m[1] + dy * k]; rr(wx(q[0]) - 16, wy(q[1]) - 6, 32, 12, 2); ctx.fillStyle = '#c8102e'; ctx.fill(); T(near, wx(q[0]), wy(q[1]) + .5, 8, '#fff', 'center', 700); } }
+  if (CAM.s > 1) for (const l of stopbars()) { const m = [(l.a[0] + l.b[0]) / 2, (l.a[1] + l.b[1]) / 2]; const near = Math.abs(projLat(R1, m)) < Math.abs(projLat(R2, m)) ? '08L-26R' : '08R-26L'; for (const e of [l.a]) { const dx = e[0] - m[0], dy = e[1] - m[1], k = 1 + 6 / hyp(dx, dy); const q = [m[0] + dx * k, m[1] + dy * k]; rr(wx(q[0]) - 16, wy(q[1]) - 6, 32, 12, 2); ctx.fillStyle = '#c8102e'; ctx.fill(); T(near, wx(q[0]), wy(q[1]) + .5, 8, '#fff', 'center', 700); } }
 }
 function projLat(R, p) { return -(p[0] - R.a[0]) * R.u.uy + (p[1] - R.a[1]) * R.u.ux; }
 function apronMarkings() {
@@ -946,7 +967,7 @@ function loop(now) { requestAnimationFrame(loop); let dt = Math.min(.05, (now - 
   } catch (e) { console.error(e); }
 }
 requestAnimationFrame(loop);
-window.__lh = { FILLETS, EXITS, R1, R2, D, planeHit, rel, VEH, get G() { return G; }, newGame, callStairs, sendPrep, startBoarding, update, STANDS, EDGES, NODES, HP, requestPush, lineUp, startTko, sendSvc, goCam, get CAM() { return CAM; }, set CAM(v) { CAM = v; }, settings, findRoute };
+window.__lh = { connBands, FILLETS, EXITS, R1, R2, D, planeHit, rel, VEH, get G() { return G; }, newGame, callStairs, sendPrep, startBoarding, update, STANDS, EDGES, NODES, HP, requestPush, lineUp, startTko, sendSvc, goCam, get CAM() { return CAM; }, set CAM(v) { CAM = v; }, settings, findRoute };
 
 </script>
 </body>
