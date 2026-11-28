@@ -2,6 +2,10 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 5.7
+- Køretøjerne forudser nu blokeringer: holder et køretøj stille foran dem, vælger de selv en alternativ rute. Fire kørebaner/områder: servicevejen nærmest terminalen, servicevejen ved flyets næse, mellemgangene mellem standene og bagvejen bag flyenes haler.
+- Catering kører forbi dørens position og bakker ind i en blød bue i stedet for at vende rundt ved flyet. Ud igen i en blød bue fremad.
+
 ## Version 5.6
 - Alle gule markeringer på græsset i den militære del af lufthavnen er fjernet (kantlinjer og kantlys).
 - Togbanen er nu enkeltsporet og kører ind mellem de to perroner.

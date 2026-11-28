@@ -32,7 +32,7 @@ const OSM={"thisted":[[[2741.0,2441.5],[2768.5,2463.0]],[[2442.0,1032.0],[2440.0
 //  AALBORG LUFTHAVN – flyveleder i Aalborg Lufthavn (EKYT)
 //  Geometri: VATSIM Scandinavia jordkort (EKDK-sectorfiles, GRplugin/Ground Network)
 // ======================================================================
-const VERSION = '5.6';
+const VERSION = '5.7';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none'; document.body.appendChild(saEl);
 let DPR = 1, SW = 390, SH = 844, SA = { l: 0, r: 0, t: 0, b: 0 };
@@ -449,9 +449,51 @@ function vehRoute(p, k, home, back) { const [f, s] = VEH[k].at(p); const side = 
 function roundPath(pts, lane) { let P = pts.map(q => [q[0], q[1]]); for (let it = 0; it < 3; it++) { const N = [P[0]]; for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1]; if (i > 0) N.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25]); if (i < P.length - 2) N.push([a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } N.push(P[P.length - 1]); P = N; }
   const R = []; for (const q of P) if (!R.length || hyp(q[0] - R[R.length - 1][0], q[1] - R[R.length - 1][1]) > .5) R.push(q); const n = R.length, cum = [0]; for (let i = 1; i < n; i++) cum.push(cum[i - 1] + hyp(R[i][0] - R[i - 1][0], R[i][1] - R[i - 1][1])); const tot = cum[n - 1];
   if (!lane) return R; return R.map((q, i) => { const a = R[Math.max(0, i - 1)], b = R[Math.min(n - 1, i + 1)]; const tx = b[0] - a[0], ty = b[1] - a[1], tl = hyp(tx, ty) || 1; const w = Math.min(1, cum[i] / 14, (tot - cum[i]) / 14) * lane; return [q[0] - ty / tl * w, q[1] + tx / tl * w]; }); }
-function vehSpawn(p, k, unload) { const home = k === 'bag' ? BAGHALL : k === 'fuel' ? FUELHOME : DEPOT; const v = { k, p, x: home[0], y: home[1], ang: Math.atan2(TPu[1], TPu[0]), wi: 0, ph: 'go', t: 0, dur: VEH[k].dur, unload, hist: [], hid: true, queued: true, id: (window.__vid = (window.__vid || 0) + 1) }; v.wp = roundPath([home].concat(vehRoute(p, k, home)), 2.4); v.wp.shift(); v.home = home; G.veh.push(v); return v; }
+
+// --- catering: kør forbi og bak ind (J-sving), og ud igen i en blød bue ---
+function noseOf(p, k) { const [f, sv] = VEH[k].at(p), side = sv >= 0 ? 1 : -1; return rel(p, p.T.L / 2 + 4, side * (p.T.S / 2 + 6.5)); }
+function catPlan(p) { const T = p.T, [ft, s0] = VEH.cat.at(p), off = T.S / 2 + 6.5, N = [T.L / 2 + 4, off];
+  const okP = pts => { for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], l = hyp(b[0] - a[0], b[1] - a[1]); if (l < .01) continue; const tx = (b[0] - a[0]) / l, ty = (b[1] - a[1]) / l; for (let d = 0; d <= l; d += 1) { const c = [a[0] + tx * d, a[1] + ty * d]; for (const u of [-4.5, 4.5]) for (const w of [-1.25, 1.25]) if (planeHit(T, c[0] + tx * u - ty * w, c[1] + ty * u + tx * w, .45)) return false; } } return true; };
+  for (const R of [5, 6.5, 8, 10, 12, 14, 17]) { const fwd = [[ft + 4, s0 + R], [ft - R, s0 + R]], rev = [], out = []; for (let t = 10; t <= 90; t += 10) { const a = t * PI / 180; rev.push([ft - R + R * Math.sin(a), s0 + R * Math.cos(a)]); } for (let t = 0; t <= 90; t += 10) { const a = t * PI / 180; out.push([ft + R - R * Math.cos(a), s0 + R * Math.sin(a)]); }
+    if (okP([N].concat(fwd, [fwd[1]], rev)) && okP(out.concat([[ft + R + 3, s0 + R], N]))) return { fwd, rev, out, R }; }
+  return null; }
+
+// --- kørebaner: servicevej (2 spor), mellemgange mellem stande og bagvej bag halerne ---
+const VR = { rows: [-2.5, -5.5, -64], net: null };
+function vrNet() { if (VR.net) return VR.net; const As = STANDS.filter(q => q.a !== undefined).map(q => q.a).sort((x, y) => x - y); if (!As.length) return null; const gp = []; for (let i = 1; i < As.length; i++) gp.push((As[i - 1] + As[i]) / 2); const lastG = As[As.length - 1] + 25.2; gp.push(lastG);
+  const front = As.concat(gp, [As[0] - 25.2, 262, 372]).sort((x, y) => x - y), N = [], key = {}; const add = (a, r) => { key[a.toFixed(1) + ':' + r] = N.length; N.push({ a, r, o: VR.rows[r], p: TP(a, VR.rows[r]), nb: [] }); };
+  for (const a of front) { add(a, 0); add(a, 1); } for (const a of gp) add(a, 2);
+  const link = (i, j) => { N[i].nb.push(j); N[j].nb.push(i); };
+  for (let r = 0; r < 3; r++) { const ids = N.map((n, i) => i).filter(i => N[i].r === r).sort((x, y) => N[x].a - N[y].a); for (let i = 1; i < ids.length; i++) link(ids[i - 1], ids[i]); }
+  for (const n of N.map((q, i) => i)) { if (N[n].r === 0) link(n, key[N[n].a.toFixed(1) + ':1']); if (N[n].r === 2) link(n, key[N[n].a.toFixed(1) + ':1']); }
+  VR.net = { N, key, gp }; return VR.net; }
+function vrObs(v) { const O = []; for (const o of G.veh) if (o !== v && !o.dead && !o.hid && !o.queued && o.x !== undefined) O.push([o.x, o.y, (o.ph === 'work' || (o.spd || 0) < .4) ? 1 : 0]); const P = G.planes.filter(q => ['stand', 'push', 'taxi', 'wait', 'turn'].includes(q.state) && q !== v.p), mv = P.some(q => ['push', 'taxi', 'turn'].includes(q.state)); return { O, P, mv }; }
+function vrSeg(A, B, v, ob, rear) { const L = hyp(B[0] - A[0], B[1] - A[1]); let c = L * (rear ? 1.3 : 1); const n = Math.max(1, Math.ceil(L / 3)); let pen = 0, hit = false;
+  for (let i = 0; i <= n; i++) { const x = A[0] + (B[0] - A[0]) * i / n, y = A[1] + (B[1] - A[1]) * i / n; for (const q of ob.P) { if (hit || hyp(q.x - x, q.y - y) > 60) continue; const o = rel(q, 0, 0), f1 = rel(q, 1, 0), r1 = rel(q, 0, 1), dx = x - o[0], dy = y - o[1]; if (planeHit(q.T, dx * (f1[0] - o[0]) + dy * (f1[1] - o[1]), dx * (r1[0] - o[0]) + dy * (r1[1] - o[1]), 2.8)) hit = true; } }
+  if (hit) c += 3000; const dxs = B[0] - A[0], dys = B[1] - A[1], l2 = dxs * dxs + dys * dys || 1;
+  for (const o of ob.O) { const t = clamp(((o[0] - A[0]) * dxs + (o[1] - A[1]) * dys) / l2, 0, 1); if (hyp(o[0] - A[0] - dxs * t, o[1] - A[1] - dys * t) < 3.4) pen = Math.max(pen, o[2] ? 500 : 40); }
+  if (rear && ob.mv) c += 400; return c + pen; }
+function vrAhead(v) { const W = v.wp; if (!W || v.wi >= W.length) return false; const E = W[W.length - 1]; const ob = []; for (const o of G.veh) if (o !== v && !o.dead && !o.hid && !o.queued && ((o.ph === 'work') || (o.spd || 0) < .4) && hyp(o.x - E[0], o.y - E[1]) > 14 && hyp(o.x - v.x, o.y - v.y) < 45) ob.push(o); if (!ob.length) return false;
+  let ax = v.x, ay = v.y, acc = 0; for (let i = v.wi; i < W.length && acc < 38; i++) { const bx = W[i][0], by = W[i][1], dxs = bx - ax, dys = by - ay, l2 = dxs * dxs + dys * dys || 1; for (const o of ob) { const t = clamp(((o.x - ax) * dxs + (o.y - ay) * dys) / l2, 0, 1); if (hyp(o.x - ax - dxs * t, o.y - ay - dys * t) < 3.2) return true; } acc += Math.sqrt(l2); ax = bx; ay = by; } return false; }
+function vrDetour(v) { if (window.__nodet) return false; const net = vrNet(); if (!net || !v.wp || v.own || !v.home) return false; const W = v.wp, cur = [v.x, v.y]; let k = -1, gA, tail;
+  if (v.ph === 'go' && v.nose) { let bd = 6; for (let i = v.wi; i < W.length; i++) { const d = hyp(W[i][0] - v.nose[0], W[i][1] - v.nose[1]); if (d < bd) { bd = d; k = i; } } if (k < 0) return false; tail = W.slice(k); gA = projA(v.nose); }
+  else if (v.ph === 'back' && v.k !== 'fuel' && v.k !== 'bag') { const hp = TP(projA(v.home), -5); let bd = 8; for (let i = v.wi; i < W.length; i++) { const d = hyp(W[i][0] - hp[0], W[i][1] - hp[1]); if (d < bd) { bd = d; k = i; } } if (k < 0) return false; tail = W.slice(k); gA = projA(v.home); }
+  else return false;
+  const N = net.N; let gi = -1, bd = 1e9; for (let i = 0; i < N.length; i++) if (N[i].r === 1 && Math.abs(N[i].a - gA) < bd) { bd = Math.abs(N[i].a - gA); gi = i; } if (gi < 0 || bd > 6) return false;
+  const ob = vrObs(v), nS = N.length, dist = new Array(nS + 1).fill(1e9), prv = new Array(nS + 1).fill(-1), done = new Array(nS + 1).fill(false), hd = [Math.cos(v.ang), Math.sin(v.ang)];
+  const P = i => i === nS ? cur : N[i].p, rearOf = i => i < nS && N[i].r === 2;
+  const near = N.map((n, i) => [hyp(n.p[0] - cur[0], n.p[1] - cur[1]), i]).sort((x, y) => x[0] - y[0]).slice(0, 5); for (const [d, i] of near) { const dx = N[i].p[0] - cur[0], dy = N[i].p[1] - cur[1]; let c = vrSeg(cur, N[i].p, v, ob, false) * 1.1; if (d > 1 && (dx * hd[0] + dy * hd[1]) / d < -.3) c += 25; dist[i] = c; prv[i] = nS; }
+  for (let it = 0; it <= nS; it++) { let u = -1; for (let i = 0; i < nS; i++) if (!done[i] && (u < 0 || dist[i] < dist[u])) u = i; if (u < 0 || dist[u] >= 1e8) break; done[u] = true; if (u === gi) break; for (const w of N[u].nb) { if (done[w]) continue; const c = dist[u] + vrSeg(N[u].p, N[w].p, v, ob, N[u].r === 2 || N[w].r === 2); if (c < dist[w]) { dist[w] = c; prv[w] = u; } } }
+  if (prv[gi] < 0) return false; const ids = []; for (let i = gi; i !== nS && i >= 0; i = prv[i]) ids.push(i); ids.reverse(); let nodeP = ids.map(i => N[i].p); if (ids.length > 1 && N[ids[ids.length - 2]].r === 2) nodeP.pop();
+  let oldC = 0, ax = cur[0], ay = cur[1]; for (let i = v.wi; i <= k; i++) { oldC += vrSeg([ax, ay], [W[i][0], W[i][1]], v, ob, false); ax = W[i][0]; ay = W[i][1]; }
+  if (dist[gi] + 20 >= oldC) return false;
+  const front = roundPath([cur].concat(nodeP, [tail[0]]), 1.6); front.shift(); front.pop(); v.wp = front.concat(tail); v.wi = 0; window.__det = (window.__det || 0) + 1; return true; }
+function vehSpawn(p, k, unload) { const home = k === 'bag' ? BAGHALL : k === 'fuel' ? FUELHOME : DEPOT; const v = { k, p, x: home[0], y: home[1], ang: Math.atan2(TPu[1], TPu[0]), wi: 0, ph: 'go', t: 0, dur: VEH[k].dur, unload, hist: [], hid: true, queued: true, id: (window.__vid = (window.__vid || 0) + 1) }; v.nose = noseOf(p, k); v.wp = null;
+  if (k === 'cat') { v.plan = catPlan(p); if (v.plan) { const Rr = vehRoute(p, k, home), a1 = roundPath([home, Rr[0], Rr[1], Rr[2]], 2.4), b1 = roundPath([Rr[2]].concat(v.plan.fwd.map(q => rel(p, q[0], q[1]))), 0); b1.shift(); v.wp = a1.concat(b1, v.plan.rev.map(q => rel(p, q[0], q[1]).concat([1]))); } }
+  if (!v.wp) v.wp = roundPath([home].concat(vehRoute(p, k, home)), 2.4); v.wp.shift(); v.home = home; G.veh.push(v); return v; }
 function sendHome(v) { v.angT = undefined; if (!v.own && (v.queued || (v.hid && v.ph === 'go'))) { v.dead = true; if (v.p.stair === v) v.p.stair = null; if (v.p.stair2 === v) v.p.stair2 = null; return; }
-  if (!v.own && v.ph === 'go') { const w = v.wp.slice(0, v.wi).reverse(); w.push(v.home); v.wp = w; v.wi = 0; v.ph = 'back'; v.docked = false; return; } if (v.own) { v.ph = 'back'; v.docked = false; return; } v.ph = 'back'; v.wp = roundPath([[v.x, v.y]].concat(v.k === 'bag' ? vehRoute(v.p, v.k, v.home, true) : vehRoute(v.p, v.k, v.home).reverse().slice(1).concat([v.home])), 2.4); v.wp.shift(); v.wi = 0; if (v.k === 'stair' || v.k === 'stair2') v.docked = false; }
+  if (!v.own && v.ph === 'go') { const w = v.wp.slice(0, v.wi).reverse().map(q => [q[0], q[1]]); w.push(v.home); v.wp = w; v.wi = 0; v.ph = 'back'; v.docked = false; return; } if (v.own) { v.ph = 'back'; v.docked = false; return; } v.ph = 'back'; if (v.k === 'cat' && v.plan) { const p = v.p, Rr = vehRoute(p, 'cat', v.home), a1 = roundPath([[v.x, v.y]].concat(v.plan.out.map(q => rel(p, q[0], q[1])), [Rr[2]]), 0), b1 = roundPath([Rr[2], Rr[1], Rr[0], v.home], 2.4); b1.shift(); v.wp = a1.concat(b1); v.wp.shift(); v.wi = 0; return; }
+  v.wp = roundPath([[v.x, v.y]].concat(v.k === 'bag' ? vehRoute(v.p, v.k, v.home, true) : vehRoute(v.p, v.k, v.home).reverse().slice(1).concat([v.home])), 2.4); v.wp.shift(); v.wi = 0; if (v.k === 'stair' || v.k === 'stair2') v.docked = false; }
 function mkStairs(p) { if (p.T.prop) { p.stair = { own: true, ph: 'go', t: 0, docked: false, p }; return; } p.stair = vehSpawn(p, 'stair'); if (REAR2[p.type]) p.stair2 = vehSpawn(p, 'stair2'); }
 function anyDocked(p) { return !!((p.stair && p.stair.docked) || (p.stair2 && p.stair2.docked)); }
 function callStairs(p) { if (p.stair || p.phase !== 'arrived') return; mkStairs(p); p.phase = 'deboard'; radio(); }
@@ -464,7 +506,9 @@ function stepVeh(v, dt) { const V = VEH[v.k];
   if (v.queued) { const key = fleetKey(v.k), lim = FLEET[key]; let n = 0; for (const o of G.veh) if (o !== v && !o.dead && !o.queued && fleetKey(o.k) === key) n++; if (settings.diff !== 'let' && lim && n >= lim) return; v.queued = false; }
   if (v.hid) { for (const o of G.veh) if (o !== v && !o.dead && !o.hid && hyp(o.x - v.x, o.y - v.y) < 9) return; v.hid = false; }
   if (v.ph === 'work') { if (v.angT !== undefined) v.ang = lerpAng(v.ang, v.angT, Math.min(1, dt * 3)); if (v.k === 'stair' || v.k === 'stair2') { v.docked = true; return; } v.t += dt; if (v.t >= v.dur) { if (!v.unload) v.p.svc[v.k] = 3; sendHome(v); } return; }
-  const tg = v.wp[v.wi]; const dx = tg[0] - v.x, dy = tg[1] - v.y, d = hyp(dx, dy); const E = v.wp[v.wp.length - 1], rem = hyp(E[0] - v.x, E[1] - v.y);
+  const tg = v.wp[v.wi]; const rev = !!tg[2]; if (v.rm !== rev) { if (v.rm !== undefined) { v.spd = 0; v.pz = .7; } v.rm = rev; } if (v.pz > 0) { v.pz -= dt; return; }
+  if ((v.ph === 'go' || v.ph === 'back') && !rev && G.t > (v.rpT || 0)) { v.rpT = G.t + 1.2; if (vrAhead(v) && vrDetour(v)) { v.rpT = G.t + 8; return; } }
+  const dx = tg[0] - v.x, dy = tg[1] - v.y, d = hyp(dx, dy); const E = v.wp[v.wp.length - 1], rem = hyp(E[0] - v.x, E[1] - v.y);
   if (d < .6) { v.wi++; if (v.wi >= v.wp.length) { v.spd = 0; if (v.ph === 'go') { v.ph = 'work'; if (!v.unload && v.k !== 'stair' && v.k !== 'stair2') v.p.svc[v.k] = 2; if (v.k !== 'bag') v.angT = v.p.ang + V.a; } else { v.dead = true; if (v.k === 'stair' && v.p.stair === v) v.p.stair = null; if (v.k === 'stair2' && v.p.stair2 === v) v.p.stair2 = null; } } return; }
   let la = v.wp[Math.min(v.wp.length - 1, v.wi + 3)]; if (d > 5) la = tg; if (!v._i) { v._i = 1; if (v.ph === 'go' || v.k === 'tug') v.ang = Math.atan2(tg[1] - v.y, tg[0] - v.x); } const mx = dx / d, my = dy / d; let blk = false, pblk = false;
   { const sz = o => (o.k === 'bag' ? VEH.bagtug.L + 8 : (VEH[o.k] || { L: 6 }).L), me = sz(v); const chk = (ox, oy, ol, yl) => { const rx = ox - v.x, ry = oy - v.y, ah = rx * mx + ry * my, la2 = Math.abs(rx * -my + ry * mx); if (yl && ah > 0 && ah < (me + ol) / 2 + 2.6 && la2 < 2.8) blk = true; };
@@ -472,8 +516,8 @@ function stepVeh(v, dt) { const V = VEH[v.k];
   if (!blk) for (const q of G.planes) { if (q === v.p || !['stand', 'push', 'taxi', 'wait', 'turn'].includes(q.state) || hyp(q.x - v.x, q.y - v.y) > 70) continue; const o = rel(q, 0, 0), f1 = rel(q, 1, 0), r1 = rel(q, 0, 1), F = [f1[0] - o[0], f1[1] - o[1]], Rr = [r1[0] - o[0], r1[1] - o[1]]; for (const k of [3, 7]) { const dx = v.x + mx * k - o[0], dy = v.y + my * k - o[1]; if (planeHit(q.T, dx * F[0] + dy * F[1], dx * Rr[0] + dy * Rr[1], 2.2)) { blk = true; pblk = true; break; } } if (blk) break; }
   const isSt = v.k === 'stair' || v.k === 'stair2', ca = Math.abs(lerpAng(0, Math.atan2(la[1] - v.y, la[0] - v.x) - Math.atan2(dy, dx), 1));
   let tsp = Math.max(1.1, Math.min(isSt && v.ph === 'back' ? 4 : 11, rem * .8 + .4, 11 - ca * 6)); v.spd = v.spd || 0;
-  const rv = isSt && v.ph === 'back' ? PI : 0, want = Math.atan2(my, mx) + rv, he = Math.atan2(Math.sin(want - v.ang), Math.cos(want - v.ang)); v.ang += clamp(he, -4.5 * dt, 4.5 * dt); if (Math.abs(he) > .9) tsp = Math.min(tsp, Math.abs(he) > 1.6 ? 0 : .5);
-  if (blk) { v.wait = (v.wait || 0) + (v.spd < .2 ? dt : 0); if (v.wait < 25) tsp = 0; } else v.wait = 0;
+  if (rev) tsp = Math.min(tsp, 2.6); const rv = (isSt && v.ph === 'back' ? PI : 0) + (rev ? PI : 0), want = Math.atan2(my, mx) + rv, he = Math.atan2(Math.sin(want - v.ang), Math.cos(want - v.ang)); v.ang += clamp(he, -4.5 * dt, 4.5 * dt); if (Math.abs(he) > .9) tsp = Math.min(tsp, Math.abs(he) > 1.6 ? 0 : .5);
+  if (blk) { v.wait = (v.wait || 0) + (v.spd < .2 ? dt : 0); if (v.spd < .2) { const kk = pblk ? '__wtp' : '__wtv'; window[kk] = (window[kk] || 0) + dt; window.__wt = (window.__wt || 0) + dt; } if (!pblk && !rev && v.wait > 1.5 && G.t > (v.rpT2 || 0)) { v.rpT2 = G.t + 4; if (vrDetour(v)) { v.wait = 0; return; } } if (v.wait < 25) tsp = 0; } else v.wait = 0;
   v.spd += clamp(tsp - v.spd, -9 * dt, 2.6 * dt);
   const st = v.spd * dt; v.x += mx * Math.min(d, st); v.y += my * Math.min(d, st); if (v.hist) { const h = v.hist; if (!h.length || hyp(h[0][0] - v.x, h[0][1] - v.y) > .8) { h.unshift([v.x, v.y]); if (h.length > 30) h.pop(); } } }
 const LONGD = { 'Málaga': 1, 'Gran Canaria': 1, Tenerife: 1, Fuerteventura: 1, Antalya: 1, 'Alicante': 1, 'Palma': 1, 'Faro': 1 }, MIDD = { Amsterdam: 1, London: 1, 'London Gatwick': 1, 'Vágar': 1, Frankfurt: 1, 'Stockholm': 1 };
@@ -1288,7 +1332,7 @@ function loop(now) { requestAnimationFrame(loop); let dt = Math.min(.05, (now - 
   } catch (e) { console.error(e); }
 }
 requestAnimationFrame(loop);
-window.__lh = { fxTouch, fxPuff, WXS, TP, TPn, TP0, TYPES, LIV, RG, FLOW, FLOWN, OSM, ROADS, TRAF, CARS, connBands, FILLETS, EXITS, R1, R2, D, planeHit, rel, VEH, get G() { return G; }, newGame, callStairs, sendPrep, startBoarding, update, STANDS, EDGES, NODES, HP, requestPush, lineUp, startTko, sendSvc, goCam, get CAM() { return CAM; }, set CAM(v) { CAM = v; }, settings, findRoute };
+window.__lh = { setPause(v) { paused = v; }, fxTouch, fxPuff, WXS, TP, TPn, TP0, TYPES, LIV, RG, FLOW, FLOWN, OSM, ROADS, TRAF, CARS, connBands, FILLETS, EXITS, R1, R2, D, planeHit, rel, VEH, get G() { return G; }, newGame, callStairs, sendPrep, startBoarding, update, STANDS, EDGES, NODES, HP, requestPush, lineUp, startTko, sendSvc, goCam, get CAM() { return CAM; }, set CAM(v) { CAM = v; }, settings, findRoute };
 
 </script>
 </body>
