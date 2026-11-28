@@ -2,6 +2,13 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 1.7
+- Trappebil: førerhuset vender ind mod flyet, trinene stiger op mod døren
+- Ingen køretøjer kører ind i fly, og tankbilen holder uden for vingespidsen med slange til vingen
+- Bagagetog kører i en blød bue bag vingen og tømmes/fyldes langsomt med synlige kufferter
+- Kun to tempoer: 2× (hurtigere end før) og 0,5×
+- Tilfældige dage og afgange hver gang: tider, ruter og udgåede fly varierer
+
 ## Version 1.6
 - Trappebiler bakker ind mod flyet; passagerer tælles først om bord, når de er gået op ad trappen, og trappen bliver til alle er inde
 - Køretøjer kører aldrig oven i hinanden: de venter på forankørende og kører i højre side

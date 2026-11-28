@@ -32,7 +32,7 @@ const OSM={"thisted":[[[2741.0,2441.5],[2768.5,2463.0]],[[2442.0,1032.0],[2440.0
 //  AALBORG LUFTHAVN – flyveleder i Aalborg Lufthavn (EKYT)
 //  Geometri: VATSIM Scandinavia jordkort (EKDK-sectorfiles, GRplugin/Ground Network)
 // ======================================================================
-const VERSION = '1.6';
+const VERSION = '1.7';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none'; document.body.appendChild(saEl);
 let DPR = 1, SW = 390, SH = 844, SA = { l: 0, r: 0, t: 0, b: 0 };
@@ -148,7 +148,7 @@ const LIV = {
 const DAYS = ['Søndag', 'Mandag', 'Tirsdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lørdag'];
 // Ugeplan: mønstret følger de rutetyper der flyver fra Aalborg (SAS, Norwegian, KLM m.fl.) – tider og numre er afledt af offentlige tidstabeller
 function makeSched(day) {
-  const R = seeded(1000 + day * 77), pick = a => a[Math.floor(R() * a.length)], wk = day >= 1 && day <= 5, we = !wk, out = [], has = (...d) => d.includes(day);
+  const R = seeded((Math.random() * 1e6 | 0) + 7), pick = a => a[Math.floor(R() * a.length)], wk = day >= 1 && day <= 5, we = !wk, out = [], has = (...d) => d.includes(day);
   // Fly der har holdt natten over (afgår tidligt)
   out.push([null, null, null, 'KL1282', 'Amsterdam', '06:00', 'E190', 'KLM', 3]);
   out.push([null, null, null, 'D83079', 'København', '06:15', pick(['B738', 'B738', 'A20N']), 'NAX', 6]);
@@ -194,7 +194,17 @@ function makeSched(day) {
   T('KL1287', 'Amsterdam', '19:25', 'KL1288', 'Amsterdam', '19:55', 'E190', 'KLM');
   T('D83096', 'København', '20:15', 'D83097', 'København', '20:55', 'B738', 'NAX');
   T('SK1219', 'København', '20:35', 'SK1220', 'København', '21:15', pick(['CRJ9', 'A20N']), 'SAS');
-  return out;
+  // tilfældig variation: nogle afgange udgår, tiderne forskydes i hele 5-minutters trin og nogle ruter byttes
+  const res = [], sh = () => pick([-10, -5, 0, 0, 5, 5, 10, 15]) * 60;
+  for (const e of out) {
+    const night = e[0] === null, r = R(); if (!night && r < .13) continue;
+    const d = night ? Math.max(0, sh()) : sh(); if (night) { e[5] = fmt(hm(e[5]) + d); }
+    else { let a = hm(e[2]) + d, dd = hm(e[5]) + d; if (a < hm('06:35')) { dd += hm('06:35') - a; a = hm('06:35'); } if (dd > hm('21:40')) continue; e[2] = fmt(a); e[5] = fmt(dd); }
+    if (!night && e[7] === 'NAX' && e[1] === 'København' && R() < .22) { e[1] = e[4] = pick(['Oslo', 'London Gatwick', 'Málaga']); e[6] = 'B738'; }
+    else if (!night && e[7] === 'SAS' && e[1] === 'København' && R() < .18) { e[1] = e[4] = 'Oslo'; e[6] = pick(['CRJ9', 'A20N']); }
+    res.push(e);
+  }
+  return res;
 }
 const hm = s => { const [h, m] = s.split(':'); return +h * 3600 + +m * 60; };
 const fmt = t => { t = Math.max(0, t); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60); return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); };
@@ -205,10 +215,10 @@ const TPu = [0.5998, 0.8002], TPn = [0.8002, -0.5998], TP0 = [1208.6, 557.9];
 function TP(a, o) { return [TP0[0] + TPu[0] * a + TPn[0] * o, TP0[1] + TPu[1] * a + TPn[1] * o]; }
 const DEPOT = TP(372, -6), BAGHALL = TP(262, 4);
 
-let G = null, scene = 'menu', speed = 1, paused = false;
+let G = null, scene = 'menu', speed = 2, paused = false;
 let dayCounter = null;
 function newGame(forceDay) {
-  if (dayCounter === null) dayCounter = new Date().getDay(); const day = forceDay != null ? forceDay : dayCounter; dayCounter = (day + 1) % 7;
+  if (dayCounter === null) dayCounter = new Date().getDay(); let day = forceDay; if (day == null) { do day = Math.random() * 7 | 0; while (day === dayCounter); } dayCounter = day;
   for (const e of EDGES) e.res = []; for (const s of STANDS) s.occ = null;
   RW = rwFrame(settings.rw);
   G = { turns: [], delays: [], qn: 0, day, t: hm('05:30'), rt: 0, lastSpawn: -999, planes: [], veh: [], walkers: [], msg: [], score: 0, onTime: 0, done: 0, ga: 0, inc: 0, sel: null, follow: false, end: false, nextId: 1, events: [] };
@@ -345,22 +355,33 @@ function walker(p, out) { const rear = REAR2[p.type] && (p.wk = !p.wk); const f 
 function projA(pt) { return (pt[0] - TP0[0]) * TPu[0] + (pt[1] - TP0[1]) * TPu[1]; }
 // køretøjernes placering: [frem, side] i forhold til flyet (side + = højre)
 const VEH = {
-  stair: { L: 9.2, W: 2.6, col: '#e8eaed', cab: '#2d6cdf', at: p => [p.T.L / 2 - 5.5, -(p.T.fw / 2 + 4.5)], a: -PI / 2, dur: 0 },
-  stair2: { L: 9.2, W: 2.6, col: '#e8eaed', cab: '#2d6cdf', at: p => [-p.T.L * .24, -(p.T.fw / 2 + 4.5)], a: -PI / 2, dur: 0 },
-  bag: { L: 3.2, W: 1.7, col: '#ffcc00', cab: '#333', at: p => [-p.T.L * .2, p.T.fw / 2 + 4], a: PI, dur: 16 },
-  fuel: { L: 9, W: 2.5, col: '#e8eaed', cab: '#c0392b', at: p => [-p.T.L * .02, p.T.S * .36], a: 0, dur: 18 },
+  stair: { L: 9.2, W: 2.6, col: '#e8eaed', cab: '#2d6cdf', at: p => [p.T.L / 2 - 5.5, -(p.T.fw / 2 + 4.5)], a: PI / 2, dur: 0 },
+  stair2: { L: 9.2, W: 2.6, col: '#e8eaed', cab: '#2d6cdf', at: p => [-p.T.L * .24, -(p.T.fw / 2 + 4.5)], a: PI / 2, dur: 0 },
+  bag: { L: 3.2, W: 1.7, col: '#ffcc00', cab: '#333', at: p => [BAGFT(p), BAGRB(p)], a: PI, dur: 20 },
+  fuel: { L: 9, W: 2.5, col: '#e8eaed', cab: '#c0392b', at: p => [wingTrail(p.T, p.T.S / 2 + 2.4) - 1.2, p.T.S / 2 + 2.4], a: 0, dur: 18 },
   cat: { L: 9, W: 2.5, col: '#f2f2f2', cab: '#2d6cdf', at: p => [p.T.L / 2 - (p.T.prop ? 22 : 5.5), p.T.fw / 2 + 5.4], a: PI / 2, dur: 13 },
-  clean: { L: 5.2, W: 2, col: '#ffffff', cab: '#3ddc97', at: p => [-p.T.L * .38, -(p.T.fw / 2 + 4)], a: -PI / 2, dur: 12 },
+  clean: { L: 5.2, W: 2, col: '#ffffff', cab: '#3ddc97', at: p => [-p.T.L * .33, -(p.T.fw / 2 + 4)], a: -PI / 2, dur: 12 },
   tug: { L: 6.2, W: 2.7, col: '#ffcc00', cab: '#333' }, bagtug: { L: 3.2, W: 1.7, col: '#ffcc00', cab: '#333' }, cart: { L: 3.0, W: 1.6, col: '#8b949e' } };
+function wingTrail(T, a) { const half = T.S / 2, rle = T.L / 2 - T.le; a = Math.max(a, T.fw / 2); const lead = rle - (a - T.fw / 2) * T.sw, ch = T.rc + (T.tc - T.rc) * Math.min(1, (a - T.fw / 2) / (half - T.fw / 2)); return lead - ch; }
+function planeHit(T, f, r, pad) { pad = pad || 0; const a = Math.abs(r), half = T.S / 2, rle = T.L / 2 - T.le;
+  if (a < T.fw / 2 + pad && Math.abs(f) < T.L / 2 + pad) return 'krop';
+  if (a > T.fw / 2 * .9 && a < half + pad) { const lead = rle - (Math.max(a, T.fw / 2) - T.fw / 2) * T.sw, tr = wingTrail(T, a); if (f < lead + pad && f > tr - pad) return 'vinge'; }
+  if (a < T.hs / 2 + pad) { const lead = T.L / 2 - T.hle - a * T.sw * 1.1, tr = lead - (T.hc - T.hc * .55 * a / (T.hs / 2)); if (f < lead + pad && f > tr - pad) return 'hale'; }
+  const ex = T.L / 2 - T.le + (T.prop ? 2.6 : 2.2); if (Math.abs(a - T.eng) < T.ew / 2 + pad && f < ex + pad && f > ex - T.el - pad) return 'motor';
+  return null; }
+const BAGRB = p => p.T.fw / 2 + 3.2, BAGFT = p => { const T = p.T, rb = BAGRB(p), wt = wingTrail(T, rb), sl = T.L / 2 - T.hle - (rb - .4) * T.sw * 1.1; return Math.max(wt - 10.8, sl + 2.7); };
 // rute: hjem -> servicevejen foran terminalen -> ud langs flyet uden for vingespidsen -> plads
-function vehRoute(p, k, home) { const [f, s] = VEH[k].at(p); const side = s >= 0 ? 1 : -1; const off = p.T.S / 2 + 6; const nose = rel(p, p.T.L / 2 + 4, side * off); const aN = projA(nose); const tgt = rel(p, f, s); const abeam = rel(p, f + (f > 0 ? 3 : -3), side * off);
+function vehRoute(p, k, home, back) { const [f, s] = VEH[k].at(p); const side = s >= 0 ? 1 : -1; const T = p.T, off = T.S / 2 + 8; const nose = rel(p, T.L / 2 + 4, side * off); const aN = projA(nose); const tgt = rel(p, f, s); const abeam = rel(p, f + (f > 0 ? 3 : -3), side * off);
+  if (k === 'bag') { const rb = BAGRB(p), ft = BAGFT(p), wt = wingTrail(T, rb);
+    if (back) return [rel(p, ft - 3.5, rb + 2.2), rel(p, T.L / 2 - T.hle - 4, rb + 9), rel(p, -T.L / 2 - 3.5, 17), rel(p, -T.L / 2 - 8, off), nose, TP(aN, -5), TP(projA(home), -5), home];
+    return [TP(projA(home), -5), TP(aN, -5), nose, rel(p, wt - 5.5, off), rel(p, wt - 9, rb + 11.5), rel(p, ft + 6.5, rb + 3.0), rel(p, ft + 3.2, rb + .3), tgt]; }
   return [TP(projA(home), -5), TP(aN, -5), nose, abeam, tgt]; }
 // runde baner: hjørner afrundes (Chaikin), kørsel i højre side så modkørende ikke mødes midt på vejen
 function roundPath(pts, lane) { let P = pts.map(q => [q[0], q[1]]); for (let it = 0; it < 3; it++) { const N = [P[0]]; for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1]; if (i > 0) N.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25]); if (i < P.length - 2) N.push([a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } N.push(P[P.length - 1]); P = N; }
   const R = []; for (const q of P) if (!R.length || hyp(q[0] - R[R.length - 1][0], q[1] - R[R.length - 1][1]) > .5) R.push(q); const n = R.length, cum = [0]; for (let i = 1; i < n; i++) cum.push(cum[i - 1] + hyp(R[i][0] - R[i - 1][0], R[i][1] - R[i - 1][1])); const tot = cum[n - 1];
   if (!lane) return R; return R.map((q, i) => { const a = R[Math.max(0, i - 1)], b = R[Math.min(n - 1, i + 1)]; const tx = b[0] - a[0], ty = b[1] - a[1], tl = hyp(tx, ty) || 1; const w = Math.min(1, cum[i] / 14, (tot - cum[i]) / 14) * lane; return [q[0] - ty / tl * w, q[1] + tx / tl * w]; }); }
 function vehSpawn(p, k, unload) { const home = k === 'bag' ? BAGHALL : DEPOT; const v = { k, p, x: home[0], y: home[1], ang: Math.atan2(TPu[1], TPu[0]), wi: 0, ph: 'go', t: 0, dur: VEH[k].dur, unload, hist: [], hid: true }; v.wp = roundPath([home].concat(vehRoute(p, k, home)), 2.4); v.wp.shift(); v.home = home; G.veh.push(v); return v; }
-function sendHome(v) { if (v.own) { v.ph = 'back'; v.docked = false; return; } v.ph = 'back'; v.wp = roundPath([[v.x, v.y]].concat(vehRoute(v.p, v.k, v.home).reverse().slice(1)).concat([v.home]), 2.4); v.wp.shift(); v.wi = 0; if (v.k === 'stair' || v.k === 'stair2') v.docked = false; }
+function sendHome(v) { if (v.own) { v.ph = 'back'; v.docked = false; return; } v.ph = 'back'; v.wp = roundPath([[v.x, v.y]].concat(v.k === 'bag' ? vehRoute(v.p, v.k, v.home, true) : vehRoute(v.p, v.k, v.home).reverse().slice(1).concat([v.home])), 2.4); v.wp.shift(); v.wi = 0; if (v.k === 'stair' || v.k === 'stair2') v.docked = false; }
 function mkStairs(p) { if (p.T.prop) { p.stair = { own: true, ph: 'go', t: 0, docked: false, p }; return; } p.stair = vehSpawn(p, 'stair'); if (REAR2[p.type]) p.stair2 = vehSpawn(p, 'stair2'); }
 function anyDocked(p) { return !!((p.stair && p.stair.docked) || (p.stair2 && p.stair2.docked)); }
 function callStairs(p) { if (p.stair || p.phase !== 'arrived') return; mkStairs(p); p.phase = 'deboard'; radio(); }
@@ -370,14 +391,14 @@ function sendSvc(p, k) { if (k === 'bag') { if (p.svc.bag === 0) { p.svc.bag = 1
 function stepVeh(v, dt) { const V = VEH[v.k];
   if (v.hid) { for (const o of G.veh) if (o !== v && !o.dead && !o.hid && hyp(o.x - v.x, o.y - v.y) < 9) return; v.hid = false; }
   if (v.ph === 'work') { if (v.k === 'stair' || v.k === 'stair2') { v.docked = true; return; } v.t += dt; if (v.t >= v.dur) { if (!v.unload) v.p.svc[v.k] = 3; sendHome(v); } return; }
-  const tg = v.wp[v.wi]; const dx = tg[0] - v.x, dy = tg[1] - v.y, d = hyp(dx, dy); const E = v.wp[v.wp.length - 1], rem = hyp(E[0] - v.x, E[1] - v.y), last = v.wi === v.wp.length - 1; const nx2 = v.wp[Math.min(v.wp.length - 1, v.wi + 2)]; const ca = Math.abs(lerpAng(0, Math.atan2(nx2[1] - v.y, nx2[0] - v.x) - Math.atan2(dy, dx), 1)); const sp = Math.max(2.2, Math.min(v.ph === 'go' ? 13 : 12, rem * .9 + 1.5, 13 - ca * 7)); if (d < .8) { v.wi++; if (v.wi >= v.wp.length) { if (v.ph === 'go') { v.ph = 'work'; if (!v.unload && v.k !== 'stair' && v.k !== 'stair2') v.p.svc[v.k] = 2; v.ang = v.p.ang + V.a; } else { v.dead = true; if (v.k === 'stair' && v.p.stair === v) v.p.stair = null; if (v.k === 'stair2' && v.p.stair2 === v) v.p.stair2 = null; } } return; }
+  const tg = v.wp[v.wi]; const dx = tg[0] - v.x, dy = tg[1] - v.y, d = hyp(dx, dy); const E = v.wp[v.wp.length - 1], rem = hyp(E[0] - v.x, E[1] - v.y), last = v.wi === v.wp.length - 1; const nx2 = v.wp[Math.min(v.wp.length - 1, v.wi + 2)]; const ca = Math.abs(lerpAng(0, Math.atan2(nx2[1] - v.y, nx2[0] - v.x) - Math.atan2(dy, dx), 1)); const sp = Math.max(2.2, Math.min(v.ph === 'go' ? 13 : 12, rem * .9 + 1.5, 13 - ca * 7)); if (d < .8) { v.wi++; if (v.wi >= v.wp.length) { if (v.ph === 'go') { v.ph = 'work'; if (!v.unload && v.k !== 'stair' && v.k !== 'stair2') v.p.svc[v.k] = 2; if (v.k !== 'bag') v.ang = v.p.ang + V.a; } else { v.dead = true; if (v.k === 'stair' && v.p.stair === v) v.p.stair = null; if (v.k === 'stair2' && v.p.stair2 === v) v.p.stair2 = null; } } return; }
   const mx = dx / d, my = dy / d; let blk = false;
   { const sz = o => (o.k === 'bag' ? VEH.bagtug.L + 8 : (VEH[o.k] || { L: 6 }).L), me = sz(v); const chk = (ox, oy, ol) => { const rx = ox - v.x, ry = oy - v.y, ah = rx * mx + ry * my, la = Math.abs(rx * -my + ry * mx); if (ah > 0 && ah < (me + ol) / 2 + 1.6 && la < 2.8) blk = true; };
     for (const o of G.veh) if (o !== v && !o.dead && !o.hid) chk(o.x, o.y, sz(o)); for (const q of G.planes) if (q.tugP) chk(q.tugP.x, q.tugP.y, 7); }
-  if (blk) { v.wait = (v.wait || 0) + dt; if (v.wait < 40) { v.ang = lerpAng(v.ang, Math.atan2(dy, dx) + (v.k === 'stair' || v.k === 'stair2' ? (v.ph === 'go' ? PI : 0) : 0), Math.min(1, dt * 4)); return; } } else v.wait = 0;
-  const rv = (v.k === 'stair' || v.k === 'stair2') && v.ph === 'go' ? PI : 0;
+  if (blk) { v.wait = (v.wait || 0) + dt; if (v.wait < 40) { v.ang = lerpAng(v.ang, Math.atan2(dy, dx) + (v.k === 'stair' || v.k === 'stair2' ? (v.ph === 'back' ? PI : 0) : 0), Math.min(1, dt * 4)); return; } } else v.wait = 0;
+  const rv = (v.k === 'stair' || v.k === 'stair2') && v.ph === 'back' ? PI : 0;
   v.ang = lerpAng(v.ang, Math.atan2(dy, dx) + rv, Math.min(1, dt * (rv ? 6 : 4))); v.x += mx * Math.min(d, sp * dt); v.y += my * Math.min(d, sp * dt); if (v.hist) { const h = v.hist; if (!h.length || hyp(h[0][0] - v.x, h[0][1] - v.y) > .8) { h.unshift([v.x, v.y]); if (h.length > 30) h.pop(); } } }
-function drawCarts(v) { const h = v.hist; if (v.ph === 'work') { const c = Math.cos(v.ang + PI), sn = Math.sin(v.ang + PI); for (let i = 1; i <= 3; i++) drawVeh(v.x + c * 3.6 * i, v.y + sn * 3.6 * i, v.ang, VEH.cart); return; } for (let i = 1; i <= 3; i++) { const k = Math.min(h.length - 1, i * 4); if (k < 1) break; const a = h[k], b = h[k - 1]; drawVeh(a[0], a[1], Math.atan2(b[1] - a[1], b[0] - a[0]), VEH.cart); } }
+function drawCarts(v) { const h = v.hist, fr = v.ph === 'work' ? (v.unload ? v.t / v.dur : 1 - v.t / v.dur) : ((v.unload ? 0 : 1) + (v.ph === 'back' ? (v.unload ? 1 : -1) : 0)); for (let i = 1; i <= 2; i++) { const k = Math.min(h.length - 1, Math.round(i * 4.6)); if (k < 1) break; const a = h[k], b = h[k - 1], an = Math.atan2(b[1] - a[1], b[0] - a[0]); drawVeh(a[0], a[1], an, VEH.cart); const n = Math.round(clamp(fr, 0, 1) * 6); if (n > 0) { ctx.save(); ctx.translate(wx(a[0]), wy(a[1])); ctx.rotate(an); const q = ws(1); ctx.scale(q, q); for (let j = 0; j < n; j++) { ctx.fillStyle = ['#2b3a55', '#7a4b2a', '#3a3a3a', '#8c2f39', '#2f6b4f', '#555'][(j + i) % 6]; ctx.fillRect(-1.1 + (j % 3) * .75, -.55 + (j / 3 | 0) * .7, .6, .5); } ctx.restore(); } } }
 // ankomst: blød kurve fra lanen ind på standpladsen (flyet kommer fra C mod sydøst og drejer til venstre)
 function leadIn(st) { const S = [st.x, st.y], Ln = [st.lane.x, st.lane.y], P0 = [Ln[0] - LANE_U[0] * 45, Ln[1] - LANE_U[1] * 45]; const pts = []; for (let i = 0; i <= 16; i++) { const t = i / 16, a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, c = t * t; pts.push([a * P0[0] + b * Ln[0] + c * S[0], a * P0[1] + b * Ln[1] + c * S[1]]); } return pts; }
 function trimEnd(path, cut) { while (cut > 0 && path.length) { const s = path[path.length - 1]; if (s.len <= cut) { cut -= s.len; path.pop(); } else { const keep = s.len - cut; const pts = [s.pts[0]]; let acc = 0; for (let i = 1; i < s.pts.length; i++) { const l = hyp(s.pts[i][0] - s.pts[i - 1][0], s.pts[i][1] - s.pts[i - 1][1]); if (acc + l >= keep) { const t = (keep - acc) / l; pts.push([s.pts[i - 1][0] + (s.pts[i][0] - s.pts[i - 1][0]) * t, s.pts[i - 1][1] + (s.pts[i][1] - s.pts[i - 1][1]) * t]); break; } pts.push(s.pts[i]); acc += l; } path[path.length - 1] = { e: s.e, fwd: s.fwd, pts, len: keep }; cut = 0; } } return path; }
@@ -566,15 +587,15 @@ function buildings() {
   if (CAM.s > .2) T('TÅRN', wx(961), wy(307) + Math.max(10, ws(12)), 9, '#fff', 'center', 700);
 }
 function drawStairTruck(v, pass) { ctx.save(); ctx.translate(wx(v.x), wy(v.y)); ctx.rotate(v.ang); const k = ws(1); ctx.scale(k, k);
-  if (pass === 0) { // skygge og lille førerhus (ligger under flyet)
-    ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fillRect(-4.1, -.8, 7.2, 2.6);
+  if (pass === 0) { // skygge og lille førerhus (vender ind mod flyet, ligger under det)
+    ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fillRect(-3.1, -.8, 7.2, 2.6);
     ctx.fillStyle = '#2d6cdf'; rr(2.3, -1.0, 1.9, 2.0, .3); ctx.fill(); ctx.fillStyle = '#1d2733'; ctx.fillRect(3.6, -.8, .4, 1.6);
-    if ((performance.now() / 400 | 0) % 2) circ(3.1, 0, .35, '#ffae00');
-  } else { // platform, trin og gelænder (ligger over flyet)
-    const g = ctx.createLinearGradient(-4.6, 0, 2.4, 0); g.addColorStop(0, '#f1f3f5'); g.addColorStop(1, '#aab2bb');
-    ctx.fillStyle = '#d9dde2'; ctx.fillRect(-4.6, -1.3, 1.7, 2.6);
-    ctx.fillStyle = g; ctx.fillRect(-2.9, -1.1, 5.3, 2.2); ctx.fillStyle = 'rgba(70,80,90,.55)'; for (let x = -2.8; x < 2.3; x += .42) ctx.fillRect(x, -1.1, .1, 2.2);
-    ctx.fillStyle = '#c8102e'; ctx.fillRect(-4.6, -1.38, 7, .2); ctx.fillRect(-4.6, 1.18, 7, .2); ctx.fillRect(-4.6, -1.38, .2, 2.76);
+    if ((performance.now() / 400 | 0) % 2) circ(2.6, 0, .35, '#ffae00');
+  } else { // platform foran døren, trin der stiger op mod flyet, gelænder
+    const g = ctx.createLinearGradient(-2.4, 0, 2.9, 0); g.addColorStop(0, '#aab2bb'); g.addColorStop(1, '#f1f3f5');
+    ctx.fillStyle = '#d9dde2'; ctx.fillRect(2.9, -1.3, 1.7, 2.6);
+    ctx.fillStyle = g; ctx.fillRect(-2.4, -1.1, 5.3, 2.2); ctx.fillStyle = 'rgba(70,80,90,.55)'; for (let x = -2.3; x < 2.8; x += .42) ctx.fillRect(x, -1.1, .1, 2.2);
+    ctx.fillStyle = '#c8102e'; ctx.fillRect(-2.4, -1.38, 7, .2); ctx.fillRect(-2.4, 1.18, 7, .2); ctx.fillRect(4.4, -1.38, .2, 2.76);
   }
   ctx.restore(); }
 function drawOwnStair(p) { const st = p.stair; if (!st || !st.own) return; const pr = Math.min(1, st.t / 2.6); if (pr <= 0) return; const f = p.T.L / 2 - 22, T = p.T; const d0 = rel(p, f, -T.fw / 2 + .1), d1 = rel(p, f, -(T.fw / 2 + 3.0 * pr)); ctx.save(); const k = ws(1); ctx.lineCap = 'butt'; ctx.strokeStyle = '#cfd4da'; ctx.lineWidth = Math.max(1.2, 1.3 * k); ctx.beginPath(); ctx.moveTo(wx(d0[0]), wy(d0[1])); ctx.lineTo(wx(d1[0]), wy(d1[1])); ctx.stroke(); ctx.strokeStyle = 'rgba(60,70,80,.6)'; ctx.lineWidth = Math.max(.5, .1 * k); for (let i = 1; i <= 6; i++) { const q = rel(p, f, -(T.fw / 2 + 3.0 * pr * i / 7)); const n = [Math.sin(p.ang), -Math.cos(p.ang)]; ctx.beginPath(); ctx.moveTo(wx(q[0]) + n[0] * .6 * k, wy(q[1]) + n[1] * .6 * k); ctx.lineTo(wx(q[0]) - n[0] * .6 * k, wy(q[1]) - n[1] * .6 * k); ctx.stroke(); } ctx.strokeStyle = '#c8102e'; ctx.lineWidth = Math.max(.6, .12 * k); for (const sd of [-1, 1]) { const a = rel(p, f, -T.fw / 2 + .1 + sd * 0), n = [Math.sin(p.ang) * .7 * sd, -Math.cos(p.ang) * .7 * sd]; ctx.beginPath(); ctx.moveTo(wx(d0[0]) + n[0] * k, wy(d0[1]) + n[1] * k); ctx.lineTo(wx(d1[0]) + n[0] * k, wy(d1[1]) + n[1] * k); ctx.stroke(); } ctx.restore(); }
@@ -585,7 +606,7 @@ function drawCater(v) { ctx.save(); ctx.translate(wx(v.x), wy(v.y)); ctx.rotate(
   if (work) { ctx.fillStyle = '#e9ecef'; ctx.fillRect(-5.3, -1.35, 2.1, 2.7); ctx.strokeStyle = '#8a939c'; ctx.lineWidth = .12; ctx.strokeRect(-5.3, -1.35, 2.1, 2.7); ctx.fillStyle = '#c8102e'; ctx.fillRect(-5.3, -1.4, 2.1, .15); ctx.fillRect(-5.3, 1.25, 2.1, .15); }
   if ((performance.now() / 400 | 0) % 2) circ(0, 0, .4, '#ffae00');
   ctx.restore(); }
-function drawFuelHose(v) { if (v.ph !== 'work') return; const p = v.p, T = p.T, f = -T.L * .02; const a = rel(p, f - 1.5, T.fw / 2 + 2.4); const b = rel(v, 0, 0); const c0 = Math.cos(v.ang), s0 = Math.sin(v.ang); const st = [v.x - s0 * 1.1 * -1 * -1, v.y + c0 * 1.1 * -1]; const sx = v.x - Math.sin(v.ang + 0) * 0 + Math.cos(v.ang + PI / 2) * -1.15, sy = v.y + Math.sin(v.ang + PI / 2) * -1.15; ctx.save(); ctx.strokeStyle = '#1b1f24'; ctx.lineWidth = Math.max(1, ws(.28)); ctx.lineCap = 'round'; const mx = (wx(sx) + wx(a[0])) / 2, my = (wy(sy) + wy(a[1])) / 2 + ws(1.2); ctx.beginPath(); ctx.moveTo(wx(sx), wy(sy)); ctx.quadraticCurveTo(mx, my, wx(a[0]), wy(a[1])); ctx.stroke(); ctx.fillStyle = '#e0a800'; ctx.beginPath(); ctx.arc(wx(a[0]), wy(a[1]), Math.max(1.2, ws(.5)), 0, TAU); ctx.fill(); ctx.restore(); }
+function drawFuelHose(v) { if (v.ph !== 'work') return; const p = v.p, T = p.T; const a = rel(p, wingTrail(T, T.S / 2 - 4.2) + 1.6, T.S / 2 - 4.2); const sx = v.x - Math.sin(v.ang) * 1.25, sy = v.y + Math.cos(v.ang) * 1.25 * 0; const q = [v.x + Math.cos(v.ang - PI / 2) * 1.25, v.y + Math.sin(v.ang - PI / 2) * 1.25]; ctx.save(); ctx.strokeStyle = '#1b1f24'; ctx.lineWidth = Math.max(1, ws(.28)); ctx.lineCap = 'round'; const mx = (wx(q[0]) + wx(a[0])) / 2, my = (wy(q[1]) + wy(a[1])) / 2 + ws(1.0); ctx.beginPath(); ctx.moveTo(wx(q[0]), wy(q[1])); ctx.quadraticCurveTo(mx, my, wx(a[0]), wy(a[1])); ctx.stroke(); ctx.fillStyle = '#e0a800'; ctx.beginPath(); ctx.arc(wx(a[0]), wy(a[1]), Math.max(1.2, ws(.5)), 0, TAU); ctx.fill(); ctx.restore(); }
 
 function drawPlane(p) { const T = p.T, C = LIV[p.liv], k = ws(1) * (1 + p.alt / 900); const X = wx(p.x), Y = wy(p.y);
   if (k * T.L < 7) { circ(X, Y, 3.5, C.fin); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.stroke(); return; }
@@ -685,7 +706,7 @@ function drawHUD() {
   T(DAYS[G.day].toUpperCase() + (warp > 1 ? '  ⏩ SPOLER' : ''), 18, top + 16, 12, warp > 1 ? '#3ddc97' : '#9fc7ff', 'left', 700); T(fmt(G.t), 18, top + 39, 22, '#fff', 'left', 700);
   const mx = Math.max(128, SW * .36); T('Bane ' + settings.rw, mx, top + 16, 13, '#ffd166', 'left', 700); T((settings.rw === '26R' ? '260°' : '080°') + '/12 kt', mx, top + 38, 12, '#cfe0ff', 'left', 600, FONT2);
   const pct = G.done ? Math.round(G.onTime / G.done * 100) : 100; T('Til tiden', SW - 112, top + 16, 10, '#cfe0ff', 'right', 600, FONT2); T(pct + ' %', SW - 112, top + 39, 18, '#3ddc97', 'right', 700);
-  btn('spd', SW - 102, top + 8, 44, 40, (paused ? '▶' : speed + '×'), '#2b4a75', '#1a2f4d', () => { if (paused) paused = false; else speed = speed === 1 ? 2 : speed === 2 ? 4 : 1; }, 15);
+  btn('spd', SW - 102, top + 8, 44, 40, (paused ? '▶' : (speed === .5 ? '0,5×' : '2×')), '#2b4a75', '#1a2f4d', () => { if (paused) paused = false; else speed = speed === 2 ? .5 : 2; }, 15);
   btn('pause', SW - 54, top + 8, 40, 40, '❚❚', '#2b4a75', '#1a2f4d', () => { scene = 'pause'; }, 13);
   // beskeder
   let my = top + 90; for (const m of G.msg) { ctx.globalAlpha = Math.min(1, m.life * 1.5); ctx.font = `600 12px ${FONT2}`; const w = Math.min(SW - 16, ctx.measureText(m.t).width + 24); rr(SW / 2 - w / 2, my, w, 24, 12); ctx.fillStyle = m.kind === 'warn' ? 'rgba(150,30,40,.92)' : m.kind === 'radio' ? 'rgba(14,72,92,.93)' : 'rgba(10,20,36,.85)'; ctx.fill(); T((m.kind === 'radio' ? '📻 ' : '') + m.t, SW / 2, my + 12, 12, m.kind === 'warn' ? '#ffd0d5' : m.kind === 'radio' ? '#d6f4ff' : '#e6efff', 'center', 600, FONT2); my += 28; } ctx.globalAlpha = 1;
@@ -698,7 +719,7 @@ function drawHUD() {
 const BOUNDS = { x0: -4700, x1: 5600, y0: -1040, y1: 2620 }; // i banens egen retning (u langs banen, v på tværs)
 function minScale() { const mh = SH - panelH() - (SA.t + 66); return Math.max(SW / (BOUNDS.x1 - BOUNDS.x0), mh / (BOUNDS.y1 - BOUNDS.y0)) * 1.06; }
 function clampCam() { const top = SA.t + 66, bot = SH - panelH(); CAM.s = Math.max(CAM.s, minScale()); const ca = Math.cos(-ROTA), sa = Math.sin(-ROTA); let u = CAM.x * ca + CAM.y * sa, v = -CAM.x * sa + CAM.y * ca; const ac = Math.abs(RC), as = Math.abs(RS); const hw = (SW / 2 * ac + (bot - top) / 2 * as) / CAM.s, hh = ((bot - top) / 2 * ac + SW / 2 * as) / CAM.s; const ht = hh + (mapCY() - (top + bot) / 2) / CAM.s, hb = hh - (mapCY() - (top + bot) / 2) / CAM.s; u = clamp(u, BOUNDS.x0 + hw, BOUNDS.x1 - hw); v = clamp(v, BOUNDS.y0 + ht, BOUNDS.y1 - hb); CAM.x = u * ca - v * sa; CAM.y = u * sa + v * ca; }
-const BASE = 2; let acc = 0, warp = 1;
+const BASE = 2.5; let acc = 0, warp = 1;
 function idleWarp() { if (!G || G.end || G.nodeadlock) return 1; for (const p of G.planes) { if (['app', 'ga', 'roll', 'lineup', 'lined', 'hold', 'tko'].includes(p.state)) return 1; if (p.need && p.need !== 'wait') return 1; } let nxt = 1e9; for (const p of G.planes) if (p.state === 'sched') nxt = Math.min(nxt, (p.sta - (APP_LEN / 70) * CF - G.t) / CF); if (nxt < 8) return 1; return 8; }
 let camAnim = null; function goCam(x, y, s) { camAnim = { x, y, s: clamp(s, minScale(), 7), t: 0, x0: CAM.x, y0: CAM.y, s0: CAM.s }; if (G) G.follow = false; }
 function drawPanel() {
@@ -816,7 +837,7 @@ function loop(now) { requestAnimationFrame(loop); let dt = Math.min(.05, (now - 
   } catch (e) { console.error(e); }
 }
 requestAnimationFrame(loop);
-window.__lh = { get G() { return G; }, newGame, callStairs, sendPrep, startBoarding, update, STANDS, EDGES, NODES, HP, requestPush, lineUp, startTko, sendSvc, goCam, get CAM() { return CAM; }, set CAM(v) { CAM = v; }, settings, findRoute };
+window.__lh = { planeHit, rel, VEH, get G() { return G; }, newGame, callStairs, sendPrep, startBoarding, update, STANDS, EDGES, NODES, HP, requestPush, lineUp, startTko, sendSvc, goCam, get CAM() { return CAM; }, set CAM(v) { CAM = v; }, settings, findRoute };
 
 </script>
 </body>
