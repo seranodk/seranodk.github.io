@@ -10,7 +10,7 @@
 <title>Aalborg Lufthavn</title>
 <meta name="spil:navn" content="Aalborg Lufthavn">
 <meta name="spil:genre" content="Simulation">
-<meta name="description" content="Vær flyveleder i Aalborg Lufthavn: landinger, afkørsler, standpladser, passagerer, klargøring, pushback, taxi og start – bygget efter lufthavnens rigtige plan.">
+<meta name="description" content="x">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -32,7 +32,7 @@ const OSM={"thisted":[[[2741.0,2441.5],[2768.5,2463.0]],[[2442.0,1032.0],[2440.0
 //  AALBORG LUFTHAVN – flyveleder i Aalborg Lufthavn (EKYT)
 //  Geometri: VATSIM Scandinavia jordkort (EKDK-sectorfiles, GRplugin/Ground Network)
 // ======================================================================
-const VERSION = '3.1';
+const VERSION = '3.2';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none'; document.body.appendChild(saEl);
 let DPR = 1, SW = 390, SH = 844, SA = { l: 0, r: 0, t: 0, b: 0 };
@@ -101,7 +101,7 @@ const FILLETS = [];
   const mk = (key, din, L, R) => { const I = lineX(R1.a, EE, L.p, L.d); const f = filletPts(I, din, L.d, R); const pts = [[f.T1[0] - din[0] * 25, f.T1[1] - din[1] * 25], ...f.pts, L.p]; const e = EXITS[key]; e.pts = pts; e.len = polyLen(pts); e.vx = Math.min(14, Math.sqrt(1.6 * R)); FILLETS.push(f); };
   mk('26R:C', EW, LC, 32); mk('08L:C', EE, LC, 110); mk('26R:B', EW, LB, 45); mk('08L:B', EE, LB, 45);
   // ekstra asfalt i alle skarpe taxivejskryds (fx C/08R-26L og B/08R-26L)
-  for (const n of NODES) { const es = n.e.filter(e => e.kind === 'taxi' || e.kind === 'rwytaxi'); for (let i = 0; i < es.length; i++) for (let j = 0; j < es.length; j++) { if (i === j) continue; const away = e => { const p = e.a === n ? e.pts : e.pts.slice().reverse(); let k = 1; while (k < p.length - 1 && hyp(p[k][0] - p[0][0], p[k][1] - p[0][1]) < 15) k++; return nrm([p[k][0] - p[0][0], p[k][1] - p[0][1]]); }; const a1 = away(es[i]), a2 = away(es[j]); const din = [-a1[0], -a1[1]]; const cr = din[0] * a2[1] - din[1] * a2[0], dot = din[0] * a2[0] + din[1] * a2[1]; const phi = Math.atan2(Math.abs(cr), dot); if (phi > .7 && cr > 0) FILLETS.push(filletPts([n.x, n.y], din, a2, 34)); } } })();
+  for (const n of NODES) { const es = n.e.filter(e => e.kind === 'taxi' || e.kind === 'rwytaxi'); for (let i = 0; i < es.length; i++) for (let j = 0; j < es.length; j++) { if (i === j) continue; const away = e => { const p = e.a === n ? e.pts : e.pts.slice().reverse(); let k = 1; while (k < p.length - 1 && hyp(p[k][0] - p[0][0], p[k][1] - p[0][1]) < 15) k++; return nrm([p[k][0] - p[0][0], p[k][1] - p[0][1]]); }; const a1 = away(es[i]), a2 = away(es[j]); const din = [-a1[0], -a1[1]]; const cr = din[0] * a2[1] - din[1] * a2[0], dot = din[0] * a2[0] + din[1] * a2[1]; const phi = Math.atan2(Math.abs(cr), dot); if (phi > .7 && cr > 0) FILLETS.push(filletPts([n.x, n.y], din, a2, 58)); } } })();
 // glatter ruten: runder alle knæk med radius R, så flyene kan nå at dreje
 function smoothPath(path, R = 34) {
   if (!path || !path.length) return path; const P = []; for (const s of path) for (const q of s.pts) { const l = P[P.length - 1]; if (!l || hyp(q[0] - l[0], q[1] - l[1]) > .3) P.push(q); }
@@ -407,7 +407,7 @@ function stepVeh(v, dt) { const V = VEH[v.k];
   if (v.ph === 'work') { if (v.k === 'stair' || v.k === 'stair2') { v.docked = true; return; } v.t += dt; if (v.t >= v.dur) { if (!v.unload) v.p.svc[v.k] = 3; sendHome(v); } return; }
   const tg = v.wp[v.wi]; const dx = tg[0] - v.x, dy = tg[1] - v.y, d = hyp(dx, dy); const E = v.wp[v.wp.length - 1], rem = hyp(E[0] - v.x, E[1] - v.y);
   if (d < .6) { v.wi++; if (v.wi >= v.wp.length) { v.spd = 0; if (v.ph === 'go') { v.ph = 'work'; if (!v.unload && v.k !== 'stair' && v.k !== 'stair2') v.p.svc[v.k] = 2; if (v.k !== 'bag') v.ang = v.p.ang + V.a; } else { v.dead = true; if (v.k === 'stair' && v.p.stair === v) v.p.stair = null; if (v.k === 'stair2' && v.p.stair2 === v) v.p.stair2 = null; } } return; }
-  const la = v.wp[Math.min(v.wp.length - 1, v.wi + 3)], mx = dx / d, my = dy / d; let blk = false;
+  let la = v.wp[Math.min(v.wp.length - 1, v.wi + 3)]; if (d > 5) la = tg; if (!v._i) { v._i = 1; if (v.ph === 'go' || v.k === 'tug') v.ang = Math.atan2(tg[1] - v.y, tg[0] - v.x); } const mx = dx / d, my = dy / d; let blk = false;
   { const sz = o => (o.k === 'bag' ? VEH.bagtug.L + 8 : (VEH[o.k] || { L: 6 }).L), me = sz(v); const chk = (ox, oy, ol, yl) => { const rx = ox - v.x, ry = oy - v.y, ah = rx * mx + ry * my, la2 = Math.abs(rx * -my + ry * mx); if (yl && ah > 0 && ah < (me + ol) / 2 + 2.6 && la2 < 2.8) blk = true; };
     for (const o of G.veh) if (o !== v && !o.dead && !o.hid) chk(o.x, o.y, sz(o), (o.id || 0) < (v.id || 0) || o.ph === 'work' || ((o.spd || 0) < .3 && (o.wait || 0) < 8)); for (const q of G.planes) if (q.tugP) chk(q.tugP.x, q.tugP.y, 4, true); }
   const isSt = v.k === 'stair' || v.k === 'stair2', ca = Math.abs(lerpAng(0, Math.atan2(la[1] - v.y, la[0] - v.x) - Math.atan2(dy, dx), 1));
@@ -485,8 +485,10 @@ function rwMarkings(R, main) { const u = R.u, L = u.l, w = R.w; ctx.save(); ctx.
     if (CAM.s > .18) { ctx.save(); ctx.translate(ws(e + d * (main ? 58 : 52)), 0); ctx.rotate(d > 0 ? PI / 2 : -PI / 2); ctx.font = `700 ${ws(main ? 16 : 11)}px Arial Narrow,Arial`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const t = R.n[i]; ctx.fillText(t.slice(0, 2), 0, -ws(main ? 3 : 2)); ctx.fillText(t[2], 0, ws(main ? 13 : 9)); ctx.restore(); }
     if (main) { ctx.fillRect(ws(e + d * 400), -ws(w / 2 - 5), ws(d * 45), ws(6)); ctx.fillRect(ws(e + d * 400), ws(w / 2 - 11), ws(d * 45), ws(6)); [150, 300, 550, 700, 850].forEach((x, m) => { const cnt = m < 1 ? 3 : m < 3 ? 2 : 1; for (let c = 0; c < cnt; c++) { ctx.fillRect(ws(e + d * x), -ws(w / 2 - 5 - c * 3), ws(d * 22), ws(1.8)); ctx.fillRect(ws(e + d * x), ws(w / 2 - 6.8 - c * 3), ws(d * 22), ws(1.8)); } }); } });
   ctx.restore(); }
-function approachLights(R, end) { const u = R.u, d = end ? 1 : -1, p0 = end ? R.b : R.a; for (let x = 30; x <= 900; x += 30) { const px = p0[0] + u.ux * d * x, py = p0[1] + u.uy * d * x; const bar = x === 300 ? 15 : 2; for (let o = -bar; o <= bar; o += 2.5) circ(wx(px - u.uy * o), wy(py + u.ux * o), Math.max(.6, ws(.5)), 'rgba(70,70,70,.8)'); } }
+function approachLights(R, end) { const u = R.u, d = end ? 1 : -1, p0 = end ? R.b : R.a; if (CAM.s < .08) return; const ph = (performance.now() / 500) % 1, st = Math.floor(ph * 30);
+  for (let x = 30, i = 0; x <= 900; x += 30, i++) { const px = p0[0] + u.ux * d * x, py = p0[1] + u.uy * d * x; const X = wx(px), Y = wy(py); if (X < -30 || X > SW + 30 || Y < -30 || Y > SH + 30) continue; const bar = x === 300 ? 15 : 2; const hit = (29 - i) === st || (29 - i) === st - 1; for (let o = -bar; o <= bar; o += 2.5) { const lx = wx(px - u.uy * o), ly = wy(py + u.ux * o); circ(lx, ly, Math.max(.6, ws(.5)), x > 600 ? 'rgba(255,255,255,.55)' : 'rgba(255,240,200,.8)'); } if (hit) { circ(X, Y, Math.max(2.4, ws(4)), 'rgba(255,255,255,.35)'); circ(X, Y, Math.max(1.2, ws(1.3)), '#ffffff'); } } }
 function taxiMarkings() {
+  if (CAM.s > .55) for (const e of EDGES) { if (e.kind === 'rwytaxi' || e.kind === 'lead' || e.kind === 'lane') continue; if (!e.lp) { e.lp = []; let acc = 0; for (let k = 1; k < e.pts.length; k++) { const a = e.pts[k - 1], b = e.pts[k], Ls = hyp(b[0] - a[0], b[1] - a[1]); for (let dd = 15 - acc % 15; dd < Ls; dd += 15) e.lp.push([a[0] + (b[0] - a[0]) * dd / Ls, a[1] + (b[1] - a[1]) * dd / Ls]); acc += Ls; } } for (const q of e.lp) { const X = wx(q[0]), Y = wy(q[1]); if (X < -10 || X > SW + 10 || Y < -10 || Y > SH + 10) continue; circ(X, Y, Math.max(1, ws(1.2)), 'rgba(60,255,130,.22)'); circ(X, Y, Math.max(.5, ws(.3)), '#6dff9c'); } }
   ctx.strokeStyle = '#e8b923'; ctx.lineWidth = Math.max(.7, ws(.3)); ctx.lineCap = 'round';
   for (const e of EDGES) { if (e.kind === 'rwytaxi') continue; ctx.beginPath(); e.pts.forEach((p, i) => i ? ctx.lineTo(wx(p[0]), wy(p[1])) : ctx.moveTo(wx(p[0]), wy(p[1]))); ctx.stroke(); }
   for (const l of D.lines) if (l.map === 'Taxi Centerlines') { ctx.beginPath(); ctx.moveTo(wx(l.a[0]), wy(l.a[1])); ctx.lineTo(wx(l.b[0]), wy(l.b[1])); ctx.stroke(); }
@@ -538,8 +540,8 @@ function drawWorld() {
   poly(PAD, '#a5a9ad'); for (const ap of OSM.apron) poly(ap, '#a5a9ad');
   for (const r of D.regions) if (r.map === 'Background') poly(r.pts, '#7fa154');
   for (const m of MASKS) poly(m, '#7fa154');
-  for (const f of FILLETS) { poly([f.pts[0], ...f.pts, f.I], '#8e9296'); line(f.pts, Math.max(2, ws(31)), '#8e9296'); }
-  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; for (const k of ['08L:A', '26R:E']) { const e = EXITS[k]; if (e) line(e.pts, Math.max(2, ws(31)), '#8e9296'); } ctx.restore();
+  for (const f of FILLETS) { poly([f.pts[0], ...f.pts, f.I], '#8e9296'); line(f.pts, Math.max(2, ws(34)), '#8e9296'); }
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; for (const e of EDGES) { if (e.kind !== 'taxi' && e.kind !== 'rwytaxi' && e.kind !== 'exit') continue; if (!e.nearRw) e.nearRw = e.pts.some(q => Math.abs(projLat(R1, q)) < 150 || Math.abs(projLat(R2, q)) < 150) ? 1 : 2; if (e.nearRw === 1) line(e.pts, Math.max(2, ws(34)), '#8e9296'); } ctx.restore();
   // taxivejskanter (gul kantlinje) og kantlys
   ctx.strokeStyle = 'rgba(232,185,35,.85)'; ctx.lineWidth = Math.max(.5, ws(.25));
   for (const r of D.regions) if (r.map === 'Background' && r.pts.length > 3) { ctx.beginPath(); r.pts.forEach((p, i) => i ? ctx.lineTo(wx(p[0]), wy(p[1])) : ctx.moveTo(wx(p[0]), wy(p[1]))); ctx.closePath(); ctx.stroke(); }
@@ -554,8 +556,8 @@ function rwPt(R, d, o) { return [R.a[0] + R.u.ux * d - R.u.uy * o, R.a[1] + R.u.
 function runwayExtras() {
   const R = R1, L = R.u.l, w = R.w;
   // kantlys, centerlinjelys, tærskel- og endelys
-  if (CAM.s > .25) { for (let d = 0; d <= L; d += 60) for (const s of [-1, 1]) { const p = rwPt(R, d, s * (w / 2 + 1.2)); circ(wx(p[0]), wy(p[1]), Math.max(.7, ws(.5)), '#fff6d0'); } }
-  if (CAM.s > 1.2) for (let d = 30; d < L - 30; d += 15) { const p = rwPt(R, d, 0); circ(wx(p[0]), wy(p[1]), ws(.3), '#fffbe8'); }
+  if (CAM.s > .2) { for (let d = 0; d <= L; d += 30) for (const s of [-1, 1]) { const p = rwPt(R, d, s * (w / 2 + 1.2)); const X = wx(p[0]), Y = wy(p[1]); if (X < -20 || X > SW + 20 || Y < -20 || Y > SH + 20) continue; circ(X, Y, Math.max(1.6, ws(2.4)), 'rgba(255,240,190,.22)'); circ(X, Y, Math.max(.8, ws(.55)), '#fffbe6'); } }
+  if (CAM.s > .45) for (let d = 30; d < L - 30; d += 15) { const p = rwPt(R, d, 0), X = wx(p[0]), Y = wy(p[1]); if (X < -20 || X > SW + 20 || Y < -20 || Y > SH + 20) continue; const red = d > L - 300, am = d > L - 900 && !red; circ(X, Y, Math.max(1.1, ws(1.3)), red ? 'rgba(255,60,60,.22)' : am ? 'rgba(255,190,80,.2)' : 'rgba(255,250,225,.22)'); circ(X, Y, Math.max(.6, ws(.32)), red ? '#ff5a5a' : am ? '#ffc060' : '#fffbe8'); }
   for (const [d0, sgn] of [[0, 1], [L, -1]]) { for (let o = -w / 2; o <= w / 2; o += 3) { const p = rwPt(R, d0 - sgn * 1.5, o); circ(wx(p[0]), wy(p[1]), Math.max(.7, ws(.45)), '#38e07a'); const q = rwPt(R, d0 + sgn * 1.5, o); circ(wx(q[0]), wy(q[1]), Math.max(.6, ws(.4)), '#ff3b3b'); }
     // PAPI (4 lamper venstre side ved sigtepunktet)
     const side = sgn > 0 ? -1 : 1; for (let k = 0; k < 4; k++) { const p = rwPt(R, d0 + sgn * 380, side * (w / 2 + 15 + k * 9)); ctx.fillStyle = '#e8e8e8'; ctx.fillRect(wx(p[0]) - ws(2), wy(p[1]) - ws(1.2), Math.max(2, ws(4)), Math.max(1.4, ws(2.4))); circ(wx(p[0]), wy(p[1]), Math.max(.8, ws(.7)), k < 2 ? '#ff4444' : '#ffffff'); }
@@ -706,10 +708,11 @@ function planeLights(p, T, C, k) {
     ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.arc(-T.L / 2 + .55, 0, .22, 0, TAU); ctx.fill();
     ctx.fillStyle = 'rgba(210,214,218,.7)'; ctx.beginPath(); ctx.ellipse(rle - T.rc * .5, 0, T.rc * .8, T.fw * .42, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.15)'; ctx.stroke();
   }
-  if (Ls.nav) { circ(tle - .5, -half, Math.max(.45, px * .5), '#ff2a2a'); circ(tle - .5, half, Math.max(.45, px * .5), '#2dff6a'); circ(-T.L / 2 + .15, 0, Math.max(.35, px * .4), '#fff6dd'); }
-  if (Ls.beacon && (t % 1.05) < .16) { circ(T.L * .06, 0, Math.max(.8, px * .7), '#ff2020'); circ(T.L * .06, 0, Math.max(2.2, px * 2), 'rgba(255,40,40,.28)'); }
-  if (Ls.strobe) { const f = (t % 1.25); if (f < .06 || (f > .15 && f < .21)) { for (const q of [[tle - .9, -half], [tle - .9, half], [-T.L / 2 + .3, 0]]) { circ(q[0], q[1], Math.max(.9, px * .8), '#ffffff'); circ(q[0], q[1], Math.max(2.6, px * 2.2), 'rgba(255,255,255,.35)'); } } }
-  if (Ls.land) { for (const sd of [-1, 1]) circ(rle + .3, sd * (T.fw / 2 + 2.4), Math.max(.55, px * .5), '#fffbe0'); }
+  const gl = (x, y, r, c, c2) => { circ(x, y, r * 3.2, c2); circ(x, y, r, c); };
+  if (Ls.nav) { const r = Math.max(.45, px * .5); gl(tle - .5, -half, r, '#ff2a2a', 'rgba(255,40,40,.22)'); gl(tle - .5, half, r, '#2dff6a', 'rgba(45,255,106,.22)'); gl(-T.L / 2 + .15, 0, Math.max(.35, px * .4), '#fff6dd', 'rgba(255,246,221,.2)'); }
+  if (Ls.beacon && (t % 1) < .14) { for (const bx of [T.L * .06, T.L * .02]) { circ(bx, 0, Math.max(2.6, px * 3.6), 'rgba(255,30,30,.3)'); circ(bx, 0, Math.max(1, px * .9), '#ff3030'); } }
+  if (Ls.strobe) { const f = (t % 1.1); if (f < .055 || (f > .15 && f < .205)) { for (const q of [[tle - .9, -half], [tle - .9, half], [-T.L / 2 + .3, 0]]) { circ(q[0], q[1], Math.max(3, px * 3.6), 'rgba(255,255,255,.4)'); circ(q[0], q[1], Math.max(1.1, px), '#ffffff'); } } }
+  if (Ls.land) { for (const sd of [-1, 1]) { circ(rle + .3, sd * (T.fw / 2 + 2.4), Math.max(1.6, px * 1.8), 'rgba(255,250,210,.3)'); circ(rle + .3, sd * (T.fw / 2 + 2.4), Math.max(.6, px * .6), '#fffde8'); } }
 }
 
 function drawTug(x, y, ang, steer) { ctx.save(); ctx.translate(wx(x), wy(y)); ctx.rotate(ang); const k = ws(1); ctx.scale(k, k); const L = 6.2, W = 2.7;

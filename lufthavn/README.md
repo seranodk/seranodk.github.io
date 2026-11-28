@@ -2,6 +2,13 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 3.2
+- Belægningen ud mod banen er 10 % bredere og har samme bredde hele vejen ind på banen (ingen forsnævringer)
+- Mere afrundede sving ved taxibanernes kryds
+- Realistisk banelys: kantlys, centerlys (hvidt/gult/rødt mod enden), blinkende indflyvningslys og grønne taxilys
+- Flylys: røde/grønne positionslys, rødt beacon, dobbeltblink-strobe og landingslys med glød
+- Køretøjer vender nu i kørselsretningen (pushback-traktoren fik forkert retning)
+
 ## Version 3.1
 - Pushback-traktoren frakobler uden streng, bakker i en bue væk og kører hjem
 - Ny, længere og mere varieret pushback-motorlyd, hvor tonehøjden følger farten
