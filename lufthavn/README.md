@@ -2,6 +2,9 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 1.1
+- Faste, runde flytider som i en rigtig køreplan (ingen tilfældige minutter).
+
 ## Version 1.0
 - Flyoversigten viser tydeligt destinationen (→ til / ← fra) for hvert fly.
 

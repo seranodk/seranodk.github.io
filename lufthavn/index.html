@@ -32,7 +32,7 @@ const OSM={"thisted":[[[2741.0,2441.5],[2768.5,2463.0]],[[2442.0,1032.0],[2440.0
 //  AALBORG LUFTHAVN – flyveleder i Aalborg Lufthavn (EKYT)
 //  Geometri: VATSIM Scandinavia jordkort (EKDK-sectorfiles, GRplugin/Ground Network)
 // ======================================================================
-const VERSION = '1.0';
+const VERSION = '1.1';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none'; document.body.appendChild(saEl);
 let DPR = 1, SW = 390, SH = 844, SA = { l: 0, r: 0, t: 0, b: 0 };
@@ -148,14 +148,14 @@ const LIV = {
 const DAYS = ['Søndag', 'Mandag', 'Tirsdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lørdag'];
 // Ugeplan: mønstret følger de rutetyper der flyver fra Aalborg (SAS, Norwegian, KLM m.fl.) – tider og numre er afledt af offentlige tidstabeller
 function makeSched(day) {
-  const R = seeded(1000 + day * 77), pick = a => a[Math.floor(R() * a.length)], sh = (t, m) => { const x = hm(t) + Math.round((R() - .5) * 2 * m) * 60; return fmt(x); };
+  const R = seeded(1000 + day * 77), pick = a => a[Math.floor(R() * a.length)], sh = (t, m) => t; // faste, runde tidspunkter som i en rigtig køreplan
   const wk = day >= 1 && day <= 5, out = [];
   // fly der har holdt natten over (afgår tidligt)
-  out.push([null, null, null, 'KL1282', 'Amsterdam', sh('06:05', 8), 'E190', 'KLM', 3]);
+  out.push([null, null, null, 'KL1282', 'Amsterdam', sh('06:00', 8), 'E190', 'KLM', 3]);
   out.push([null, null, null, 'D83079', 'København', sh('06:15', 6), pick(['B738', 'B738', 'A20N']), 'NAX', 6]);
   out.push([null, null, null, 'SK1228', 'København', sh('06:20', 6), pick(['A20N', 'A20N', 'CRJ9']), 'SAS', 4]);
   if (wk) out.push([null, null, null, 'SK1202', 'København', sh('07:00', 6), pick(['A20N', 'A321']), 'SAS', 5]);
-  else out.push([null, null, null, 'D83073', pick(['Oslo', 'København']), sh('07:10', 8), 'B738', 'NAX', 5]);
+  else out.push([null, null, null, 'D83073', pick(['Oslo', 'København']), sh('07:15', 8), 'B738', 'NAX', 5]);
   // charter til solen (Jet Time / Sunclass)
   if (day === 1 || day === 3 || day === 6) out.push([null, null, null, 'JP405', 'Gran Canaria', sh('06:15', 5), 'B738', 'JTM', 7]);
   if (day === 0) out.push([null, null, null, 'DK1094', 'Tenerife', sh('06:40', 5), 'A321', 'SNC', 8]);
