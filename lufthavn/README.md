@@ -2,6 +2,15 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 4.0
+- Én standplads færre (7 + fjernstande), ens afstand, første stand højere oppe så køretøjerne har bedre plads
+- Veje, parkeringspladser, busstoppested, taxaholdeplads og togstation tegnet efter nye OSM-data tæt på terminalen
+- Faste ruter: taxaer ind via hovedvejen til nordsløjfen og samme vej tilbage, busser ind fra nord og ud mod syd, blå dropoff-biler langs terminalen
+- Parkeringspladser lysegrå med båse (ingen grønne felter midt i), veje mørkegrå
+- Togstation med perroner og tagoverdækning, holdende tankbiler ved tankanlægget
+- Blinkende lys på vingerne fra pushback til flyet er væk og fra landing til stand; flere detaljer (vinduer, døre)
+- Mere realistisk asfalt: betonplader på apron, slid på taxiveje, gummimærker og sporbånd på banen
+
 ## Version 3.9
 - Flykort viser x/y pax om bord (ombordstigne / skal med)
 - Køretøjer kører ikke længere ind i fly (blokering mod alle fly på jorden)
