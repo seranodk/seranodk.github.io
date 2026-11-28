@@ -5,3 +5,7 @@ Flyveleder-spil på Gran Canaria Lufthavn. Forenklet kort efter Navtech-diagram 
 ## Version 0.1
 - Første udgave bygget på Aalborg-motoren (køretøjer, omkørsel, nat, vejr)
 - Egne selskaber og destinationer (Binter, Ryanair, Vueling, Condor, TUI m.fl.)
+
+## v0.2
+- Kortet tegnet om efter satellit-, Navtech- og luftfoto: forplads og bygninger er digitaliserede, terminal med fingre, MIL-/GA-pladser, saltpander, havet kun mod øst og en halvø mod nordøst.
+- To baner i brug samtidigt: landing på 03L/21R, afgang fra 03R/21L via omløbs-taxiveje rundt om banens ende.
