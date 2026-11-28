@@ -32,7 +32,7 @@ const OSM={"thisted":[[[2741.0,2441.5],[2768.5,2463.0]],[[2442.0,1032.0],[2440.0
 //  AALBORG LUFTHAVN – flyveleder i Aalborg Lufthavn (EKYT)
 //  Geometri: VATSIM Scandinavia jordkort (EKDK-sectorfiles, GRplugin/Ground Network)
 // ======================================================================
-const VERSION = '3.3';
+const VERSION = '3.4';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none'; document.body.appendChild(saEl);
 let DPR = 1, SW = 390, SH = 844, SA = { l: 0, r: 0, t: 0, b: 0 };
@@ -487,13 +487,15 @@ function rwMarkings(R, main) { const u = R.u, L = u.l, w = R.w; ctx.save(); ctx.
     if (CAM.s > .18) { ctx.save(); ctx.translate(ws(e + d * (main ? 58 : 52)), 0); ctx.rotate(d > 0 ? PI / 2 : -PI / 2); ctx.font = `700 ${ws(main ? 16 : 11)}px Arial Narrow,Arial`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const t = R.n[i]; ctx.fillText(t.slice(0, 2), 0, -ws(main ? 3 : 2)); ctx.fillText(t[2], 0, ws(main ? 13 : 9)); ctx.restore(); }
     if (main) { ctx.fillRect(ws(e + d * 400), -ws(w / 2 - 5), ws(d * 45), ws(6)); ctx.fillRect(ws(e + d * 400), ws(w / 2 - 11), ws(d * 45), ws(6)); [150, 300, 550, 700, 850].forEach((x, m) => { const cnt = m < 1 ? 3 : m < 3 ? 2 : 1; for (let c = 0; c < cnt; c++) { ctx.fillRect(ws(e + d * x), -ws(w / 2 - 5 - c * 3), ws(d * 22), ws(1.8)); ctx.fillRect(ws(e + d * x), ws(w / 2 - 6.8 - c * 3), ws(d * 22), ws(1.8)); } }); } });
   ctx.restore(); }
-function approachLights(R, end) { const u = R.u, d = end ? 1 : -1, p0 = end ? R.b : R.a; if (CAM.s < .08) return; const ph = (performance.now() / 500) % 1, st = Math.floor(ph * 30);
+function approachLights(R, end) { const u = R.u, d = end ? 1 : -1, p0 = end ? R.b : R.a; if (CAM.s < .08) return; const ph = (performance.now() / 2000) % 1, st = Math.floor(ph * 30);
   for (let x = 30, i = 0; x <= 900; x += 30, i++) { const px = p0[0] + u.ux * d * x, py = p0[1] + u.uy * d * x; const X = wx(px), Y = wy(py); if (X < -30 || X > SW + 30 || Y < -30 || Y > SH + 30) continue; const bar = x === 300 ? 15 : 2; const hit = (29 - i) === st || (29 - i) === st - 1; for (let o = -bar; o <= bar; o += 2.5) { const lx = wx(px - u.uy * o), ly = wy(py + u.ux * o); circ(lx, ly, Math.max(.6, ws(.5)), x > 600 ? 'rgba(255,255,255,.55)' : 'rgba(255,240,200,.8)'); } if (hit) { circ(X, Y, Math.max(2.4, ws(4)), 'rgba(255,255,255,.35)'); circ(X, Y, Math.max(1.2, ws(1.3)), '#ffffff'); } } }
 function taxiMarkings() {
+  ctx.save(); ctx.beginPath(); ctx.rect(-10, -10, SW + 20, SH + 20); runwayRectPath(R1, 7.5); runwayRectPath(R2, 3); ctx.clip('evenodd');
   if (CAM.s > .55) for (const e of EDGES) { if (e.kind === 'rwytaxi' || e.kind === 'lead' || e.kind === 'lane') continue; if (!e.lp) { e.lp = []; let acc = 0; for (let k = 1; k < e.pts.length; k++) { const a = e.pts[k - 1], b = e.pts[k], Ls = hyp(b[0] - a[0], b[1] - a[1]); for (let dd = 15 - acc % 15; dd < Ls; dd += 15) e.lp.push([a[0] + (b[0] - a[0]) * dd / Ls, a[1] + (b[1] - a[1]) * dd / Ls]); acc += Ls; } } for (const q of e.lp) { const X = wx(q[0]), Y = wy(q[1]); if (X < -10 || X > SW + 10 || Y < -10 || Y > SH + 10) continue; circ(X, Y, Math.max(1, ws(1.2)), 'rgba(60,255,130,.22)'); circ(X, Y, Math.max(.5, ws(.3)), '#6dff9c'); } }
   ctx.strokeStyle = '#e8b923'; ctx.lineWidth = Math.max(.7, ws(.3)); ctx.lineCap = 'round';
   for (const e of EDGES) { if (e.kind === 'rwytaxi') continue; ctx.beginPath(); e.pts.forEach((p, i) => i ? ctx.lineTo(wx(p[0]), wy(p[1])) : ctx.moveTo(wx(p[0]), wy(p[1]))); ctx.stroke(); }
   for (const l of D.lines) if (l.map === 'Taxi Centerlines') { ctx.beginPath(); ctx.moveTo(wx(l.a[0]), wy(l.a[1])); ctx.lineTo(wx(l.b[0]), wy(l.b[1])); ctx.stroke(); }
+  ctx.restore();
   for (const l of D.lines) { if (l.map !== 'Stopbars') continue; const dx = l.b[0] - l.a[0], dy = l.b[1] - l.a[1], len = hyp(dx, dy); ctx.strokeStyle = '#e8b923'; ctx.lineWidth = Math.max(.6, ws(.3)); for (const o of [-1.5, -.5, .6, 1.6]) { ctx.beginPath(); ctx.moveTo(wx(l.a[0] - dy / len * o), wy(l.a[1] + dx / len * o)); ctx.lineTo(wx(l.b[0] - dy / len * o), wy(l.b[1] + dx / len * o)); ctx.stroke(); }
     if (CAM.s > .25) for (let t = 0; t <= 1; t += 1 / Math.max(2, len / 3)) circ(wx(l.a[0] + dx * t), wy(l.a[1] + dy * t), Math.max(1, ws(.6)), '#ff2d2d'); }
   if (CAM.s > .16) for (const t of D.texts) { const st = /^\d+$/.test(t.t); if (st && CAM.s < .5) continue; const x = wx(t.p[0]), y = wy(t.p[1]); rr(x - 7, y - 7, st ? 16 : 14, 14, 3); ctx.fillStyle = st ? '#f2c230' : '#111'; ctx.fill(); T(t.t, x + (st ? 1 : 0), y, 10, st ? '#111' : '#f2c230', 'center', 700); }
@@ -525,15 +527,20 @@ function surroundings() {
   if (CAM.s > .1) T('Thistedvej', wx(2330), wy(300), 11, 'rgba(255,255,255,.9)', 'center', 700);
 }
 const HULLF = HULL.map(p => [360 + (p[0] - 360) * 1.07, -100 + (p[1] + 100) * 1.07]), HULLR = HULL.map(p => [360 + (p[0] - 360) * 1.045, -100 + (p[1] + 100) * 1.045]);
+function grassStripes() { ctx.save(); ctx.translate(wx(R1.a[0]), wy(R1.a[1])); ctx.rotate(Math.atan2(R1.u.uy, R1.u.ux)); for (let i = -40; i < 50; i++) { ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.03)'; ctx.fillRect(-ws(1500), ws(i * 25), ws(6000), ws(25)); } ctx.restore(); }
 function airfieldGround() {
   poly(HULLF, '#7fa154');
   // klippet græs i baner langs landingsbanen
-  ctx.save(); ctx.beginPath(); HULLF.forEach((p, i) => i ? ctx.lineTo(wx(p[0]), wy(p[1])) : ctx.moveTo(wx(p[0]), wy(p[1]))); ctx.closePath(); ctx.clip(); ctx.translate(wx(R1.a[0]), wy(R1.a[1])); ctx.rotate(Math.atan2(R1.u.uy, R1.u.ux)); for (let i = -40; i < 50; i++) { ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.03)'; ctx.fillRect(-ws(1500), ws(i * 25), ws(6000), ws(25)); } ctx.restore();
+  ctx.save(); ctx.beginPath(); HULLF.forEach((p, i) => i ? ctx.lineTo(wx(p[0]), wy(p[1])) : ctx.moveTo(wx(p[0]), wy(p[1]))); ctx.closePath(); ctx.clip(); grassStripes(); ctx.restore();
   // ringvej og hegn
   line(HULLR.concat([HULLR[0]]), Math.max(1, ws(4)), 'rgba(170,160,130,.7)');
   line(HULLF.concat([HULLF[0]]), Math.max(1, ws(1)), 'rgba(70,75,70,.85)');
   if (CAM.s > .6) { for (let i = 0; i < HULLF.length; i++) { const a = HULLF[i], b = HULLF[(i + 1) % HULLF.length], L = hyp(b[0] - a[0], b[1] - a[1]); for (let d = 0; d < L; d += 6) circ(wx(a[0] + (b[0] - a[0]) * d / L), wy(a[1] + (b[1] - a[1]) * d / L), Math.max(.6, ws(.35)), '#4a4f4a'); } }
 }
+let CONNB = null; const CONNE = new Set();
+function connBands() { if (CONNB) return CONNB; CONNB = []; for (const [k, nm] of [['08L:A', 'A'], ['26R:E', 'E']]) { const ex = EXITS[k], tx = EDGES.find(e => e.name === nm && e.kind === 'taxi'); if (!ex || !tx) continue; CONNE.add(tx); for (const e of EDGES) if (e.kind === 'exit' && e.pts === ex.pts) CONNE.add(e); let a = tx.pts.slice(); const last = ex.pts[ex.pts.length - 1]; if (hyp(a[0][0] - last[0], a[0][1] - last[1]) > 3) a.reverse(); let P = ex.pts.concat(a.slice(1)); for (let it = 0; it < 3; it++) { const N = [P[0]]; for (let i = 0; i < P.length - 1; i++) { const p = P[i], q = P[i + 1]; N.push([p[0] * .75 + q[0] * .25, p[1] * .75 + q[1] * .25], [p[0] * .25 + q[0] * .75, p[1] * .25 + q[1] * .75]); } N.push(P[P.length - 1]); P = N; } let lo = 1e9, hi = -1e9; for (const q of P) { const d = (q[0] - R1.a[0]) * R1.u.ux + (q[1] - R1.a[1]) * R1.u.uy; lo = Math.min(lo, d); hi = Math.max(hi, d); } CONNB.push({ P, lo: lo - 60, hi: hi + 60 }); } return CONNB; }
+function runwayRectPath(R, sh) { const p = [rwPt(R, -60, -(R.w / 2 + sh)), rwPt(R, R.u.l + 60, -(R.w / 2 + sh)), rwPt(R, R.u.l + 60, R.w / 2 + sh), rwPt(R, -60, R.w / 2 + sh)]; p.forEach((q, i) => i ? ctx.lineTo(wx(q[0]), wy(q[1])) : ctx.moveTo(wx(q[0]), wy(q[1]))); ctx.closePath(); }
+function drawConn() { for (const B of connBands()) { const lat2 = projLat(R1, [R2.a[0], R2.a[1]]) - (R2.w / 2 + 3); ctx.save(); ctx.beginPath(); const c = [rwPt(R1, B.lo, R1.w / 2 + 7.5), rwPt(R1, B.hi, R1.w / 2 + 7.5), rwPt(R1, B.hi, lat2), rwPt(R1, B.lo, lat2)]; c.forEach((q, i) => i ? ctx.lineTo(wx(q[0]), wy(q[1])) : ctx.moveTo(wx(q[0]), wy(q[1]))); ctx.closePath(); ctx.clip(); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; line(B.P, Math.max(2, ws(150)), '#7fa154'); grassStripes(); ctx.restore(); ctx.save(); ctx.lineJoin = 'round'; line(B.P, Math.max(2, ws(50)), '#8e9296'); ctx.restore(); } }
 function drawWorld() {
   surroundings(); airfieldGround(); landside();
   // belægning med skuldre
@@ -543,7 +550,8 @@ function drawWorld() {
   for (const r of D.regions) if (r.map === 'Background') poly(r.pts, '#7fa154');
   for (const m of MASKS) poly(m, '#7fa154');
   for (const f of FILLETS) { poly([f.pts[0], ...f.pts, f.I], '#8e9296'); line(f.pts, Math.max(2, ws(34)), '#8e9296'); }
-  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; for (const e of EDGES) { if (e.kind !== 'taxi' && e.kind !== 'rwytaxi' && e.kind !== 'exit') continue; if (!e.nearRw) e.nearRw = e.pts.some(q => Math.abs(projLat(R1, q)) < 150 || Math.abs(projLat(R2, q)) < 150) ? 1 : 2; if (e.nearRw === 1) line(e.pts, Math.max(2, ws(34)), '#8e9296'); } ctx.restore();
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; for (const e of EDGES) { if (e.kind !== 'taxi' && e.kind !== 'rwytaxi' && e.kind !== 'exit') continue; if (CONNE.has(e)) continue; if (!e.nearRw) e.nearRw = e.pts.some(q => Math.abs(projLat(R1, q)) < 150 || Math.abs(projLat(R2, q)) < 150) ? 1 : 2; if (e.nearRw === 1) line(e.pts, Math.max(2, ws(34)), '#8e9296'); } ctx.restore();
+  drawConn();
   // taxivejskanter (gul kantlinje) og kantlys
   ctx.strokeStyle = 'rgba(232,185,35,.85)'; ctx.lineWidth = Math.max(.5, ws(.25));
   for (const r of D.regions) if (r.map === 'Background' && r.pts.length > 3) { ctx.beginPath(); r.pts.forEach((p, i) => i ? ctx.lineTo(wx(p[0]), wy(p[1])) : ctx.moveTo(wx(p[0]), wy(p[1]))); ctx.closePath(); ctx.stroke(); }
@@ -928,7 +936,7 @@ function loop(now) { requestAnimationFrame(loop); let dt = Math.min(.05, (now - 
   } catch (e) { console.error(e); }
 }
 requestAnimationFrame(loop);
-window.__lh = { planeHit, rel, VEH, get G() { return G; }, newGame, callStairs, sendPrep, startBoarding, update, STANDS, EDGES, NODES, HP, requestPush, lineUp, startTko, sendSvc, goCam, get CAM() { return CAM; }, set CAM(v) { CAM = v; }, settings, findRoute };
+window.__lh = { FILLETS, EXITS, R1, R2, D, planeHit, rel, VEH, get G() { return G; }, newGame, callStairs, sendPrep, startBoarding, update, STANDS, EDGES, NODES, HP, requestPush, lineUp, startTko, sendSvc, goCam, get CAM() { return CAM; }, set CAM(v) { CAM = v; }, settings, findRoute };
 
 </script>
 </body>

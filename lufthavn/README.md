@@ -2,6 +2,11 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 3.4
+- Forbindelsesstykkerne mellem banerne i begge ender er nu 50 m brede hele vejen (plads til en B747) og følger samme kurve
+- Ingen gule taxistreger på selve landingsbanerne; de stopper ved banekanten
+- Det hvide indflyvningslys blinker 4 gange langsommere
+
 ## Version 3.3
 - Pushback-traktoren viser aldrig en stang og kører væk i sikker afstand fra flyet via servicevejen
 - Køretøjerne vender altid i kørselsretningen (drejer på stedet i stedet for at glide sidelæns)
