@@ -2,6 +2,15 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 0.3
+- Trappevogn skal kaldes, passagerer går ud/ind (realistisk antal pr. flytype), pushback først når alle er om bord
+- Samlet klargøring (brændstof, catering, rengøring), bagage automatisk til/fra bagagehallen
+- Servicevogne kører ad servicevejen og ud uden for vingespidsen
+- Blød lead-in fra taxilanen ind på standpladserne
+- Kameraet kan gå langt til siderne (indflyvningen)
+- Thistedvej øst om lufthavnen, Ny Lufthavnsvej til rundkørsel
+- Rigtig jetmotor-lyd (loop), propel-lyd kun til ATR 72; CRJ900 til SAS Link
+
 ## Version 0.2
 - Nyt navn, rigtig morgenfartplan (KLM, Norwegian, SAS/Braathens/SAS Link), jævnere ankomster
 - Kort uden den nordlige del, Limfjorden, veje, jernbane, hegn, hotel, P-pladser, ny terminal og bagagehal
