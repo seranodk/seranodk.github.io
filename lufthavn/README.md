@@ -2,6 +2,10 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 4.1
+- Området syd for lufthavnen ryddet – kun marker tilbage
+- Vinduer og døre på flyene mindre markante
+
 ## Version 4.0
 - Én standplads færre (7 + fjernstande), ens afstand, første stand højere oppe så køretøjerne har bedre plads
 - Veje, parkeringspladser, busstoppested, taxaholdeplads og togstation tegnet efter nye OSM-data tæt på terminalen

@@ -32,7 +32,7 @@ const OSM={"thisted":[[[2741.0,2441.5],[2768.5,2463.0]],[[2442.0,1032.0],[2440.0
 //  AALBORG LUFTHAVN – flyveleder i Aalborg Lufthavn (EKYT)
 //  Geometri: VATSIM Scandinavia jordkort (EKDK-sectorfiles, GRplugin/Ground Network)
 // ======================================================================
-const VERSION = '4.0';
+const VERSION = '4.1';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none'; document.body.appendChild(saEl);
 let DPR = 1, SW = 390, SH = 844, SA = { l: 0, r: 0, t: 0, b: 0 };
@@ -556,6 +556,13 @@ const FJORD = OSM.shore.concat([[OSM.shore[OSM.shore.length - 1][0], 9000], [OSM
 function road(pts, w, edge = '#3f4246', fill = '#62666b', center) { line(pts, Math.max(2, ws(w + 2.4)), 'rgba(35,38,42,.55)'); line(pts, Math.max(1.6, ws(w + .6)), edge); if (center && CAM.s > .3 && w >= 7) line(pts, Math.max(1.2, ws(w - .5)), 'rgba(230,232,235,.5)'); line(pts, Math.max(1.4, ws(center && w >= 7 ? w - 1.5 : w)), fill); if (center && CAM.s > .4) line(pts, Math.max(.5, ws(.3)), w >= 10 ? 'rgba(255,214,90,.8)' : 'rgba(255,255,255,.7)', [ws(5), ws(8)]); }
 function pip(pt, poly) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > pt[1]) !== (b[1] > pt[1]) && pt[0] < (b[0] - a[0]) * (pt[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
 const BCOL = OSM.bld.map((b, i) => ['#b9a58f', '#a4a9ad', '#c2b7a6', '#9b8673', '#b1b6ba'][i % 5]);
+
+// område syd for lufthavnen ryddes (kun marker): polygon målt i oversigtskortet (R1-rammen), omregnet til verdenskoordinater
+const ZONE = (() => { const u = R1.u, k = .452, vR = -u.uy * R1.a[0] + u.ux * R1.a[1], pts = [[330, 1425], [345, 1445], [420, 1590], [480, 1645], [690, 1660], [712, 1800], [726, 2000], [748, 2090], [760, 3400], [350, 3400], [350, 2090], [292, 2048], [190, 1930], [100, 1800], [30, 1690], [24, 1655], [130, 1555], [230, 1495]];
+  return pts.map(([X, Y]) => { const uu = 2279 + (X - 710) / k, vv = vR + (Y - 797) / k; return [uu * u.ux - vv * u.uy, uu * u.uy + vv * u.ux]; }); })();
+function clearZone() { ctx.save(); ctx.beginPath(); ZONE.forEach((q, i) => i ? ctx.lineTo(wx(q[0]), wy(q[1])) : ctx.moveTo(wx(q[0]), wy(q[1]))); ctx.closePath(); ctx.clip(); ctx.fillStyle = '#6c8a48'; ctx.fillRect(0, 0, SW, SH);
+  { const hw = SW / 2 / CAM.s + 600, hh = SH / CAM.s + 600; ctx.translate(wx(0), wy(0)); ctx.rotate(-.12); const c = Math.cos(.12), sn = Math.sin(.12); const vx = CAM.x * c - CAM.y * sn, vy = CAM.x * sn + CAM.y * c; for (const f of FIELDS) { if (Math.abs(f[0] + 150 - vx) > hw || Math.abs(f[1] + 140 - vy) > hh) continue; ctx.fillStyle = f[4]; ctx.fillRect(ws(f[0]), ws(f[1]), ws(f[2]), ws(f[3])); } }
+  ctx.restore(); if (window.__dbg) { ctx.strokeStyle = '#f00'; ctx.lineWidth = 3; ctx.beginPath(); ZONE.forEach((q, i) => i ? ctx.lineTo(wx(q[0]), wy(q[1])) : ctx.moveTo(wx(q[0]), wy(q[1]))); ctx.closePath(); ctx.stroke(); } }
 function surroundings() {
   ctx.fillStyle = '#6c8a48'; ctx.fillRect(0, 0, SW, SH);
   { const hw = SW / 2 / CAM.s + 600, hh = SH / CAM.s + 600; ctx.save(); ctx.translate(wx(0), wy(0)); ctx.rotate(-.12); const c = Math.cos(.12), sn = Math.sin(.12); const vx = CAM.x * c - CAM.y * sn, vy = CAM.x * sn + CAM.y * c; for (const f of FIELDS) { if (Math.abs(f[0] + 150 - vx) > hw || Math.abs(f[1] + 140 - vy) > hh) continue; ctx.fillStyle = f[4]; ctx.fillRect(ws(f[0]), ws(f[1]), ws(f[2]), ws(f[3])); } ctx.restore(); }
@@ -621,7 +628,7 @@ function drawWorld() {
   for (const R of [R1, R2]) { const sh = R === R1 ? 7.5 : 3; ctx.save(); ctx.translate(wx(R.a[0]), wy(R.a[1])); ctx.rotate(Math.atan2(R.u.uy, R.u.ux)); ctx.fillStyle = '#8a8d84'; ctx.fillRect(-ws(60), -ws(R.w / 2 + sh), ws(R.u.l + 120), ws(R.w + 2 * sh)); ctx.restore(); }
   for (const r of D.regions) if (r.map === 'Runways') poly(r.pts, '#36393c');
   taxiWear(); runwayDetail(); rwMarkings(R1, 1); rwMarkings(R2, 0); approachLights(R1, 1); approachLights(R1, 0); runwayExtras();
-  taxiMarkings(); apronMarkings(); buildings();
+  taxiMarkings(); apronMarkings(); buildings(); clearZone();
 }
 
 function surfaceHash(i, j) { let h = (i * 374761393 + j * 668265263) | 0; h = (h ^ (h >> 13)) * 1274126177 | 0; return ((h ^ (h >> 16)) >>> 0) / 4294967295; }
@@ -860,8 +867,8 @@ function planeLights(p, T, C, k) {
       if (!T.prop && !T.rear) { ctx.fillStyle = 'rgba(25,30,35,.7)'; const ex = T.L / 2 - T.le + 2.2; ctx.beginPath(); ctx.ellipse(ex - .15, sd * T.eng, .28, T.ew / 2 - .22, 0, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(110,115,120,.8)'; ctx.beginPath(); ctx.ellipse(ex - T.el + .1, sd * T.eng, .7, T.ew / 2 - .5, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.moveTo(ex - T.el * .45, sd * T.eng - sd * T.ew / 2 * .1); ctx.lineTo(ex - T.el * .35, sd * (T.fw / 2 + .2)); ctx.stroke(); }
       if (!T.prop && T.wl) { ctx.fillStyle = C.tip; ctx.beginPath(); ctx.moveTo(tle - .3, sd * half); ctx.lineTo(tle - T.tc * .6, sd * (half + .05)); ctx.lineTo(tle - T.tc * .95 - .3, sd * (half + .55)); ctx.lineTo(tle - .05, sd * (half + .45)); ctx.closePath(); ctx.fill(); }
     });
-    { const fw = T.fw / 2, x0 = T.L / 2 - 5.6, x1 = -T.L / 2 + T.L * .2; ctx.save(); ctx.setLineDash([.3, .42]); ctx.lineWidth = .34; ctx.strokeStyle = 'rgba(28,42,68,.6)'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x0, sd * fw * .86); ctx.lineTo(x1, sd * fw * .86); ctx.stroke(); } ctx.restore();
-      ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = .12; const dr = T.prop ? [T.L / 2 - 5.2, -T.L / 2 + 5] : [T.L / 2 - 6.4, T.L / 2 - 6.4 - T.L * .62, -T.L / 2 + 4.8]; for (const dx of dr) for (const sd of [-1, 1]) ctx.strokeRect(dx - .45, sd > 0 ? fw - .55 : -fw - .02, .9, .57);
+    { const fw = T.fw / 2, x0 = T.L / 2 - 5.6, x1 = -T.L / 2 + T.L * .2; ctx.save(); ctx.setLineDash([.3, .42]); ctx.lineWidth = .22; ctx.strokeStyle = 'rgba(28,42,68,.2)'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x0, sd * fw * .86); ctx.lineTo(x1, sd * fw * .86); ctx.stroke(); } ctx.restore();
+      ctx.strokeStyle = 'rgba(0,0,0,.14)'; ctx.lineWidth = .1; const dr = T.prop ? [T.L / 2 - 5.2, -T.L / 2 + 5] : [T.L / 2 - 6.4, T.L / 2 - 6.4 - T.L * .62, -T.L / 2 + 4.8]; for (const dx of dr) for (const sd of [-1, 1]) ctx.strokeRect(dx - .45, sd > 0 ? fw - .55 : -fw - .02, .9, .57);
       ctx.fillStyle = 'rgba(0,0,0,.18)'; for (const sd of [-1, 1]) ctx.fillRect(T.L / 2 - 1.9, sd * (fw * .32) - .12, 1.2, .24); }
     ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.arc(-T.L / 2 + .55, 0, .22, 0, TAU); ctx.fill();
     ctx.fillStyle = 'rgba(210,214,218,.7)'; ctx.beginPath(); ctx.ellipse(rle - T.rc * .5, 0, T.rc * .8, T.fw * .42, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.15)'; ctx.stroke();
