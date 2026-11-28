@@ -2,6 +2,11 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 5.1
+- Natbelysning: glødende bane-, taxi- og anflyvningslys (med løbende blink), centerlinjelys, apronlamper, oplyste terminalvinduer og tårnfyr.
+- Skygger følger klokken: retning og længde for bygninger, terminal, tanke og fly; skygger forsvinder om natten.
+- Overfladedetaljer: gummispor i touchdown-zoner, asfaltlapper og revner, oliepletter ved stande og revner på forpladsen.
+
 ## Version 5.0
 - Motorstart og taxi-lyde: A320 bruger FlightGear (CFM56), A321 bruger FlightGear (V2500).
 - Motorstarten begynder nu ved pushback; pushback-truckens lyde er fjernet.
