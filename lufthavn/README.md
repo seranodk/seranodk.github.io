@@ -2,6 +2,9 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 5.8
+- Ankomster meldes nu i minutter ("lander om ca. 5 min") i stedet for sømil, og kommer ca. halvt så tidligt som før (indflyvningen er halveret).
+
 ## Version 5.7
 - Køretøjerne forudser nu blokeringer: holder et køretøj stille foran dem, vælger de selv en alternativ rute. Fire kørebaner/områder: servicevejen nærmest terminalen, servicevejen ved flyets næse, mellemgangene mellem standene og bagvejen bag flyenes haler.
 - Catering kører forbi dørens position og bakker ind i en blød bue i stedet for at vende rundt ved flyet. Ud igen i en blød bue fremad.
