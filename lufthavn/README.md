@@ -2,6 +2,13 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 3.3
+- Pushback-traktoren viser aldrig en stang og kører væk i sikker afstand fra flyet via servicevejen
+- Køretøjerne vender altid i kørselsretningen (drejer på stedet i stedet for at glide sidelæns)
+- Tankbilen holder længere fra flyet, og slangen ligger i en naturlig kurve, der er forskellig fra fly til fly
+- Bagagetraktoren kører i større afstand og har tre vogne; mest bagage på lange ruter, mindre på korte
+- Stopskilte ved banen står kun én gang pr. holdested
+
 ## Version 3.2
 - Belægningen ud mod banen er 10 % bredere og har samme bredde hele vejen ind på banen (ingen forsnævringer)
 - Mere afrundede sving ved taxibanernes kryds
