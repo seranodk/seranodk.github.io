@@ -2,6 +2,10 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 4.8
+- Fly: glidende solglimt på kroppen, skygge ved vingeroden og under motorerne, strobe lyser vingen op
+- E190 og CRJ har egne lyde (take-off, tomgang, reverse): E-jet-family (FlightGear, GPL) og CRJ700-family (FlightGear, GPL); touchdown fra E-jet-family
+
 ## Version 4.7
 - Pushback-trucken lyder som en elektrisk tug (LEKTRO AP88 fra BetterPushbackC, CDDL-1.0); dieselagtig luftlyd fjernet
 
