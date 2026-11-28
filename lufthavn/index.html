@@ -32,7 +32,7 @@ const OSM={"thisted":[[[2741.0,2441.5],[2768.5,2463.0]],[[2442.0,1032.0],[2440.0
 //  AALBORG LUFTHAVN – flyveleder i Aalborg Lufthavn (EKYT)
 //  Geometri: VATSIM Scandinavia jordkort (EKDK-sectorfiles, GRplugin/Ground Network)
 // ======================================================================
-const VERSION = '0.7';
+const VERSION = '0.8';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none'; document.body.appendChild(saEl);
 let DPR = 1, SW = 390, SH = 844, SA = { l: 0, r: 0, t: 0, b: 0 };
@@ -699,15 +699,27 @@ function drawPanel() {
 
 // ---------------- scener ----------------
 function drawMenu() {
-  ctx.fillStyle = '#0b1424'; ctx.fillRect(0, 0, SW, SH); CAM = { x: 1000, y: 700, s: SW / 2600 }; const save = mapCY; rotBegin(); drawWorldStatic(); rotEnd(); ctx.fillStyle = 'rgba(8,14,28,.55)'; ctx.fillRect(0, 0, SW, SH);
-  const y = SA.t + 60; T('AALBORG LUFTHAVN', SW / 2, y, 36, '#fff', 'center', 700); T('Flyveleder i Aalborg Lufthavn · EKYT', SW / 2, y + 34, 14, '#9fc7ff', 'center', 600, FONT2);
-  rr(20, y + 66, SW - 40, 220, 16); ctx.fillStyle = 'rgba(10,20,36,.92)'; ctx.fill();
-  ['Giv landingstilladelse – ellers går flyet om', 'Vælg afkørsel og standplads', 'Send bagage, brændstof, catering og rengøring', 'Pushback, taxi ad C og hold ved banen', 'Giv starttilladelse når banen er fri', 'Hold fartplanen – "til tiden" er din score'].forEach((t, i) => { circ(40, y + 92 + i * 32, 4, '#ffd166'); T(t, 54, y + 92 + i * 32, 13.5, '#e6efff', 'left', 600, FONT2); });
-  T('BANE I BRUG', SW / 2, y + 312, 12, '#8fa6c8', 'center', 700);
-  const bw2 = (SW - 52) / 2; chip(20, y + 326, bw2, 44, '26R · vestenvind', settings.rw === '26R', '#3ddc97', () => { settings.rw = '26R'; saveSettings(); }); chip(32 + bw2, y + 326, bw2, 44, '08L · østenvind', settings.rw === '08L', '#3ddc97', () => { settings.rw = '08L'; saveSettings(); });
-  btn('start', 20, SH - SA.b - 150, SW - 40, 62, 'START', '#3ddc97', '#13895a', () => { newGame(); }, 18);
-  btn('snd', 20, SH - SA.b - 78, SW - 40, 44, settings.sound ? 'Lyd: til' : 'Lyd: fra', '#3a4a66', '#253248', () => { settings.sound = !settings.sound; saveSettings(); }, 14);
-  T('v' + VERSION + ' · kortdata: VATSIM Scandinavia', SW / 2, SH - SA.b - 20, 10.5, 'rgba(255,255,255,.5)', 'center', 600, FONT2);
+  ctx.fillStyle = '#0b1424'; ctx.fillRect(0, 0, SW, SH); CAM = { x: 1000, y: 700, s: SW / 2600 }; rotBegin(); drawWorldStatic(); rotEnd(); ctx.fillStyle = 'rgba(8,14,28,.62)'; ctx.fillRect(0, 0, SW, SH);
+  const y = SA.t + 52; T('AALBORG LUFTHAVN', SW / 2, y, 34, '#fff', 'center', 700); T('Du er flyveleder. Styr flyene sikkert og til tiden.', SW / 2, y + 32, 13.5, '#9fc7ff', 'center', 600, FONT2);
+  rr(16, y + 58, SW - 32, 330, 16); ctx.fillStyle = 'rgba(10,20,36,.92)'; ctx.fill();
+  T('SÅDAN SPILLER DU', 32, y + 80, 11.5, '#ffd166', 'left', 700);
+  const st = [['1', 'Et fly på vej ind: tryk på det og tryk "KLAR TIL LANDING".'], ['2', 'Vælg afkørsel fra banen. Flyet kører selv til en ledig stand.'], ['3', 'På standpladsen: kald trappevogn, send klargøring, start boarding.'], ['4', 'Når alle er ombord: tryk "PUSHBACK". Du kan sætte flere fly i kø.'], ['5', 'Fly ved banen: tryk "START" når banen er fri.'], ['6', 'Du får point for afgange til tiden og for ingen omgange.']];
+  st.forEach((r, i) => { const yy = y + 112 + i * 44; circ(38, yy, 11, '#ffd166'); T(r[0], 38, yy + .5, 12.5, '#1a1a1a', 'center', 700); wrapT(r[1], 58, yy - 7, SW - 90, 13, '#e6efff'); });
+  btn('start', 20, SH - SA.b - 140, SW - 40, 62, 'START', '#3ddc97', '#13895a', () => { newGame(); }, 20);
+  btn('set', 20, SH - SA.b - 68, SW - 40, 46, 'INDSTILLINGER', '#3a4a66', '#253248', () => { scene = 'settings'; }, 14);
+  T('v' + VERSION + ' · kortdata: VATSIM Scandinavia, OpenStreetMap', SW / 2, SH - SA.b - 10, 10, 'rgba(255,255,255,.5)', 'center', 600, FONT2);
+}
+function wrapT(t, x, y, w, fs, col) { ctx.font = `600 ${fs}px ${FONT2}`; const words = t.split(' '); let line = '', yy = y; for (const wd of words) { const tst = line ? line + ' ' + wd : wd; if (ctx.measureText(tst).width > w && line) { T(line, x, yy + fs * .6, fs, col, 'left', 600, FONT2); line = wd; yy += fs * 1.25; } else line = tst; } if (line) T(line, x, yy + fs * .6, fs, col, 'left', 600, FONT2); }
+function drawSettings() {
+  ctx.fillStyle = '#0b1424'; ctx.fillRect(0, 0, SW, SH); CAM = { x: 1000, y: 700, s: SW / 2600 }; rotBegin(); drawWorldStatic(); rotEnd(); ctx.fillStyle = 'rgba(8,14,28,.75)'; ctx.fillRect(0, 0, SW, SH);
+  const y = SA.t + 52; T('INDSTILLINGER', SW / 2, y, 28, '#fff', 'center', 700);
+  rr(16, y + 40, SW - 32, 226, 16); ctx.fillStyle = 'rgba(10,20,36,.92)'; ctx.fill();
+  T('BANERETNING', 32, y + 66, 11.5, '#ffd166', 'left', 700);
+  const bw2 = (SW - 52) / 2; chip(20, y + 82, bw2, 54, '26R · mod vest', settings.rw === '26R', '#3ddc97', () => { settings.rw = '26R'; saveSettings(); }); chip(32 + bw2, y + 82, bw2, 54, '08L · mod øst', settings.rw === '08L', '#3ddc97', () => { settings.rw = '08L'; saveSettings(); });
+  wrapT(settings.rw === '26R' ? 'Fly lander og letter mod vest (vind fra vest). Det er den mest almindelige retning.' : 'Fly lander og letter mod øst (vind fra øst). Afkørsler og taxiveje er spejlvendt.', 32, y + 150, SW - 64, 12.5, '#cfe0ff');
+  T('LYD', 32, y + 216, 11.5, '#ffd166', 'left', 700);
+  btn('snd', SW - 132, y + 198, 100, 40, settings.sound ? 'Til' : 'Fra', '#3a4a66', '#253248', () => { settings.sound = !settings.sound; saveSettings(); }, 14);
+  btn('back', 20, SH - SA.b - 68, SW - 40, 52, 'TILBAGE', '#3ddc97', '#13895a', () => { scene = 'menu'; }, 16);
 }
 function drawWorldStatic() { drawWorld(); }
 function drawPause() { ctx.fillStyle = 'rgba(5,10,20,.75)'; ctx.fillRect(0, 0, SW, SH); T('PAUSE', SW / 2, SH * .3, 34, '#fff', 'center', 700); btn('res', 40, SH * .4, SW - 80, 58, 'FORTSÆT', '#3ddc97', '#13895a', () => scene = 'game', 17); btn('snd2', 40, SH * .4 + 72, SW - 80, 48, settings.sound ? 'Lyd: til' : 'Lyd: fra', '#3a4a66', '#253248', () => { settings.sound = !settings.sound; saveSettings(); }, 14); btn('menu', 40, SH * .4 + 134, SW - 80, 48, 'AFSLUT TIL MENU', '#5a6a7a', '#2a3a4a', () => { scene = 'menu'; }, 14); }
@@ -742,6 +754,7 @@ function loop(now) { requestAnimationFrame(loop); let dt = Math.min(.05, (now - 
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); BTNS = [];
   try {
     if (scene === 'menu') { drawMenu(); engineAudio(false); }
+    else if (scene === 'settings') { drawSettings(); engineAudio(false); }
     else { if (scene === 'game' && !paused) { warp = idleWarp(); acc += speed * BASE * warp; let n = 0; while (acc >= 1 && n < 40) { update(dt); acc--; n++; } if (acc > 40) acc = 0; }
       if (camAnim) { camAnim.t = Math.min(1, camAnim.t + dt * 2.5); const k = 1 - Math.pow(1 - camAnim.t, 3); CAM.x = lerp(CAM.x, camAnim.x, k); CAM.y = lerp(CAM.y, camAnim.y, k); CAM.s = lerp(CAM.s, camAnim.s, k); if (camAnim.t >= 1) camAnim = null; }
       if (G.follow && G.sel && G.sel.state !== 'gone') { CAM.x = lerp(CAM.x, G.sel.x, .12); CAM.y = lerp(CAM.y, G.sel.y, .12); }

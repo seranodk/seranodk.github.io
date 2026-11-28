@@ -2,6 +2,9 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 0.8
+- Mere forståelig hovedmenu med 6 trin. Baneretning og lyd ligger nu under Indstillinger.
+
 ## Version 0.7
 - Blødere pushback med traktor der kobler på og kører væk. ATR vender selv uden pushback. Flere detaljer på flyene, blinkende lys (beacon, strobe, positionslys) og landingslys. Jet Time og Sunclass til Gran Canaria og Tenerife. Startknappen hedder nu bare START.
 
