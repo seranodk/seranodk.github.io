@@ -32,7 +32,7 @@ const OSM={"thisted":[[[2741.0,2441.5],[2768.5,2463.0]],[[2442.0,1032.0],[2440.0
 //  AALBORG LUFTHAVN – flyveleder i Aalborg Lufthavn (EKYT)
 //  Geometri: VATSIM Scandinavia jordkort (EKDK-sectorfiles, GRplugin/Ground Network)
 // ======================================================================
-const VERSION = '4.2';
+const VERSION = '4.3';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none'; document.body.appendChild(saEl);
 let DPR = 1, SW = 390, SH = 844, SA = { l: 0, r: 0, t: 0, b: 0 };
@@ -413,7 +413,7 @@ const VEH = {
   stair: { L: 9.2, W: 2.6, col: '#e8eaed', cab: '#2d6cdf', at: p => [p.T.L / 2 - 5.5, -(p.T.fw / 2 + 4.5)], a: PI / 2, dur: 0 },
   stair2: { L: 9.2, W: 2.6, col: '#e8eaed', cab: '#2d6cdf', at: p => [-p.T.L * .24, -(p.T.fw / 2 + 4.5)], a: PI / 2, dur: 0 },
   bag: { L: 3.2, W: 1.7, col: '#ffcc00', cab: '#333', at: p => [BAGFT(p), BAGRB(p)], a: PI, dur: 20 },
-  fuel: { L: 9, W: 2.5, col: '#e8eaed', cab: '#c0392b', at: p => [wingTrail(p.T, p.T.S / 2 + 4) - 4.5, p.T.S / 2 + 4], a: 0, dur: 18 },
+  fuel: { L: 9, W: 2.5, col: '#e8eaed', cab: '#c0392b', at: p => { const T = p.T, a = T.S / 2 + 4; return [T.L / 2 - T.le - (a - T.fw / 2) * T.sw + 6.5, a]; }, a: 0, dur: 18 },
   cat: { L: 9, W: 2.5, col: '#f2f2f2', cab: '#2d6cdf', at: p => [p.T.L / 2 - (p.T.prop ? 22 : 5.5), p.T.fw / 2 + 5.4], a: PI / 2, dur: 13 },
   clean: { L: 5.2, W: 2, col: '#ffffff', cab: '#3ddc97', at: p => [-p.T.L * .33, -(p.T.fw / 2 + 4)], a: -PI / 2, dur: 12 },
   tug: { L: 3.8, W: 2.1, col: '#ffcc00', cab: '#333' }, bagtug: { L: 3.2, W: 1.7, col: '#ffcc00', cab: '#333' }, cart: { L: 3.0, W: 1.6, col: '#8b949e' } };
