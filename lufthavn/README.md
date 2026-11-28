@@ -2,6 +2,11 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 5.5
+- Standpladserne er rykket tilbage til terminalen; ét stand er fjernet, og de resterende 7 er spredt ud med ca. 50 m imellem, så køretøjer kan komme rundt om dem.
+- Natlyset er spredt diffust over hele standområdet; masterne står mellem standene.
+- Fuel-ruten går gennem mellemrummet mellem de to nederste stande.
+
 ## Version 5.4
 - Take-off-lyde forkortet med 3,5 sek., så motoren kommer hurtigere op i omdrejninger.
 - Natbelysning: lysmaster står nu langs terminalen og lyser mod flyene.
