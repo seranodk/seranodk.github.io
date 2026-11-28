@@ -2,6 +2,11 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 3.1
+- Pushback-traktoren frakobler uden streng, bakker i en bue væk og kører hjem
+- Ny, længere og mere varieret pushback-motorlyd, hvor tonehøjden følger farten
+- Kabinelyden lyder én gang ved klar til pushback og to gange (ét klip) ved klar til start
+
 ## Version 3.0
 - Man hører kun fly, der er i billedet
 - Kabinelyden er halveret og lyder to gange ved "klar til start"
