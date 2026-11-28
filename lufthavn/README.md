@@ -2,6 +2,10 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 2.2
+- Afgangsoversigten øverst viser nu flyets kaldesignal
+- Nye selskabsfarver, så flyene er nemme at kende forskel på: farvet hale, stribe langs skroget, motorer og næse (Sunclass i rød/orange/gul)
+
 ## Version 2.1
 - Rigtige optagelser af Boeing 737 og Airbus A320/A321: motorstart, taxi (tomgang), take-off, landing og bremsning med reverse – lyden følger flytypen
 - Pushback-lyd fra rigtig pushback-traktor (dieselmotor, advarselsbip og lufttryk), og motoren går, mens flyet skubbes

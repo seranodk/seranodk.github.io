@@ -32,7 +32,7 @@ const OSM={"thisted":[[[2741.0,2441.5],[2768.5,2463.0]],[[2442.0,1032.0],[2440.0
 //  AALBORG LUFTHAVN – flyveleder i Aalborg Lufthavn (EKYT)
 //  Geometri: VATSIM Scandinavia jordkort (EKDK-sectorfiles, GRplugin/Ground Network)
 // ======================================================================
-const VERSION = '2.1';
+const VERSION = '2.2';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none'; document.body.appendChild(saEl);
 let DPR = 1, SW = 390, SH = 844, SA = { l: 0, r: 0, t: 0, b: 0 };
@@ -138,15 +138,15 @@ const TYPES = {
   AT76: { nm: 'ATR 72', L: 27.2, fw: 2.65, S: 27.05, le: 10.6, rc: 2.6, tc: 1.5, sw: .02, eng: 4.1, el: 5.5, ew: 1.1, hs: 7.3, hle: 24.6, hc: 1.9, prop: 3.93, vapp: 56 , ng: 2.6, wb: 10.8 },
 };
 const LIV = {
-  SAS: { body: '#f7f8fa', fin: '#0c1b62', eng: '#3a4a86', tip: '#0c1b62', wing: '#c8cdd3', nm: 'SAS' },
-  NAX: { body: '#f7f8fa', fin: '#d71e36', eng: '#b9bec4', tip: '#d71e36', wing: '#c8cdd3', nose: '#d71e36', nm: 'Norwegian' },
-  KLM: { body: '#00a1de', fin: '#00a1de', eng: '#8a96a3', tip: '#00a1de', wing: '#c3c9cf', nm: 'KLM' },
-  WZZ: { body: '#f7f8fa', fin: '#c6007e', eng: '#4a1f6e', tip: '#c6007e', wing: '#c8cdd3', nm: 'Wizz Air' },
-  PEG: { body: '#f7f8fa', fin: '#d4202a', eng: '#c9ced4', tip: '#d4202a', wing: '#c8cdd3', nose: '#d4202a', nm: 'Pegasus' },
-  ATL: { body: '#f7f8fa', fin: '#0a3a7e', eng: '#0a3a7e', tip: '#0a3a7e', wing: '#c8cdd3', nm: 'Atlantic Airways' },
-  JTM: { body: '#f7f8fa', fin: '#044ca4', eng: '#e4e8ec', tip: '#044ca4', wing: '#c8cdd3', nm: 'Jet Time' },
-  SNC: { body: '#f7f8fa', fin: '#f59a1b', eng: '#e4e8ec', tip: '#f59a1b', wing: '#c8cdd3', nm: 'Sunclass Airlines' },
-  DTR: { body: '#f7f8fa', fin: '#0b3d7a', eng: '#f7f8fa', tip: '#f7f8fa', wing: '#e3e6ea', nm: 'DAT' },
+  SAS: { body: '#f7f8fa', fin: '#0c1b62', tail: '#0c1b62', stripe: '#0c1b62', eng: '#2c3b86', tip: '#0c1b62', wing: '#c8cdd3', nm: 'SAS' },
+  NAX: { body: '#f7f8fa', fin: '#d71e36', tail: '#d71e36', stripe: '#d71e36', eng: '#d71e36', tip: '#d71e36', wing: '#c8cdd3', nose: '#d71e36', nm: 'Norwegian' },
+  KLM: { body: '#27b3ea', fin: '#00a1de', tail: '#0b86c0', stripe: '#f7f8fa', eng: '#e4e8ec', tip: '#0b86c0', wing: '#d6dde3', nm: 'KLM' },
+  WZZ: { body: '#f7f8fa', fin: '#c6007e', tail: '#c6007e', stripe: '#c6007e', eng: '#c6007e', tip: '#c6007e', wing: '#c8cdd3', nose: '#c6007e', nm: 'Wizz Air' },
+  PEG: { body: '#f7f8fa', fin: '#7a1230', tail: '#7a1230', stripe: '#f2b400', eng: '#7a1230', tip: '#7a1230', wing: '#c8cdd3', nose: '#7a1230', nm: 'Pegasus' },
+  ATL: { body: '#f7f8fa', fin: '#0a6e8a', tail: '#0a6e8a', stripe: '#d3202f', eng: '#0a6e8a', tip: '#0a6e8a', wing: '#c8cdd3', nm: 'Atlantic Airways' },
+  JTM: { body: '#f7f8fa', fin: '#2a74e6', tail: '#2a74e6', stripe: '#2a74e6', eng: '#2a74e6', tip: '#2a74e6', wing: '#c8cdd3', nm: 'Jet Time' },
+  SNC: { body: '#f7f8fa', fin: '#e8402a', tail: '#e8402a', bands: ['#e8402a', '#f58a1f', '#ffc31f'], stripe: '#f58a1f', eng: '#ffc31f', tip: '#e8402a', wing: '#c8cdd3', nose: '#ffc31f', nm: 'Sunclass Airlines' },
+  DTR: { body: '#f7f8fa', fin: '#0b7a6b', tail: '#0b7a6b', stripe: '#0b7a6b', eng: '#0b7a6b', tip: '#0b7a6b', wing: '#e3e6ea', nm: 'DAT' },
 };
 // fiktiv morgenfartplan (selskaber der flyver på Aalborg)
 // [ind-kaldesignal, fra, ankomst, ud-kaldesignal, til, afgang, type, selskab, parkeret-stand]
@@ -674,7 +674,7 @@ function drawPlane(p) { const T = p.T, C = LIV[p.liv], k = ws(1) * (1 + p.alt / 
   else if (T.rear) [1, -1].forEach(s => { ctx.fillStyle = C.eng; rr(-T.L / 2 + 5.2, s * (T.fw / 2 + .95) - T.ew / 2, T.el, T.ew, T.ew / 2); ctx.fill(); ctx.fillStyle = '#9aa0a6'; ctx.fillRect(-T.L / 2 + 7, s * (T.fw / 2) - .2, 1.2, s * .9); });
   else [1, -1].forEach(s => { const ex = T.L / 2 - T.le + 2.2; ctx.fillStyle = C.eng; rr(ex - T.el, s * T.eng - T.ew / 2, T.el, T.ew, T.ew / 2); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(ex - .25, s * T.eng - T.ew / 2 + .25, .25, T.ew - .5); });
   ctx.fillStyle = C.body; body(); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.22)'; ctx.lineWidth = .12; body(); ctx.stroke();
-  if (C.nose) { ctx.save(); body(); ctx.clip(); ctx.fillStyle = C.nose; ctx.fillRect(T.L / 2 - 6.5, -3, 7, 6); ctx.restore(); }
+  ctx.save(); body(); ctx.clip(); { const tl = T.L * .26, t0 = -T.L / 2 - 1; if (C.bands) C.bands.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(t0 + i * tl / 3, -T.fw, tl / 3 + .05, T.fw * 2); }); else { ctx.fillStyle = C.tail; ctx.fillRect(t0, -T.fw, tl, T.fw * 2); } ctx.fillStyle = C.stripe; ctx.globalAlpha = .9; ctx.fillRect(t0 + tl, -T.fw * .075, T.L - tl - 5, T.fw * .15); ctx.globalAlpha = 1; if (C.nose) { ctx.fillStyle = C.nose; ctx.fillRect(T.L / 2 - 6.5, -3, 7, 6); } } ctx.restore();
   ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(-T.L / 2 + 3, -T.fw * .12, T.L - 7, T.fw * .18);
   ctx.fillStyle = '#1d2733'; ctx.beginPath(); ctx.moveTo(T.L / 2 - 1.4, -.7); ctx.lineTo(T.L / 2 - 2.6, -T.fw * .36); ctx.lineTo(T.L / 2 - 3.1, -T.fw * .33); ctx.lineTo(T.L / 2 - 3.1, T.fw * .33); ctx.lineTo(T.L / 2 - 2.6, T.fw * .36); ctx.lineTo(T.L / 2 - 1.4, .7); ctx.closePath(); ctx.fill();
   const fx = -T.L / 2 + T.L * (T.prop ? .13 : .19); ctx.fillStyle = C.fin; ctx.beginPath(); ctx.moveTo(fx + T.L * .11, 0); ctx.lineTo(fx, -.35); ctx.lineTo(-T.L / 2 + .3, -.28); ctx.lineTo(-T.L / 2 + .3, .28); ctx.lineTo(fx, .35); ctx.closePath(); ctx.fill();
@@ -893,7 +893,7 @@ function drawGame() {
   }
   drawHUD(); nextDepsStrip();
 }
-function nextDepsStrip() { if (!G) return; const L = G.planes.filter(p => p.state !== 'gone' && p.state !== 'tko').sort((a, b) => a.std - b.std).slice(0, 3); if (!L.length) return; const y = SA.t + 64, w = (SW - 24) / 3; L.forEach((p, i) => { const x = 8 + i * (w + 4), late = Math.max(0, Math.round((G.t - p.std) / 60)); rr(x, y + 2, w, 20, 8); ctx.fillStyle = late > 5 ? 'rgba(140,40,50,.88)' : 'rgba(10,20,36,.82)'; ctx.fill(); let fs = 10.5, txt = fmt(p.std) + ' ' + p.to; ctx.font = `700 ${fs}px ${FONT}`; while (ctx.measureText(txt).width > w - (late > 5 ? 30 : 12) && fs > 7.5) { fs -= .5; ctx.font = `700 ${fs}px ${FONT}`; } T(txt, x + 6, y + 12.5, fs, '#fff', 'left', 700); if (late > 5) T('+' + late, x + w - 6, y + 12.5, 10, '#ffd0d5', 'right', 700); }); }
+function nextDepsStrip() { if (!G) return; const L = G.planes.filter(p => p.state !== 'gone' && p.state !== 'tko').sort((a, b) => a.std - b.std).slice(0, 3); if (!L.length) return; const y = SA.t + 64, w = (SW - 24) / 3; L.forEach((p, i) => { const x = 8 + i * (w + 4), late = Math.max(0, Math.round((G.t - p.std) / 60)); rr(x, y + 2, w, 32, 8); ctx.fillStyle = late > 5 ? 'rgba(140,40,50,.88)' : 'rgba(10,20,36,.82)'; ctx.fill(); ctx.fillStyle = LIV[p.liv].fin === '#f7f8fa' ? '#fff' : LIV[p.liv].fin; ctx.fillRect(x, y + 6, 4, 24); T(p.csOut || p.cs, x + 10, y + 12.5, 12, '#fff', 'left', 700); let fs = 10.5, txt = fmt(p.std) + ' ' + p.to; ctx.font = `600 ${fs}px ${FONT2}`; while (ctx.measureText(txt).width > w - 16 && fs > 7.5) { fs -= .5; ctx.font = `600 ${fs}px ${FONT2}`; } T(txt, x + 10, y + 26, fs, '#cfe0ff', 'left', 600, FONT2); if (late > 5) T('+' + late, x + w - 6, y + 12.5, 10.5, '#ffd0d5', 'right', 700); }); }
 function edgeArrow(p, X, Y) { const cx = SW / 2, cy = mapCY(); const a = Math.atan2(Y - cy, X - cx); const top = SA.t + 70, bot = SH - panelH() - 50; const r = Math.min((SW / 2 - 24) / Math.abs(Math.cos(a) || 1e-6), ((Y > cy ? bot - cy : cy - top) - 10) / Math.abs(Math.sin(a) || 1e-6)); const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r; ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = p.need === 'land' ? '#ffd166' : '#9fc7ff'; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-6, -7); ctx.lineTo(-6, 7); ctx.fill(); ctx.restore(); T(p.cs, x - Math.cos(a) * 26, y - Math.sin(a) * 16, 11, ctx.fillStyle, 'center', 700); button('arr' + p.id, x - 26, y - 18, 52, 36, () => { G.sel = p; G.follow = true; }); }
 
 let last = performance.now();
