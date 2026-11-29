@@ -32,7 +32,7 @@ const OSM={"thisted":[[[2741.0,2441.5],[2768.5,2463.0]],[[2442.0,1032.0],[2440.0
 //  AALBORG LUFTHAVN – flyveleder i Aalborg Lufthavn (EKYT)
 //  Geometri: VATSIM Scandinavia jordkort (EKDK-sectorfiles, GRplugin/Ground Network)
 // ======================================================================
-const VERSION = '6.4';
+const VERSION = '6.5';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none'; document.body.appendChild(saEl);
 let DPR = 1, SW = 390, SH = 844, SA = { l: 0, r: 0, t: 0, b: 0 };
@@ -1294,8 +1294,6 @@ function nightPass() { const nk = nightK(); if (ws(1) < .1) return;
   for (const p of G.planes) if (p.state === 'push' && p.tugP) cone(p.tugP.x, p.tugP.y, p.tugP.ang, 1.9, 1, a);
   if (nk > .05) for (const p of G.planes) { if (p.state === 'gone' || p.state === 'sched') continue; const X = wx(p.x), Y = wy(p.y), T = p.T; if (X < -120 || X > SW + 120 || Y < -120 || Y > SH + 120) continue; const k = ws(1) * (1 + p.alt / 900); if (k * T.L < 14) continue;
     ctx.save(); ctx.translate(X, Y); ctx.rotate(p.ang); ctx.scale(k, k); const fw = T.fw / 2;
-    ctx.setLineDash([.3, .42]); ctx.lineWidth = .3; ctx.strokeStyle = `rgba(255,214,130,${.75 * nk})`; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(T.L / 2 - 5.6, sd * fw * .86); ctx.lineTo(-T.L * .3, sd * fw * .86); ctx.stroke(); } ctx.setLineDash([]);
-    ctx.fillStyle = `rgba(255,236,170,${.7 * nk})`; for (const sd of [-1, 1]) ctx.fillRect(T.L / 2 - 2.3, sd * fw * .34 - .12, 1.1, .24);
     { const g = finGeom(p, T); const cx = (g.P0[0] + g.P1[0] + g.P2[0] + g.P3[0]) / 4, cy = (g.P0[1] + g.P1[1] + g.P2[1] + g.P3[1]) / 4; const gr = ctx.createRadialGradient(cx, cy, 0, cx, cy, 5.5); gr.addColorStop(0, `rgba(255,250,225,${.5 * nk})`); gr.addColorStop(1, 'rgba(255,250,225,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(cx, cy, 5.5, 0, TAU); ctx.fill();
       ctx.fillStyle = `rgba(255,255,255,${.22 * nk})`; ctx.beginPath(); ctx.moveTo(g.P0[0], g.P0[1]); ctx.lineTo(g.P1[0], g.P1[1]); ctx.lineTo(g.P2[0], g.P2[1]); ctx.lineTo(g.P3[0], g.P3[1]); ctx.closePath(); ctx.fill(); }
     lightCones(p, T, 1.6 * nk);

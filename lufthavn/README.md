@@ -2,6 +2,9 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 6.5
+- De oplyste vinduer på flyene om aftenen (gule kabinestreger og lyse cockpit-ruder) er fjernet.
+
 ## Version 6.4
 - Baggrundslyden i terminalen er skiftet til en rigtig lufthavnsoptagelse (snak fra en ankomsthal) i stedet for restaurantlyden.
 
