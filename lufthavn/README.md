@@ -2,6 +2,9 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 6.4
+- Baggrundslyden i terminalen er skiftet til en rigtig lufthavnsoptagelse (snak fra en ankomsthal) i stedet for restaurantlyden.
+
 ## Version 6.3
 - TAKEOFF kan kaldes, selvom banen er optaget: flyet står i kø ved holdestedet og kører selv frem, når banen tillader det. Efter en landing må næste fly rulle ud på banen, når det landede fly er halvvejs, og holde og vente; samme efter et take-off, når det foregående fly har rullet et stykke.
 - Klik- og boarding/klargøringslyde er sænket, så flyenes lyde træder tydeligere frem.

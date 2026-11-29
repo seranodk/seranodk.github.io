@@ -14,6 +14,9 @@ Flyveleder-spil på Gran Canaria Lufthavn. Forenklet kort efter Navtech-diagram 
 - Små klik-lyde ved klargøring/trappe/boarding, jævnere motorlyd og blødere overgange mellem tomgang, taxi og take-off (samme som Aalborg 6.1).
 - Almindelig hale og ingen kabinevinduer på flyene.
 
+## v0.6
+- Ny terminalbaggrund fra en rigtig lufthavnsoptagelse (samme som Aalborg 6.4).
+
 ## v0.5
 - TAKEOFF kan kaldes, selvom banen er optaget (flyet står i kø og kører selv frem). Klik/boarding-lyde sænket (samme som Aalborg 6.3).
 
