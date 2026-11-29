@@ -2,6 +2,10 @@
 
 Flyveleder-spil på Gran Canaria Lufthavn. Forenklet kort efter Navtech-diagram og satellitbilleder: to parallelle baner (03L/21R spilles), terminal med 12 stande og fingre, taxiveje R-7/R-12, afkørsler, MIL-apron, hav mod øst og motorvej mod vest.
 
+## v0.16
+
+- Dagen slutter nu kl. 24:00. Fly, der ikke nåede det, vises på slutskærmen som "Ikke nået før midnat".
+
 ## v0.15
 
 - Mange flere charterfly: Gran Canaria får nu et stort antal ferieflyvninger fra Tyskland, England og Skandinavien (Condor, TUI, Jet2, Eurowings, SunExpress, SAS, Norwegian, Jet2 m.fl.), så de fylder meget på forplads og stande.

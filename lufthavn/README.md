@@ -2,6 +2,11 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 6.13
+
+- Dagen slutter nu kl. 24:00. Fly, der ikke nåede det, vises på slutskærmen.
+- Nye ankomster venter, når alle stande er optaget, så der ikke opstår unødige go-arounds.
+
 ## Version 6.12
 
 - Knappe køretøjer: 1 brændstofbil og 1 cateringbil, 2 rengøringsbiler og bagagevogne, 3 trappevogne. Fly venter i kø, og køen kan ses ved hver service ("næste i kø", "i kø nr. 2").

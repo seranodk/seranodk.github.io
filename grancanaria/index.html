@@ -111,7 +111,7 @@ const HULL = [[0, 0], [1, 0], [1, 1]];
 //  GRAN CANARIA – flyveleder i Gran Canaria Lufthavn (GCLP)
 //  Geometri: VATSIM Scandinavia jordkort (EKDK-sectorfiles, GRplugin/Ground Network)
 // ======================================================================
-const VERSION = '0.15';
+const VERSION = '0.16';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none'; document.body.appendChild(saEl);
 let DPR = 1, SW = 390, SH = 844, SA = { l: 0, r: 0, t: 0, b: 0 };
@@ -402,7 +402,7 @@ function update(dt) {
   for (const w of G.walkers) { const tg = w.wp[w.wi]; if (!tg) { w.done = true; if (w.bp && w.bp.pax < w.bp.paxOut) w.bp.pax++; continue; } const dx = tg[0] - w.x, dy = tg[1] - w.y, d = hyp(dx, dy); const onSt = w.out ? w.wi === 1 : w.wi === w.wp.length - 1; const sp = w.sp * (onSt ? .8 : 1); if (d < .4) w.wi++; else { w.x += dx / d * Math.min(d, sp * dt); w.y += dy / d * Math.min(d, sp * dt); } } G.walkers = G.walkers.filter(w => !w.done);
   // needs
   for (const p of G.planes) p.need = needOf(p);
-  if (!G.end && G.planes.every(p => p.state === 'gone')) { G.end = true; setTimeout(() => scene = 'end', 1200); }
+  if (!G.end && (G.planes.every(p => p.state === 'gone') || G.t >= 86400)) { G.cut = G.planes.filter(p => p.state !== 'gone').length; G.end = true; setTimeout(() => scene = 'end', 1200); }
 }
 function needOf(p) {
   if (p.state === 'app' && !p.cleared) return 'land';
@@ -1389,7 +1389,7 @@ function drawPause() { ctx.fillStyle = 'rgba(5,10,20,.75)'; ctx.fillRect(0, 0, S
 function drawEnd() { ctx.fillStyle = 'rgba(5,10,20,.85)'; ctx.fillRect(0, 0, SW, SH); const pct = G.done ? Math.round(G.onTime / G.done * 100) : 0; const stars = pct >= 90 && G.ga === 0 ? 3 : pct >= 70 ? 2 : 1;
   T('SLUT', SW / 2, SH * .2, 30, '#fff', 'center', 700); T('★'.repeat(stars) + '☆'.repeat(3 - stars), SW / 2, SH * .28, 40, '#ffd166', 'center', 700);
   const dl = G.delays, late5 = dl.filter(x => x > 5).length, avg = dl.length ? Math.round(dl.reduce((x, y) => x + y, 0) / dl.length) : 0, best = G.turns.length ? Math.round(Math.min(...G.turns)) + ' min' : '–';
-  [['Afgange til tiden', pct + ' %'], ['Afgange i alt', G.done + ''], ['Forsinkede (over 5 min)', late5 + ''], ['Gns. forsinkelse', avg + ' min'], ['Hurtigste standtid', best], ['Omgange', G.ga + ''], ['Point', G.score + '']].forEach(([a, b], i) => { T(a, 40, SH * .36 + i * 34, 15, '#cfe0ff', 'left', 600, FONT2); T(b, SW - 40, SH * .36 + i * 34, 17, '#fff', 'right', 700); });
+  [['Afgange til tiden', pct + ' %'], ['Afgange i alt', G.done + ''], ['Forsinkede (over 5 min)', late5 + ''], ['Gns. forsinkelse', avg + ' min'], ['Hurtigste standtid', best], ['Omgange', G.ga + ''], ['Point', G.score + '']].concat(G.cut ? [['Ikke nået før midnat', G.cut + ' fly']] : []).forEach(([a, b], i) => { T(a, 40, SH * .36 + i * 34, 15, '#cfe0ff', 'left', 600, FONT2); T(b, SW - 40, SH * .36 + i * 34, 17, '#fff', 'right', 700); });
   btn('again', 40, SH * .68, SW - 80, 58, 'SPIL IGEN', '#3ddc97', '#13895a', () => newGame(), 17); btn('menu2', 40, SH * .68 + 70, SW - 80, 48, 'MENU', '#5a6a7a', '#2a3a4a', () => scene = 'menu', 14); }
 
 
