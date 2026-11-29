@@ -2,6 +2,11 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 6.15
+
+- Pushback-bilen kører nu ud fra servicebygningen til flyet i stedet for at dukke op, og kører ind i bygningen igen bagefter, hvor den forsvinder bag kanten.
+- Hvis et nyt fly beder om pushback, mens bilen er på vej tilbage, vender den om og kører direkte hen til det fly.
+
 ## Version 6.14
 
 - Rundkørslen ved indkørslen er ryddet op: ingen overlappende vognbaner eller ovale øer, og Thistedvej fortsætter nu som samme brede vej ind i rundkørslen.
