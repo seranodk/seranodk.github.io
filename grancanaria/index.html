@@ -111,7 +111,7 @@ const HULL = [[0, 0], [1, 0], [1, 1]];
 //  GRAN CANARIA – flyveleder i Gran Canaria Lufthavn (GCLP)
 //  Geometri: VATSIM Scandinavia jordkort (EKDK-sectorfiles, GRplugin/Ground Network)
 // ======================================================================
-const VERSION = '0.10';
+const VERSION = '0.11';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none'; document.body.appendChild(saEl);
 let DPR = 1, SW = 390, SH = 844, SA = { l: 0, r: 0, t: 0, b: 0 };
@@ -381,10 +381,10 @@ function needOf(p) {
 function stepPlane(p, dt) {
   const T = p.T;
   switch (p.state) {
-    case 'app': { p.v = lerp(p.v, T.vapp, dt * .1); p.d += p.v * dt; const P = rwPos(RW, p.d); p.x = P.x; p.y = P.y; p.ang = P.ang; p.alt = Math.max(0, -(p.d - 300) * .0524);
+    case 'app': { p.v = lerp(p.v, T.vapp, dt * .1); p.d += p.v * dt; const P = rwPos(RW, p.d); p.x = P.x; p.y = P.y; p.ang = P.ang; { const a0 = Math.max(0, -(p.d - 300) * .0524); p.alt = a0 < 9 ? a0 * (.35 + .65 * a0 / 9) : a0; }
       if (p.d > -1100 && !p.cleared) { goAround(p, 'ingen landingstilladelse'); break; }
       if (p.d > -60 && rwOccupied(p)) { goAround(p, 'banen var ikke fri'); break; }
-      if (p.d >= 300) { p.state = 'roll'; p.onRwy = true; p.alt = 0; fxTouch(p); snd('skid', .5); p.revT = 7; if (T.prop) snd('prop', .45, 1); else { sndAt(p, sk(p, 'touch'), .8); setTimeout(() => sndAt(p, sk(p, 'rev'), .7), 700); } if (!p.exit) p.exit = chooseExit(p, p.d, p.v); }
+      if (p.d >= 300) { p.state = 'roll'; p.onRwy = true; p.alt = 0; p.tdT = performance.now(); fxTouch(p); snd('skid', .5); p.revT = 7; if (T.prop) snd('prop', .45, 1); else { sndAt(p, sk(p, 'touch'), .8); setTimeout(() => sndAt(p, sk(p, 'rev'), .7), 700); } if (!p.exit) p.exit = chooseExit(p, p.d, p.v); }
       break; }
     case 'roll': { p.revT = Math.max(0, (p.revT || 0) - dt); const e = exitInfo(settings.rw).find(z => z.c === p.exit); let a = (p.v * p.v - VX(e) ** 2) / (2 * Math.max(1, e.d - p.d)); if (e.d - p.d < 0 || a > 3.3) { const ne = exitInfo(settings.rw).find(z => z.d > p.d + 40 && (p.v * p.v - VX(z) ** 2) / (2 * (z.d - p.d)) < 3.3); if (ne) { if (ne.c !== p.exit) msg(p.cs + ' når ikke ' + p.exit + ' – tager ' + ne.c); p.exit = ne.c; } a = 2; }
       p.v = Math.max(VX(e), p.v - a * dt); p.d += p.v * dt; const P = rwPos(RW, p.d); p.x = P.x; p.y = P.y; p.ang = P.ang;
@@ -1078,12 +1078,24 @@ function drawProp(p, T, C, s) { const ex = T.L / 2 - T.le + 2.6, ey = s * T.eng,
   else { ctx.strokeStyle = 'rgba(40,44,50,.9)'; ctx.lineWidth = .3; ctx.beginPath(); ctx.moveTo(hx, ey - R); ctx.lineTo(hx, ey + R); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.fillRect(hx - .17, ey - R, .34, .3); ctx.fillRect(hx - .17, ey + R - .3, .34, .3); }
   ctx.fillStyle = C.eng === '#e4e8ec' ? '#aab2ba' : C.eng; ctx.beginPath(); ctx.arc(hx + .15, ey, .42, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(hx + .02, ey - .12, .16, 0, TAU); ctx.fill();
   ctx.restore(); }
-function drawPlane(p) { const T = p.T, C = LIV[p.liv], k = ws(1) * (1 + p.alt / 900); const X = wx(p.x), Y = wy(p.y);
+function planeMotion(p) { const T = p.T, now = performance.now(); let dt = p._mt ? Math.min(.1, (now - p._mt) / 1000) : 0; p._mt = now; if (paused) dt = 0;
+  const alt = p.alt || 0, v = p.v || 0; let tg = 0;
+  if (p.state === 'tko') { tg = clamp((v - (T.vapp - 8)) / 9, 0, 1) * .65 + clamp(alt / 90, 0, 1) * .3; if (alt > 500) tg *= .8; }
+  else if (p.state === 'ga') tg = .55;
+  else if (p.state === 'app') tg = .12 + (alt < 9 ? .4 * (1 - alt / 9) : 0);
+  else if (p.state === 'roll') tg = -.3 * clamp((v - 18) / 40, 0, 1);
+  const pit0 = p._pit || 0; p._pit = pit0 + (tg - pit0) * Math.min(1, dt * (tg < pit0 ? 3.2 : 1.6)); const pit = p._pit;
+  let da = p.ang - (p._pa === undefined ? p.ang : p._pa); while (da > PI) da -= TAU; while (da < -PI) da += TAU; p._pa = p.ang;
+  const tb = alt > 5 && dt > 0 ? clamp(da / dt * 9, -.5, .5) : (alt > 5 ? (p._bk || 0) : 0); p._bk = (p._bk || 0) + (tb - (p._bk || 0)) * Math.min(1, dt * 2.5); const bk = p._bk;
+  const lift = clamp(alt / 25, 0, 1) * (.55 + .45 * clamp(pit, 0, 1)), base = 1 - .035 * lift + .012 * (1 - lift) * (p.state === 'gone' ? 0 : 1), cb = 1 - .5 * bk * bk;
+  let sc = 1 + .018 * Math.max(pit, 0); if (p.tdT) { const b = (now - p.tdT) / 700; if (b < 1) sc -= .022 * Math.sin(b * PI); }
+  return { sc, sx: 1 - .03 * Math.abs(pit), w1: base * cb * (1 - bk * .1), w2: base * cb * (1 + bk * .1) }; }
+function drawPlane(p) { const T = p.T, C = LIV[p.liv], PM = planeMotion(p), k = ws(1) * (1 + p.alt / 900) * PM.sc; const X = wx(p.x), Y = wy(p.y);
   if (k * T.L < 7) { circ(X, Y, 3.5, C.fin); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.stroke(); return; }
-  ctx.save(); ctx.translate(X, Y); ctx.rotate(p.ang); ctx.scale(k, k); const sh = Math.min(120, p.alt * .5);
+  ctx.save(); ctx.translate(X, Y); ctx.rotate(p.ang); ctx.scale(k, k); const sh = Math.min(120, p.alt * .5); ctx.scale(PM.sx, 1);
   const body = () => { const n = T.L / 2, t = -T.L / 2, f = T.fw / 2, nl = T.nl || 4.5, tf = T.tl || .22; ctx.beginPath(); ctx.moveTo(n, 0); ctx.bezierCurveTo(n, -f * .85, n - nl * (T.nf || .62), -f, n - nl, -f); ctx.lineTo(t + T.L * tf, -f); ctx.quadraticCurveTo(t + T.L * tf * .35, -f * .55, t, -f * (T.tw || .18)); ctx.lineTo(t, f * (T.tw || .18)); ctx.quadraticCurveTo(t + T.L * tf * .35, f * .55, t + T.L * tf, f); ctx.lineTo(n - nl, f); ctx.bezierCurveTo(n - nl * (T.nf || .62), f, n, f * .85, n, 0); ctx.closePath(); };
-  const wing = s => { const rle = T.L / 2 - T.le, half = T.S / 2, tle = rle - (half - T.fw / 2) * T.sw; ctx.beginPath(); ctx.moveTo(rle, s * T.fw / 2 * .9); ctx.lineTo(tle, s * half); ctx.lineTo(tle - T.tc, s * half); ctx.lineTo(rle - T.rc - (T.ky || 0), s * (T.fw / 2 + (T.kx || 0))); ctx.lineTo(rle - T.rc, s * T.fw / 2 * .9); ctx.closePath(); };
-  const stab = s => { const rle = T.L / 2 - T.hle, half = T.hs / 2, tle = rle - half * T.sw * 1.1; ctx.beginPath(); ctx.moveTo(rle, s * .4); ctx.lineTo(tle, s * half); ctx.lineTo(tle - T.hc * .45, s * half); ctx.lineTo(rle - T.hc, s * .4); ctx.closePath(); };
+  const wing = s => { s *= s > 0 ? PM.w1 : PM.w2; const rle = T.L / 2 - T.le, half = T.S / 2, tle = rle - (half - T.fw / 2) * T.sw; ctx.beginPath(); ctx.moveTo(rle, s * T.fw / 2 * .9); ctx.lineTo(tle, s * half); ctx.lineTo(tle - T.tc, s * half); ctx.lineTo(rle - T.rc - (T.ky || 0), s * (T.fw / 2 + (T.kx || 0))); ctx.lineTo(rle - T.rc, s * T.fw / 2 * .9); ctx.closePath(); };
+  const stab = s => { s *= s > 0 ? PM.w1 : PM.w2; const rle = T.L / 2 - T.hle, half = T.hs / 2, tle = rle - half * T.sw * 1.1; ctx.beginPath(); ctx.moveTo(rle, s * .4); ctx.lineTo(tle, s * half); ctx.lineTo(tle - T.hc * .45, s * half); ctx.lineTo(rle - T.hc, s * .4); ctx.closePath(); };
   // skygge (roteret tilbage så den falder mod sydøst)
   const SUN = sunF();
   const shExtra = m => { if (T.prop) [1, -1].forEach(s => { const ex = T.L / 2 - T.le + 2.6; rr(ex - T.el, s * T.eng - T.ew / 2, T.el, T.ew, .5); ctx.fill(); });
@@ -1410,7 +1422,9 @@ function nightLights(nk) { if (!NLL) NLL = buildNL(); const k = ws(1), cs = CAM.
   { const bp = (now / 1500) % 1, a = Math.pow(Math.max(0, Math.cos(bp * TAU)), 6), c = (Math.floor(now / 1500) % 2) ? LCW : LCG; draw(c, 961, 307, 18, a, 3); draw(LCF, 961, 307, 9, .45, 2.5); }
   ctx.restore(); }
 function nightPass() { const nk = nightK(); if (ws(1) < .1) return;
-  if (nk > .02) { ctx.fillStyle = `rgba(8,16,44,${.5 * nk})`; ctx.fillRect(-3000, -3000, SW + 6000, SH + 6000); nightLights(nk); }
+  { const h = G.t / 3600, ev = h < 18.3 ? clamp((h - 16.3) / 2, 0, 1) : clamp((21 - h) / 2.7, 0, 1), mo = h < 6.7 ? clamp((h - 5.5) / 1.2, 0, 1) : clamp((8.4 - h) / 1.7, 0, 1), wk = Math.max(ev, mo) * (1 - .7 * wxK('regn')) * (1 - .5 * wxK('sne'));
+    if (wk > .01) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = `rgba(255,164,96,${.32 * wk})`; ctx.fillRect(-3000, -3000, SW + 6000, SH + 6000); ctx.globalCompositeOperation = 'overlay'; ctx.fillStyle = `rgba(255,120,40,${.14 * wk})`; ctx.fillRect(-3000, -3000, SW + 6000, SH + 6000); ctx.restore(); } }
+  if (nk > .02) { const dk = clamp(nk * 1.6, 0, 1), cr = Math.round(lerp(58, 8, dk)), cg = Math.round(lerp(30, 16, dk)), cb2 = Math.round(lerp(74, 44, dk)); ctx.fillStyle = `rgba(${cr},${cg},${cb2},${.5 * nk})`; ctx.fillRect(-3000, -3000, SW + 6000, SH + 6000); nightLights(Math.min(1, nk * 2.2)); }
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   const cone = (x, y, ang, len, w, a) => { const X = wx(x), Y = wy(y), k = ws(1); if (X < -80 || X > SW + 80 || Y < -80 || Y > SH + 80) return; ctx.save(); ctx.translate(X, Y); ctx.rotate(ang); ctx.scale(k, k); const g = ctx.createLinearGradient(len * .3, 0, len * 4.2, 0); g.addColorStop(0, `rgba(255,244,200,${a})`); g.addColorStop(1, 'rgba(255,244,200,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(len * .3, -w * .4); ctx.lineTo(len * 4.2, -w * 1.7); ctx.lineTo(len * 4.2, w * 1.7); ctx.lineTo(len * .3, w * .4); ctx.closePath(); ctx.fill(); ctx.fillStyle = `rgba(255,60,40,${a * 1.1})`; ctx.fillRect(-len * .5 - .2, -w * .45, .4, w * .9); ctx.restore(); };
   const a = .1 + .38 * nk;
@@ -1424,8 +1438,17 @@ function nightPass() { const nk = nightK(); if (ws(1) < .1) return;
     lightCones(p, T, 1.6 * nk);
     ctx.restore(); }
   ctx.restore(); }
+let CLS = null;
+function cloudShadows() { if (!G || ws(1) < .12) return; const day = sunF().day; if (day < .1) return;
+  if (!CLS) { CLS = document.createElement('canvas'); CLS.width = CLS.height = 128; const g = CLS.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(14,24,44,1)'); r.addColorStop(.5, 'rgba(14,24,44,.55)'); r.addColorStop(1, 'rgba(14,24,44,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }
+  const c = sx2w(SW / 2, SH / 2), W = 7000, t = G.t, rn = wxK('regn'), al = (.05 + .04 * rn) * day, k = ws(1);
+  ctx.save(); ctx.globalAlpha = al;
+  for (let i = 0; i < 14; i++) { const h1 = surfaceHash(i * 13 + 1, 91), h2 = surfaceHash(i * 17 + 5, 92), h3 = surfaceHash(i * 19 + 9, 93), v = 3 + h3 * 2;
+    const bx = ((h1 * W + t * v - c[0]) % W + W) % W - W / 2 + c[0], by = ((h2 * W + t * v * .35 - c[1]) % W + W) % W - W / 2 + c[1];
+    for (let j = 0; j < 5; j++) { const hx = surfaceHash(i * 7 + j, 94) - .5, hy = surfaceHash(i * 7 + j, 95) - .5, r = (200 + surfaceHash(i * 7 + j, 96) * 260 + h3 * 160) * k, X = wx(bx + hx * 620), Y = wy(by + hy * 420); if (!onScr(X, Y, r)) continue; ctx.drawImage(CLS, X - r, Y - r, 2 * r, 2 * r); } }
+  ctx.restore(); }
 function drawGame() {
-  VL.length = 0; rotBegin(); drawWorld();
+  VL.length = 0; rotBegin(); drawWorld(); cloudShadows();
   const p0 = G.sel; if (p0 && p0.path) { ctx.strokeStyle = 'rgba(61,220,151,.85)'; ctx.lineWidth = Math.max(2.5, ws(3)); ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(wx(p0.x), wy(p0.y)); const s = curSeg(p0); if (s) { for (let i = p0.pi; i < p0.path.length; i++) { const pts = p0.path[i].pts; let c = 0; for (let j = 0; j < pts.length; j++) { if (j) c += hyp(pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1]); if (i === p0.pi && c <= p0.ps) continue; ctx.lineTo(wx(pts[j][0]), wy(pts[j][1])); } } } ctx.stroke(); }
   if (p0 && p0.state === 'app') { const F = RW; ctx.setLineDash([6, 7]); ctx.strokeStyle = 'rgba(120,200,255,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(wx(F.thr[0]), wy(F.thr[1])); ctx.lineTo(wx(p0.x), wy(p0.y)); ctx.stroke(); ctx.setLineDash([]); }
   for (const p of G.planes) if (p.state === 'push' && p.tugP) { const t = p.tugP;  drawVeh(t.x, t.y, t.ang, VEH.tug, false, t.steer); }

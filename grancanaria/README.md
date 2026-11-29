@@ -2,6 +2,12 @@
 
 Flyveleder-spil på Gran Canaria Lufthavn. Forenklet kort efter Navtech-diagram og satellitbilleder: to parallelle baner (03L/21R spilles), terminal med 12 stande og fingre, taxiveje R-7/R-12, afkørsler, MIL-apron, hav mod øst og motorvej mod vest.
 
+## v0.11
+
+- Varm aften- og morgenstemning (gyldent lys) og blødere skumring med lilla himmel; lysene tænder tidligere.
+- Flyenes bevægelser: flare før landing, næsen løfter sig ved rotation, næsen dykker ved opbremsning, let hop ved touchdown, vingerne bøjer op i luften og kroppen krænger i sving.
+- Meget lette skyskygger, der driver hen over lufthavnen (ligger under flyene).
+
 ## Version 0.1
 - Første udgave bygget på Aalborg-motoren (køretøjer, omkørsel, nat, vejr)
 - Egne selskaber og destinationer (Binter, Ryanair, Vueling, Condor, TUI m.fl.)

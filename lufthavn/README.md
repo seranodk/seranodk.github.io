@@ -2,6 +2,12 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 6.9
+
+- Varm aften- og morgenstemning (gyldent lys) og blødere skumring med lilla himmel; lysene tænder tidligere.
+- Flyenes bevægelser: flare før landing, næsen løfter sig ved rotation, næsen dykker ved opbremsning, let hop ved touchdown, vingerne bøjer op i luften og kroppen krænger i sving.
+- Meget lette skyskygger, der driver hen over lufthavnen (ligger under flyene).
+
 ## Version 6.8
 - Jetmotorerne sidder nu under vingen (kun forkanten stikker frem) og er lidt mere dæmpede.
 - Flyene har fået glans: spejlende højlys langs skroget, lysere vinger mod forkanten og et lille lysglimt på næsen. Glansen dæmpes om aftenen.
