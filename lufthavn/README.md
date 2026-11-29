@@ -2,6 +2,10 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 6.1
+- Små rigtige klik-lyde på knapperne (klargøring, trappe, boarding; boarding har desuden et blødt "fasten seatbelt"-ding).
+- Motorlydene er jævnet ud, så alle flytyper er lige høje, og overgangen mellem tomgang, taxi og take-off går blødere over i hinanden. Start på take-off og pushback er uændret.
+
 ## Version 6.0
 - Flyenes hale er tilbage til den almindelige, enkle hale, og kabinevinduerne er fjernet (cockpitruden er gjort meget diskret).
 

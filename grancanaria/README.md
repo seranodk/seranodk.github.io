@@ -9,3 +9,7 @@ Flyveleder-spil på Gran Canaria Lufthavn. Forenklet kort efter Navtech-diagram 
 ## v0.2
 - Kortet tegnet om efter satellit-, Navtech- og luftfoto: forplads og bygninger er digitaliserede, terminal med fingre, MIL-/GA-pladser, saltpander, havet kun mod øst og en halvø mod nordøst.
 - To baner i brug samtidigt: landing på 03L/21R, afgang fra 03R/21L via omløbs-taxiveje rundt om banens ende.
+
+## v0.3
+- Små klik-lyde ved klargøring/trappe/boarding, jævnere motorlyd og blødere overgange mellem tomgang, taxi og take-off (samme som Aalborg 6.1).
+- Almindelig hale og ingen kabinevinduer på flyene.

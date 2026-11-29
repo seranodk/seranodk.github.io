@@ -17,3 +17,6 @@
 
 ## Version 2.5 – Airbus
 - a_start, a_idle, a_tko, a_rev (A320, CFM56) og c_idle, c_tko, c_rev (A321, IAE V2500): github.com/ChristianPilotAlex003/GeoFS-A320-CEO-Family-Sound-Repository. Repoet angiver ingen licens, så brugsretten er ikke afklaret; fjernes på ønske. a_touch er fortsat FlightGear (GPL-2.0).
+
+## Version 6.1 – klik
+- click (kontaktklik) og ding ("fasten seatbelt"): click.wav og seatbelt.wav fra FlightGear 737-300-lydpakken (github.com/FGMEMBERS/737-300, Sounds/), GPL; klippet og konverteret til mp3, ikke syntetiseret
