@@ -2,6 +2,11 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 6.14
+
+- Rundkørslen ved indkørslen er ryddet op: ingen overlappende vognbaner eller ovale øer, og Thistedvej fortsætter nu som samme brede vej ind i rundkørslen.
+- Dagen slutter kl. 24:00. Ankomster stopper kl. 23, og fly, der ikke skal afsted igen, står natten over (vises på slutskærmen).
+
 ## Version 6.13
 
 - Dagen slutter nu kl. 24:00. Fly, der ikke nåede det, vises på slutskærmen.

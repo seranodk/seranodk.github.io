@@ -32,7 +32,7 @@ const OSM={"thisted":[[[2741.0,2441.5],[2768.5,2463.0]],[[2442.0,1032.0],[2440.0
 //  AALBORG LUFTHAVN – flyveleder i Aalborg Lufthavn (EKYT)
 //  Geometri: VATSIM Scandinavia jordkort (EKDK-sectorfiles, GRplugin/Ground Network)
 // ======================================================================
-const VERSION = '6.12';
+const VERSION = '6.14';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none'; document.body.appendChild(saEl);
 let DPR = 1, SW = 390, SH = 844, SA = { l: 0, r: 0, t: 0, b: 0 };
@@ -93,6 +93,40 @@ D.texts = D.texts.filter(t => t.t !== '1'); for (const t of D.texts) if (/^[2-8]
 const STANDS = [], OLDL = [];
 OSM.rail = [OSM.rail[3].concat(OSM.rail[2].slice(1)).concat([[1572.4, 902.2]])];
 OSM.roads = OSM.roads.filter(r => !r.p.some(q => hyp(q[0] - 1205.5, q[1] - 878.9) < 60));
+// rundkørslen ved indkørslen: ryd op i overlappende vognbaner og lav én ren tovejs-rundkørsel med fire ben
+{ const C = [1576, 734], RR = 15, near = (q, d) => hyp(q[0] - C[0], q[1] - C[1]) < d, ang = q => Math.atan2(q[1] - C[1], q[0] - C[0]);
+  const old = OSM.roads; OSM.roads = [];
+  for (const r of old) {
+    if (!r.p.some(q => near(q, 130))) { OSM.roads.push(r); continue; }
+    if (r.ow && (r.c === 't' || r.c === 'r') && r.p.every(q => near(q, 46))) continue; // gamle ind-/udkørselsbaner og den lille ring
+    if (r.c === 't' && r.p.length > 20 && r.p.every(q => near(q, 20))) continue;
+    if (r.c === 'pa' || r.c === 's' || r.c === 'f') { // stik og p-gange: klip stykket tæt på ringen væk
+      if (r.c === 'f' && r.p.every(q => !near(q, 60))) { OSM.roads.push(r); continue; }
+      let run = []; const keep = []; for (const q of r.p) { if (near(q, 27)) { if (run.length > 1) keep.push(run); run = []; } else run.push(q); } if (run.length > 1) keep.push(run);
+      for (const k of keep) OSM.roads.push(Object.assign({}, r, { p: k })); continue; }
+    OSM.roads.push(r);
+  }
+  // to enkeltrettede kurver mellem de samme to punkter (ovale "øer") bliver til én tovejs vej
+  const rd = OSM.roads, drop = new Set();
+  for (let i = 0; i < rd.length; i++) for (let j = i + 1; j < rd.length; j++) { const a = rd[i], b = rd[j]; if (!a.ow || !b.ow || drop.has(a) || drop.has(b) || !a.p.some(q => near(q, 130))) continue;
+    const a0 = a.p[0], a1 = a.p[a.p.length - 1], b0 = b.p[0], b1 = b.p[b.p.length - 1]; if (hyp(a0[0] - b1[0], a0[1] - b1[1]) < 3 && hyp(a1[0] - b0[0], a1[1] - b0[1]) < 3) { drop.add(b); a.ow = 0; a.p = [a0, a1]; } }
+  OSM.roads = rd.filter(r => !drop.has(r));
+  // den slyngede sløjfe ved sydøst: én ret forbindelse mellem de to veje
+  OSM.roads = OSM.roads.filter(r => !(r.c === 's' && r.p.length >= 6 && r.p.every(q => hyp(q[0] - 1650, q[1] - 772) < 28)));
+  OSM.roads.push({ c: 's', ow: 0, p: [[1661, 789], [1657, 784], [1653, 779], [1646, 777], [1641, 771], [1640, 764], [1642, 758], [1643, 754]] });
+  // ny rundkørsel (mod uret, højretrafik) og fire ben
+  const ring = []; for (let k = 0; k <= 36; k++) { const a = Math.PI + k * Math.PI / 18 * -1; ring.push([C[0] + RR * Math.cos(a), C[1] + RR * Math.sin(a)]); }
+  const rv = a => { const k = Math.round(((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) / (Math.PI / 18)) % 36; const t = k * Math.PI / 18; return [C[0] + RR * Math.cos(t), C[1] + RR * Math.sin(t)]; };
+  // ringen skal hit via de samme vinkler som benene bruger
+  const legs = [[[1535, 721], 't'], [[1615, 745], 'p'], [[1576, 696], 'r']];
+  const ringPts = []; for (let k = 0; k <= 36; k++) { const t = -k * Math.PI / 18; ringPts.push(rv(t)); }
+  OSM.roads.push({ c: 't', ow: 1, p: ringPts });
+  for (const [q, c] of legs) { const e = rv(ang(q)); OSM.roads.push({ c, ow: 0, p: [q, e] }); }
+  // Thistedvej fortsætter ind i rundkørslen som samme brede vej
+  for (const r of OSM.roads) if (r.c === 't' && !r.ow && r.p.every(q => q[0] > 1600 && q[0] < 1870 && q[1] > 735 && q[1] < 830)) r.c = 'p';
+  OSM.nylv = OSM.nylv.filter(w => !w.some(q => near(q, 130)) && !(w[0][0] === 1859.5 || w[w.length - 1][0] === 1859.5 && w[0][0] === 1728));
+  OSM.thisted = OSM.thisted.concat(OSM.nylv.filter(w => w[0][0] > 1900 || w[w.length - 1][0] > 1900)); OSM.nylv = OSM.nylv.filter(w => !(w[0][0] > 1900 || w[w.length - 1][0] > 1900));
+}
 for (const e of EDGES) if (e.kind === 'lead' && e.name !== 'C-GA1') { const n = +e.name.slice(3); const p = e.pts, q = p[p.length - 1], r = p[p.length - 2]; const ang = Math.atan2(q[1] - r[1], q[0] - r[0]); const span = n <= 3 ? 30 : n === 10 ? 65 : n >= 11 ? 30 : 40, nn = n >= 2 && n <= 8 ? n - 1 : n; let sx = q[0], sy = q[1];
   STANDS.push({ n: nn, lead: e, node: e.b, lane: e.a, ang, x: sx, y: sy, span, occ: null }); }
 
@@ -299,6 +333,7 @@ function newGame(forceDay) {
   RW = rwFrame(settings.rw);
   G = { turns: [], delays: [], qn: 0, day, t: hm('05:30'), rt: 0, lastSpawn: -999, planes: [], veh: [], walkers: [], msg: [], score: 0, onTime: 0, done: 0, ga: 0, inc: 0, sel: null, follow: false, end: false, nextId: 1, events: [] };
   for (const s of makeSched(day)) {
+    if (s[0] && hm(s[2]) >= 23 * 3600) continue; // ingen ankomster efter kl. 23
     const T = TYPES[s[6]];
     const p = { id: G.nextId++, type: s[6], T, liv: s[7], csIn: s[0], from: s[1], sta: s[2] ? hm(s[2]) : null, cs: s[0] || s[3], csOut: s[3], to: s[4], std: hm(s[5]), state: s[0] ? 'sched' : 'stand', x: 0, y: 0, ang: 0, v: 0, alt: 0, svc: {}, flags: {}, path: null, pi: 0, ps: 0, need: '' };
     if (!s[0]) { const st = STANDS.find(z => z.n === (s[8] >= 2 && s[8] <= 8 ? s[8] - 1 : s[8])) || STANDS.find(z => !z.occ && z.n < 8); parkAt(p, st); p.cs = s[3]; p.phase = 'svc'; p.pax = 0; for (const [k] of SERVICES) p.svc[k] = 0; p.svc.clean = 3; p.deboard = 1; }
@@ -342,7 +377,7 @@ function update(dt) {
   for (const w of G.walkers) { const tg = w.wp[w.wi]; if (!tg) { w.done = true; if (w.bp && w.bp.pax < w.bp.paxOut) w.bp.pax++; continue; } const dx = tg[0] - w.x, dy = tg[1] - w.y, d = hyp(dx, dy); const onSt = w.out ? w.wi === 1 : w.wi === w.wp.length - 1; const sp = w.sp * (onSt ? .8 : 1); if (d < .4) w.wi++; else { w.x += dx / d * Math.min(d, sp * dt); w.y += dy / d * Math.min(d, sp * dt); } } G.walkers = G.walkers.filter(w => !w.done);
   // needs
   for (const p of G.planes) p.need = needOf(p);
-  if (!G.end && G.planes.every(p => p.state === 'gone')) { G.end = true; setTimeout(() => scene = 'end', 1200); }
+  if (!G.end && (G.planes.every(p => p.state === 'gone') || (G.t >= 86400 && G.planes.every(p => p.state === 'gone' || p.state === 'stand' || p.state === 'sched')))) { G.cut = G.planes.filter(p => p.state !== 'gone').length; G.end = true; setTimeout(() => scene = 'end', 1200); }
 }
 function needOf(p) {
   if (p.state === 'app' && !p.cleared) return 'land';
@@ -1279,7 +1314,7 @@ function drawPause() { ctx.fillStyle = 'rgba(5,10,20,.75)'; ctx.fillRect(0, 0, S
 function drawEnd() { ctx.fillStyle = 'rgba(5,10,20,.85)'; ctx.fillRect(0, 0, SW, SH); const pct = G.done ? Math.round(G.onTime / G.done * 100) : 0; const stars = pct >= 90 && G.ga === 0 ? 3 : pct >= 70 ? 2 : 1;
   T('SLUT', SW / 2, SH * .2, 30, '#fff', 'center', 700); T('★'.repeat(stars) + '☆'.repeat(3 - stars), SW / 2, SH * .28, 40, '#ffd166', 'center', 700);
   const dl = G.delays, late5 = dl.filter(x => x > 5).length, avg = dl.length ? Math.round(dl.reduce((x, y) => x + y, 0) / dl.length) : 0, best = G.turns.length ? Math.round(Math.min(...G.turns)) + ' min' : '–';
-  [['Afgange til tiden', pct + ' %'], ['Afgange i alt', G.done + ''], ['Forsinkede (over 5 min)', late5 + ''], ['Gns. forsinkelse', avg + ' min'], ['Hurtigste standtid', best], ['Omgange', G.ga + ''], ['Point', G.score + '']].forEach(([a, b], i) => { T(a, 40, SH * .36 + i * 34, 15, '#cfe0ff', 'left', 600, FONT2); T(b, SW - 40, SH * .36 + i * 34, 17, '#fff', 'right', 700); });
+  [['Afgange til tiden', pct + ' %'], ['Afgange i alt', G.done + ''], ['Forsinkede (over 5 min)', late5 + ''], ['Gns. forsinkelse', avg + ' min'], ['Hurtigste standtid', best], ['Omgange', G.ga + ''], ['Point', G.score + '']].concat(G.cut ? [['Overnatter på pladsen', G.cut + ' fly']] : []).forEach(([a, b], i) => { T(a, 40, SH * .36 + i * 34, 15, '#cfe0ff', 'left', 600, FONT2); T(b, SW - 40, SH * .36 + i * 34, 17, '#fff', 'right', 700); });
   btn('again', 40, SH * .68, SW - 80, 58, 'SPIL IGEN', '#3ddc97', '#13895a', () => newGame(), 17); btn('menu2', 40, SH * .68 + 70, SW - 80, 48, 'MENU', '#5a6a7a', '#2a3a4a', () => scene = 'menu', 14); }
 
 
