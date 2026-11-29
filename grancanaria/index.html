@@ -1071,8 +1071,8 @@ function drawPlane(p) { const T = p.T, C = LIV[p.liv], k = ws(1) * (1 + p.alt / 
     ctx.save(); body(); ctx.clip(); const yy = LY * T.fw * .22, gg = ctx.createLinearGradient(cx - hw, 0, cx + hw, 0); gg.addColorStop(0, 'rgba(255,255,255,0)'); gg.addColorStop(.5, `rgba(255,255,255,${.5 * I})`); gg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = gg; ctx.fillRect(cx - hw, yy - T.fw * .09, hw * 2, T.fw * .18);
     ctx.fillStyle = `rgba(255,255,255,${.10 * I})`; ctx.fillRect(-T.L / 2, yy - T.fw * .04, T.L, T.fw * .08); ctx.restore(); }
   ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fillRect(-T.L / 2 + 3, -T.fw * .12, T.L - 7, T.fw * .18);
-  ctx.fillStyle = '#1d2733'; ctx.beginPath(); ctx.moveTo(T.L / 2 - 1.4, -.7); ctx.lineTo(T.L / 2 - 2.6, -T.fw * .36); ctx.lineTo(T.L / 2 - 3.1, -T.fw * .33); ctx.lineTo(T.L / 2 - 3.1, T.fw * .33); ctx.lineTo(T.L / 2 - 2.6, T.fw * .36); ctx.lineTo(T.L / 2 - 1.4, .7); ctx.closePath(); ctx.fill();
-  drawFin(p, T, C);
+  ctx.fillStyle = 'rgba(29,39,51,.28)'; ctx.beginPath(); ctx.moveTo(T.L / 2 - 1.4, -.7); ctx.lineTo(T.L / 2 - 2.6, -T.fw * .36); ctx.lineTo(T.L / 2 - 3.1, -T.fw * .33); ctx.lineTo(T.L / 2 - 3.1, T.fw * .33); ctx.lineTo(T.L / 2 - 2.6, T.fw * .36); ctx.lineTo(T.L / 2 - 1.4, .7); ctx.closePath(); ctx.fill();
+  { const fx = -T.L / 2 + T.L * (T.prop ? .13 : .19); ctx.fillStyle = C.fin; ctx.beginPath(); ctx.moveTo(fx + T.L * .11, 0); ctx.lineTo(fx, -.35); ctx.lineTo(-T.L / 2 + .3, -.28); ctx.lineTo(-T.L / 2 + .3, .28); ctx.lineTo(fx, .35); ctx.closePath(); ctx.fill(); }
   if (T.prop) { ctx.fillStyle = C.wing; const rle = T.L / 2 - T.hle; ctx.fillRect(rle - T.hc, -T.hs / 2, T.hc, T.hs); ctx.fillStyle = C.fin; ctx.fillRect(rle - T.hc * .6, -.35, T.hc * .6, .7); }
   if (T.wl && T.prop) { ctx.fillStyle = C.tip; [1, -1].forEach(s => { const rle = T.L / 2 - T.le, tle = rle - (T.S / 2 - T.fw / 2) * T.sw; ctx.fillRect(tle - T.tc - .2, s * T.S / 2 - (s > 0 ? .5 : 0), T.tc + .3, .5); }); }
   planeLights(p, T, C, k);
@@ -1095,7 +1095,7 @@ function planeLights(p, T, C, k) {
         else { ctx.moveTo(tle - .3, sd * half); ctx.lineTo(tle - T.tc * .6, sd * (half + .05)); ctx.lineTo(tle - T.tc * .95 - .3, sd * (half + .75)); ctx.lineTo(tle - .05, sd * (half + .65)); }
         ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = .08; ctx.stroke(); }
     });
-    { const fw = T.fw / 2, x0 = T.L / 2 - 5.6, x1 = -T.L / 2 + T.L * .2; ctx.save(); ctx.setLineDash([.3, .42]); ctx.lineWidth = .22; ctx.strokeStyle = 'rgba(28,42,68,.2)'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x0, sd * fw * .86); ctx.lineTo(x1, sd * fw * .86); ctx.stroke(); } ctx.restore();
+    { const fw = T.fw / 2, x0 = T.L / 2 - 5.6, x1 = -T.L / 2 + T.L * .2; 
       ctx.strokeStyle = 'rgba(0,0,0,.14)'; ctx.lineWidth = .1; const dr = T.prop ? [T.L / 2 - 5.2, -T.L / 2 + 5] : [T.L / 2 - 6.4, T.L / 2 - 6.4 - T.L * .62, -T.L / 2 + 4.8]; for (const dx of dr) for (const sd of [-1, 1]) ctx.strokeRect(dx - .45, sd > 0 ? fw - .55 : -fw - .02, .9, .57);
       ctx.fillStyle = 'rgba(0,0,0,.18)'; for (const sd of [-1, 1]) ctx.fillRect(T.L / 2 - 1.9, sd * (fw * .32) - .12, 1.2, .24); }
     ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.arc(-T.L / 2 + .55, 0, .22, 0, TAU); ctx.fill();
