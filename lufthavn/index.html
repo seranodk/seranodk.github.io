@@ -32,7 +32,7 @@ const OSM={"thisted":[[[2741.0,2441.5],[2768.5,2463.0]],[[2442.0,1032.0],[2440.0
 //  AALBORG LUFTHAVN – flyveleder i Aalborg Lufthavn (EKYT)
 //  Geometri: VATSIM Scandinavia jordkort (EKDK-sectorfiles, GRplugin/Ground Network)
 // ======================================================================
-const VERSION = '6.7';
+const VERSION = '6.8';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none'; document.body.appendChild(saEl);
 let DPR = 1, SW = 390, SH = 844, SA = { l: 0, r: 0, t: 0, b: 0 };
@@ -710,10 +710,12 @@ function drawWorld() {
   for (const R of [R1, R2]) { const sh = R === R1 ? 7.5 : 3; ctx.save(); ctx.translate(wx(R.a[0]), wy(R.a[1])); ctx.rotate(Math.atan2(R.u.uy, R.u.ux)); ctx.fillStyle = '#8a8d84'; ctx.fillRect(-ws(60), -ws(R.w / 2 + sh), ws(R.u.l + 120), ws(R.w + 2 * sh)); ctx.restore(); }
   for (const r of D.regions) if (r.map === 'Runways') poly(r.pts, '#36393c');
   taxiWear(); runwayDetail(); surfaceExtra(); rwMarkings(R1, 1); rwMarkings(R2, 0); approachLights(R1, 1); approachLights(R1, 0); runwayExtras();
-  taxiMarkings(); apronMarkings(); buildings(); clearZone();
+  taxiMarkings(); apronMarkings(); standStains(); buildings(); clearZone();
 }
 
 function surfaceHash(i, j) { let h = (i * 374761393 + j * 668265263) | 0; h = (h ^ (h >> 13)) * 1274126177 | 0; return ((h ^ (h >> 16)) >>> 0) / 4294967295; }
+function standStains() { if (CAM.s < .8) return; for (const st of STANDS) { const X = wx(st.x), Y = wy(st.y); if (!onScr(X, Y, 80)) continue; for (let i = 0; i < 3; i++) { const h1 = surfaceHash(st.n * 7 + i, 5), h2 = surfaceHash(st.n * 7 + i, 9), h3 = surfaceHash(st.n * 7 + i, 15); ctx.fillStyle = `rgba(30,30,34,${(.07 + h3 * .06).toFixed(3)})`; ctx.beginPath(); ctx.ellipse(X + ws((h1 - .5) * 5), Y + ws((h2 - .5) * 5), ws(.7 + h3 * 1.6), ws(.5 + h1 * 1.1), h2 * 3, 0, TAU); ctx.fill(); }
+    ctx.strokeStyle = 'rgba(20,20,24,.06)'; ctx.lineWidth = Math.max(.6, ws(.5)); const f = [Math.cos(st.ang), Math.sin(st.ang)]; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(X - f[0] * ws(2), Y - f[1] * ws(2) + sd * ws(.6)); ctx.lineTo(X - f[0] * ws(30), Y - f[1] * ws(30) + sd * ws(.6)); ctx.stroke(); } } }
 function apronDetail() {
   if (CAM.s < .8) return;
   const u = R1.u, ux = u.ux, uy = u.uy, G0 = 22; ctx.save(); ctx.beginPath(); const add = pts => pts.forEach((q, i) => i ? ctx.lineTo(wx(q[0]), wy(q[1])) : ctx.moveTo(wx(q[0]), wy(q[1])));
@@ -733,6 +735,8 @@ function runwayDetail() {
     ctx.save(); ctx.translate(wx(R.a[0]), wy(R.a[1])); ctx.rotate(Math.atan2(R.u.uy, R.u.ux));
     const k = ws(1); ctx.fillStyle = 'rgba(255,255,255,.035)'; ctx.fillRect(0, -k * w * .3, k * L, k * w * .6);
     for (const [d0, sg] of [[0, 1], [L, -1]]) for (const [o0, o1, a, l] of [[-6.5, -3.2, .20, 520], [3.2, 6.5, .20, 520], [-2.6, 2.6, .10, 700], [-10, -7, .10, 300], [7, 10, .10, 300]]) { const x0 = d0 + sg * 60, x1 = d0 + sg * (60 + l); const g = ctx.createLinearGradient(k * x0, 0, k * x1, 0); g.addColorStop(0, 'rgba(10,10,12,' + a + ')'); g.addColorStop(1, 'rgba(10,10,12,0)'); ctx.fillStyle = g; ctx.fillRect(k * Math.min(x0, x1), k * o0, k * Math.abs(x1 - x0), k * (o1 - o0)); }
+    if (CAM.s > .22) for (const [d0, sg] of [[0, 1], [L, -1]]) for (let i = 0; i < 52; i++) { const q = d0 === 0 ? 0 : 131, h1 = surfaceHash(i + q, 11), h2 = surfaceHash(i + q, 13), h3 = surfaceHash(i + q, 17), len = 8 + h3 * 26, x = d0 + sg * (90 + h1 * 420), o = (h2 < .5 ? -1 : 1) * (1.4 + h3 * 5.2); ctx.fillStyle = `rgba(8,8,10,${(.05 + h2 * .09).toFixed(3)})`; ctx.fillRect(k * (sg > 0 ? x : x - len), k * (o - .3 * (1 + h1)), k * len, k * .6 * (1 + h1)); }
+    if (CAM.s > .22) for (const [d0, sg] of [[0, 1], [L, -1]]) for (let i = 0; i < 10; i++) { const q = d0 === 0 ? 0 : 77, h1 = surfaceHash(i + q, 41), h2 = surfaceHash(i + q, 43), x = d0 + sg * (240 + h1 * 380), len = 50 + h2 * 90, o = (h2 < .5 ? -1 : 1) * (.8 + h1 * 4); ctx.fillStyle = 'rgba(0,0,0,.045)'; ctx.fillRect(k * (sg > 0 ? x : x - len), k * (o - .5), k * len, k * 1); }
     ctx.fillStyle = 'rgba(0,0,0,.06)'; for (let i = 0; i < 40; i++) { const x = surfaceHash(i, 7) * L, o = (surfaceHash(i, 9) - .5) * w * .9; ctx.fillRect(k * x, k * o, k * (12 + surfaceHash(i, 3) * 40), k * (2 + surfaceHash(i, 5) * 4)); }
     ctx.restore(); } }
 function rwPt(R, d, o) { return [R.a[0] + R.u.ux * d - R.u.uy * o, R.a[1] + R.u.uy * d + R.u.ux * o]; }
@@ -1003,6 +1007,10 @@ function drawPlane(p) { const T = p.T, C = LIV[p.liv], k = ws(1) * (1 + p.alt / 
   if (SUN.day > .03) for (const [m, al0] of [[.85, .1], [1, .1], [1.18, .08]]) { const al = al0 * SUN.day; ctx.save(); const mag = (2.6 + sh * 1.17) * (.55 + SUN.len * .6) * m, sx = SUN.dx * mag, sy = SUN.dy * mag; const ca = Math.cos(-p.ang), sa = Math.sin(-p.ang); ctx.translate((sx * ca - sy * sa) / k * ws(1), (sx * sa + sy * ca) / k * ws(1)); ctx.fillStyle = `rgba(0,0,0,${p.alt > 3 ? al * .6 : al})`; body(); ctx.fill(); wing(1); ctx.fill(); wing(-1); ctx.fill(); stab(1); ctx.fill(); stab(-1); ctx.fill(); shExtra(m); ctx.restore(); }
   const LX = Math.cos(p.ang) * -SUN.dx + Math.sin(p.ang) * -SUN.dy, LY = -Math.sin(p.ang) * -SUN.dx + Math.cos(p.ang) * -SUN.dy; // lysretning (nordvest) i flyets egne koordinater
   lightCones(p, T);
+  const jetEng = () => { ctx.globalAlpha = .86; [1, -1].forEach(s => { const ex = T.L / 2 - T.le + 2.2, ey = s * T.eng; ctx.fillStyle = 'rgba(60,66,72,.8)'; ctx.fillRect(ex - T.el * .62, s > 0 ? ey - T.ew / 2 - .25 : ey + T.ew / 2 - .05, T.el * .3, .3); ctx.fillStyle = C.eng; rr(ex - T.el, ey - T.ew / 2, T.el, T.ew, T.ew / 2); ctx.fill();
+    { ctx.save(); rr(ex - T.el, ey - T.ew / 2, T.el, T.ew, T.ew / 2); ctx.clip(); const g = ctx.createLinearGradient(LX * T.ew / 2, ey + LY * T.ew / 2, -LX * T.ew / 2, ey - LY * T.ew / 2); g.addColorStop(0, 'rgba(255,255,255,.3)'); g.addColorStop(.45, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.3)'); ctx.fillStyle = g; ctx.fillRect(ex - T.el, ey - T.ew, T.el, T.ew * 2); ctx.restore(); }
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(ex - .25, ey - T.ew / 2 + .25, .25, T.ew - .5); ctx.strokeStyle = 'rgba(0,0,0,.2)'; ctx.lineWidth = .1; ctx.beginPath(); ctx.moveTo(ex - T.el * .55, ey - T.ew / 2 + .1); ctx.lineTo(ex - T.el * .55, ey + T.ew / 2 - .1); ctx.stroke(); }); ctx.globalAlpha = 1; };
+  if (!T.prop && !T.rear) jetEng();
   ctx.fillStyle = C.wing; wing(1); ctx.fill(); wing(-1); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = .12; wing(1); ctx.stroke(); wing(-1); ctx.stroke(); if (!(T.rear || T.prop)) { stab(1); ctx.fill(); stab(-1); ctx.fill(); }
   for (const sd of [1, -1]) { ctx.save(); wing(sd); ctx.clip(); const g = ctx.createLinearGradient(0, sd * T.fw / 2, 0, sd * T.S / 2); g.addColorStop(0, 'rgba(255,255,255,.16)'); g.addColorStop(.55, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(10,30,60,.16)'); ctx.fillStyle = g; ctx.fillRect(-T.L, -T.S, T.L * 2, T.S * 2); const rle = T.L / 2 - T.le, tle = rle - (T.S / 2 - T.fw / 2) * T.sw; ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = .16; ctx.beginPath(); ctx.moveTo(rle, sd * T.fw / 2 * .9); ctx.lineTo(tle, sd * T.S / 2); ctx.stroke(); ctx.strokeStyle = 'rgba(0,0,0,.22)'; ctx.lineWidth = .1; ctx.beginPath(); ctx.moveTo(rle - T.rc * .22, sd * T.fw / 2 * .9); ctx.lineTo(tle - T.tc * .2, sd * T.S / 2); ctx.stroke(); ctx.restore(); }
   for (const sd of [1, -1]) { ctx.save(); wing(sd); ctx.clip(); const rle = T.L / 2 - T.le, rc0 = [rle - T.rc * .5, sd * T.fw / 2], g = ctx.createRadialGradient(rc0[0], rc0[1], 0, rc0[0], rc0[1], T.rc * 1.1); g.addColorStop(0, 'rgba(0,0,0,.42)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(-T.L, -T.S, T.L * 2, T.S * 2);
@@ -1010,9 +1018,6 @@ function drawPlane(p) { const T = p.T, C = LIV[p.liv], k = ws(1) * (1 + p.alt / 
   controlSurf(p, T, C, k);
   if (T.prop) { [1, -1].forEach(s => { const ex = T.L / 2 - T.le + 2.6; ctx.fillStyle = C.eng; rr(ex - T.el, s * T.eng - T.ew / 2, T.el, T.ew, .5); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = .1; ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(ex - T.el + .3, s * T.eng - T.ew / 2 + .1, T.el - .6, .25); drawProp(p, T, C, s); }); }
   else if (T.rear) [1, -1].forEach(s => { ctx.fillStyle = C.eng; rr(-T.L / 2 + 5.2, s * (T.fw / 2 + .95) - T.ew / 2, T.el, T.ew, T.ew / 2); ctx.fill(); ctx.fillStyle = '#9aa0a6'; ctx.fillRect(-T.L / 2 + 7, s * (T.fw / 2) - .2, 1.2, s * .9); });
-  else [1, -1].forEach(s => { const ex = T.L / 2 - T.le + 2.2, ey = s * T.eng; ctx.fillStyle = 'rgba(60,66,72,.8)'; ctx.fillRect(ex - T.el * .62, s > 0 ? ey - T.ew / 2 - .25 : ey + T.ew / 2 - .05, T.el * .3, .3); ctx.fillStyle = C.eng; rr(ex - T.el, ey - T.ew / 2, T.el, T.ew, T.ew / 2); ctx.fill();
-    { ctx.save(); rr(ex - T.el, ey - T.ew / 2, T.el, T.ew, T.ew / 2); ctx.clip(); const g = ctx.createLinearGradient(LX * T.ew / 2, ey + LY * T.ew / 2, -LX * T.ew / 2, ey - LY * T.ew / 2); g.addColorStop(0, 'rgba(255,255,255,.45)'); g.addColorStop(.45, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.38)'); ctx.fillStyle = g; ctx.fillRect(ex - T.el, ey - T.ew, T.el, T.ew * 2); ctx.restore(); }
-    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(ex - .25, ey - T.ew / 2 + .25, .25, T.ew - .5); ctx.strokeStyle = 'rgba(0,0,0,.2)'; ctx.lineWidth = .1; ctx.beginPath(); ctx.moveTo(ex - T.el * .55, ey - T.ew / 2 + .1); ctx.lineTo(ex - T.el * .55, ey + T.ew / 2 - .1); ctx.stroke(); });
   ctx.fillStyle = C.body; body(); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.22)'; ctx.lineWidth = .12; body(); ctx.stroke();
   ctx.save(); body(); ctx.clip(); { const tl = T.L * .26, t0 = -T.L / 2 - 1; if (C.bands) C.bands.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(t0 + i * tl / 3, -T.fw, tl / 3 + .05, T.fw * 2); }); else { ctx.fillStyle = C.tail; ctx.fillRect(t0, -T.fw, tl, T.fw * 2); } ctx.fillStyle = C.stripe; ctx.globalAlpha = .9; ctx.fillRect(t0 + tl, -T.fw * .075, T.L - tl - 5, T.fw * .15); ctx.globalAlpha = 1; if (C.nose) { ctx.fillStyle = C.nose; ctx.fillRect(T.L / 2 - 6.5, -3, 7, 6); } } ctx.restore();
   { ctx.save(); body(); ctx.clip(); const f = T.fw / 2, g = ctx.createLinearGradient(LX * f, LY * f, -LX * f, -LY * f); g.addColorStop(0, 'rgba(255,255,255,.34)'); g.addColorStop(.38, 'rgba(255,255,255,.07)'); g.addColorStop(.62, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(8,24,52,.34)'); ctx.fillStyle = g; ctx.fillRect(-T.L, -T.fw, T.L * 2, T.fw * 2); ctx.restore(); }
@@ -1020,12 +1025,22 @@ function drawPlane(p) { const T = p.T, C = LIV[p.liv], k = ws(1) * (1 + p.alt / 
     const sa = p.ang - (Math.atan2(SUN.dy, SUN.dx) + 1.47), I = Math.max(0, Math.cos(sa)) * .75 + .25, cx = Math.sin(sa) * T.L * .3, hw = T.L * (.1 + .05 * Math.abs(Math.cos(sa)));
     ctx.save(); body(); ctx.clip(); const yy = LY * T.fw * .22, gg = ctx.createLinearGradient(cx - hw, 0, cx + hw, 0); gg.addColorStop(0, 'rgba(255,255,255,0)'); gg.addColorStop(.5, `rgba(255,255,255,${.5 * I})`); gg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = gg; ctx.fillRect(cx - hw, yy - T.fw * .09, hw * 2, T.fw * .18);
     ctx.fillStyle = `rgba(255,255,255,${.10 * I})`; ctx.fillRect(-T.L / 2, yy - T.fw * .04, T.L, T.fw * .08); ctx.restore(); }
+  { const dk = .4 + .6 * SUN.day, fw2 = T.fw / 2; ctx.save(); body(); ctx.clip();
+    const yy = LY * fw2 * .42, gs = ctx.createLinearGradient(0, yy - fw2 * .5, 0, yy + fw2 * .5); gs.addColorStop(0, 'rgba(255,255,255,0)'); gs.addColorStop(.5, `rgba(255,255,255,${.55 * dk})`); gs.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = gs; ctx.fillRect(-T.L / 2 + 2, yy - fw2 * .5, T.L - 4, fw2);
+    const gl = ctx.createLinearGradient(-T.L / 2, 0, T.L / 2, 0); gl.addColorStop(0, 'rgba(0,0,0,.09)'); gl.addColorStop(.32, 'rgba(255,255,255,0)'); gl.addColorStop(.64, `rgba(255,255,255,${.12 * dk})`); gl.addColorStop(1, 'rgba(0,0,0,.05)'); ctx.fillStyle = gl; ctx.fillRect(-T.L / 2, -T.fw, T.L, T.fw * 2);
+    ctx.strokeStyle = 'rgba(18,28,48,.24)'; ctx.lineWidth = fw2 * .34; body(); ctx.stroke();
+    ctx.fillStyle = `rgba(255,255,255,${.6 * dk})`; ctx.beginPath(); ctx.ellipse(T.L / 2 - (T.nl || 4.5) * .55, LY * fw2 * .5, 1.1, .38, 0, 0, TAU); ctx.fill(); ctx.restore();
+    for (const sd of [1, -1]) { ctx.save(); wing(sd); ctx.clip(); const rle = T.L / 2 - T.le, gw = ctx.createLinearGradient(rle, 0, rle - T.rc, 0); gw.addColorStop(0, `rgba(255,255,255,${.3 * dk})`); gw.addColorStop(.35, 'rgba(255,255,255,0)'); gw.addColorStop(1, 'rgba(0,0,0,.1)'); ctx.fillStyle = gw; ctx.fillRect(-T.L, -T.S, T.L * 2, T.S * 2); ctx.restore(); } }
   ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fillRect(-T.L / 2 + 3, -T.fw * .12, T.L - 7, T.fw * .18);
   ctx.fillStyle = 'rgba(29,39,51,.28)'; ctx.beginPath(); ctx.moveTo(T.L / 2 - 1.4, -.7); ctx.lineTo(T.L / 2 - 2.6, -T.fw * .36); ctx.lineTo(T.L / 2 - 3.1, -T.fw * .33); ctx.lineTo(T.L / 2 - 3.1, T.fw * .33); ctx.lineTo(T.L / 2 - 2.6, T.fw * .36); ctx.lineTo(T.L / 2 - 1.4, .7); ctx.closePath(); ctx.fill();
   { const fx = -T.L / 2 + T.L * (T.prop ? .13 : .19); ctx.fillStyle = C.fin; ctx.beginPath(); ctx.moveTo(fx + T.L * .11, 0); ctx.lineTo(fx, -.35); ctx.lineTo(-T.L / 2 + .3, -.28); ctx.lineTo(-T.L / 2 + .3, .28); ctx.lineTo(fx, .35); ctx.closePath(); ctx.fill(); }
   if (T.rear || T.prop) { const g = finGeom(p, T), dx = g.P2[0] - g.P1[0] - .5, dy = g.P2[1] - g.P1[1]; ctx.save(); ctx.translate(dx, dy); ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.translate(.3, .4); stab(1); ctx.fill(); stab(-1); ctx.fill(); ctx.translate(-.3, -.4); ctx.fillStyle = C.wing; stab(1); ctx.fill(); stab(-1); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.28)'; ctx.lineWidth = .1; stab(1); ctx.stroke(); stab(-1); ctx.stroke(); ctx.restore(); }
   if (T.prop) { ctx.fillStyle = C.wing; const rle = T.L / 2 - T.hle; ctx.fillRect(rle - T.hc, -T.hs / 2, T.hc, T.hs); ctx.fillStyle = C.fin; ctx.fillRect(rle - T.hc * .6, -.35, T.hc * .6, .7); }
   if (T.wl && T.prop) { ctx.fillStyle = C.tip; [1, -1].forEach(s => { const rle = T.L / 2 - T.le, tle = rle - (T.S / 2 - T.fw / 2) * T.sw; ctx.fillRect(tle - T.tc - .2, s * T.S / 2 - (s > 0 ? .5 : 0), T.tc + .3, .5); }); }
+  if (p.state === 'stand' && k * T.L > 30) { const fm = T.L / 2 - T.ng - T.wb, rle = T.L / 2 - T.le, tle = rle - (T.S / 2 - T.fw / 2) * T.sw;
+    ctx.fillStyle = 'rgba(30,30,34,.85)'; for (const sd of [-1, 1]) for (const dx of [-1.1, 1.1]) ctx.fillRect(fm + dx - .25, sd * 2.5 - .5, .5, 1);
+    const cone = (x, y) => { ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.arc(x + .15, y + .2, .45, 0, TAU); ctx.fill(); ctx.fillStyle = '#ff7a1a'; ctx.beginPath(); ctx.arc(x, y, .42, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, .22, 0, TAU); ctx.fill(); ctx.fillStyle = '#ff7a1a'; ctx.beginPath(); ctx.arc(x, y, .1, 0, TAU); ctx.fill(); };
+    for (const sd of [-1, 1]) cone(tle - T.tc * .5, sd * (T.S / 2 + 1.8)); cone(-T.L / 2 - 2.2, 0); }
   planeLights(p, T, C, k);
   ctx.restore(); }
 
