@@ -2,6 +2,12 @@
 
 Flyveleder-spil på Gran Canaria Lufthavn. Forenklet kort efter Navtech-diagram og satellitbilleder: to parallelle baner (03L/21R spilles), terminal med 12 stande og fingre, taxiveje R-7/R-12, afkørsler, MIL-apron, hav mod øst og motorvej mod vest.
 
+## v0.13
+
+- Rigtige afgange fra Gran Canaria (afgangstavler): Binter, Canaryfly, Vueling, Iberia Express, Norwegian, Ryanair, TUI, Condor, Jet2 m.fl., med rigtige flynumre og destinationer (La Palma, La Gomera, Madrid, Palma, Vigo, Paris, Santiago m.fl.). Ankomstnumre er afledt af selskabernes numrering.
+- Binter (grøn/blå), Canaryfly (mørkeblå/turkis) og Iberia Express (rød/gul) er tegnet i deres farver.
+- Ingen go-arounds mere: landingstilladelse gives automatisk.
+
 ## v0.12
 
 - Kliklyd kun på knapperne nede i bunden (klargør, boarding, trappe, pushback, take-off osv.), ikke på kamera, fly/bane m.fl.

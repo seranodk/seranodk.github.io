@@ -111,7 +111,7 @@ const HULL = [[0, 0], [1, 0], [1, 1]];
 //  GRAN CANARIA – flyveleder i Gran Canaria Lufthavn (GCLP)
 //  Geometri: VATSIM Scandinavia jordkort (EKDK-sectorfiles, GRplugin/Ground Network)
 // ======================================================================
-const VERSION = '0.12';
+const VERSION = '0.13';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none'; document.body.appendChild(saEl);
 let DPR = 1, SW = 390, SH = 844, SA = { l: 0, r: 0, t: 0, b: 0 };
@@ -159,7 +159,7 @@ const AP = {
   apron: { laneFrom: UV(GC.laneU[0], GC.vLane), laneTo: UV(GC.laneU[GC.laneU.length - 1], GC.vLane) },
   stands: { deadLead: '' },
   runwayOps: { hold: { '21R': '21L:K', '03L': '03R:J' }, exitList: { '21R': GC.list21, '03L': GC.list03 } },
-  destBearing: { 'København': 15, Oslo: 10, Stockholm: 12, Amsterdam: 18, 'London Gatwick': 25, Manchester: 22, Dublin: 12, Birmingham: 22, 'Düsseldorf': 20, 'Köln': 20, Frankfurt: 25, Madrid: 35, Barcelona: 40, Sevilla: 35, Tenerife: 285, Fuerteventura: 60, Lanzarote: 55 }
+  destBearing: { 'København': 15, Oslo: 10, Stockholm: 12, Amsterdam: 18, 'London Gatwick': 25, Manchester: 22, Dublin: 12, Birmingham: 22, 'Düsseldorf': 20, 'Köln': 20, Frankfurt: 25, Madrid: 35, Barcelona: 40, Sevilla: 35, Tenerife: 285, Fuerteventura: 60, Lanzarote: 55, Paris: 30, 'Santiago de Compostela': 25, 'La Gomera': 275, 'La Palma': 290, 'El Hierro': 285, 'Málaga': 40, Palma: 45, Vigo: 25, Valencia: 38, Hamburg: 22, 'München': 28, Stuttgart: 27, 'Kraków': 28, Brussels: 20, Pamplona: 30 }
 };
 let settings = { sound: true, rw: '03L', autoLand: true, diff: 'normal', weather: 'off', fx: false }; try { Object.assign(settings, JSON.parse(localStorage.getItem('gcTaarn') || '{}')); } catch (e) {}
 function saveSettings() { try { localStorage.setItem('gcTaarn', JSON.stringify(settings)); } catch (e) {} }
@@ -236,12 +236,13 @@ const TYPES = {
   AT76: { nf: 0.5, kx: 0, ky: 0, tw: 0.24, nl: 3.4, tl: 0.26, nm: 'ATR 72', L: 27.2, fw: 2.65, S: 27.05, le: 10.6, rc: 2.6, tc: 1.5, sw: .02, eng: 4.1, el: 5.5, ew: 1.1, hs: 7.3, hle: 24.6, hc: 1.9, prop: 3.93, vapp: 56 , ng: 2.6, wb: 10.8 },
 };
 const LIV = {
-  BIN: { logo: 'wave', body: '#f7f8fa', fin: '#00843d', tail: '#00843d', stripe: '#78be20', eng: '#00843d', tip: '#00843d', wing: '#c8cdd3', nm: 'Binter' },
+  BIN: { logo: 'wave', body: '#f7f8fa', fin: '#008a4c', tail: '#008a4c', stripe: '#1b75bc', eng: '#f1f3f5', tip: '#008a4c', wing: '#c8cdd3', nm: 'Binter' },
+  PM: { logo: 'wave', body: '#f7f8fa', fin: '#042ca4', tail: '#042ca4', stripe: '#4bc3eb', eng: '#e9eef5', tip: '#4bc3eb', wing: '#c8cdd3', nm: 'Canaryfly' },
   RYR: { logo: 'chev', body: '#f7f8fa', fin: '#073590', tail: '#073590', stripe: '#f1c933', eng: '#073590', tip: '#f1c933', wing: '#c8cdd3', nm: 'Ryanair' },
   VLG: { logo: 'stripe', body: '#f7f8fa', fin: '#f6c600', tail: '#f6c600', stripe: '#f6c600', eng: '#7d7d80', tip: '#f6c600', wing: '#c8cdd3', nm: 'Vueling' },
   CFG: { logo: 'diag', body: '#f7f8fa', fin: '#f2b800', tail: '#f2b800', bands: ['#f2b800', '#f7cf3b', '#ffe27a'], stripe: '#f2b800', eng: '#f2b800', tip: '#f2b800', wing: '#c8cdd3', nose: '#f2b800', nm: 'Condor' },
   TUI: { logo: 'swoosh', body: '#f7f8fa', fin: '#d40e14', tail: '#d40e14', stripe: '#d40e14', eng: '#d40e14', tip: '#d40e14', wing: '#c8cdd3', nm: 'TUI' },
-  IBE: { logo: 'bar', body: '#f7f8fa', fin: '#d7192d', tail: '#d7192d', stripe: '#f1c400', eng: '#d7192d', tip: '#d7192d', wing: '#c8cdd3', nm: 'Iberia' },
+  IBE: { logo: 'bar', body: '#f7f8fa', fin: '#cc0b24', tail: '#cc0b24', stripe: '#fab904', eng: '#cc0b24', tip: '#fab904', wing: '#c8cdd3', nm: 'Iberia Express' },
   EWG: { logo: 'W', body: '#f7f8fa', fin: '#a0006b', tail: '#a0006b', stripe: '#a0006b', eng: '#a0006b', tip: '#a0006b', wing: '#c8cdd3', nose: '#a0006b', nm: 'Eurowings' },
   EZY: { logo: 'chev', body: '#ff6600', fin: '#ff6600', tail: '#ff6600', stripe: '#f7f8fa', eng: '#f7f8fa', tip: '#ff6600', wing: '#d6d6d6', nm: 'easyJet' },
   J2: { logo: 'stripe', body: '#f7f8fa', fin: '#e2231a', tail: '#e2231a', stripe: '#e2231a', eng: '#e2231a', tip: '#e2231a', wing: '#c8cdd3', nose: '#e2231a', nm: 'Jet2' },
@@ -255,61 +256,58 @@ const DAYS = ['Søndag', 'Mandag', 'Tirsdag', 'Onsdag', 'Torsdag', 'Fredag', 'L�
 // Ugeplan: fiktiv, men med de rutetyper der flyver fra Gran Canaria (Binter, Ryanair, Vueling, Condor, TUI m.fl.)
 function makeSched(day) {
   const R = seeded((Math.random() * 1e6 | 0) + 7), pick = a => a[Math.floor(R() * a.length)], wk = day >= 1 && day <= 5, out = [], has = (...d) => d.includes(day);
-  // Fly der har holdt natten over (afgår tidligt)
-  out.push([null, null, null, 'NT3901', 'Tenerife', '06:30', 'AT76', 'BIN', 3]);
-  out.push([null, null, null, 'FR1421', 'London Gatwick', '06:40', 'B738', 'RYR', 5]);
-  out.push([null, null, null, 'DE1771', 'Düsseldorf', '06:45', 'A321', 'CFG', 7]);
-  out.push([null, null, null, 'VY3312', 'Barcelona', '06:50', 'A20N', 'VLG', 4]);
-  if (wk) out.push([null, null, null, 'IB8701', 'Madrid', '07:00', pick(['A20N', 'A321']), 'IBE', 6]); else out.push([null, null, null, 'X32141', 'Frankfurt', '07:05', 'B738', 'TUI', 6]);
-  out.push([null, null, null, 'DY1881', 'København', '07:10', pick(['B738', 'A20N']), 'NAX', 8]);
+  // Rigtige morgenafgange fra Gran Canaria (afgangstavler, nov. 2026): Binter, Vueling, Iberia Express, Canaryfly m.fl. – 6 vælges tilfældigt hver dag
+  const NP = [['IB1632', 'Madrid', '06:00', ['A20N', 'A321'], 'IBE'], ['VY3139', 'Paris', '06:25', 'A20N', 'VLG'], ['VY3174', 'Santiago de Compostela', '06:30', 'A20N', 'VLG'], ['NT105', 'Tenerife', '06:30', 'AT76', 'BIN'], ['VY3005', 'Barcelona', '06:55', 'A20N', 'VLG'],
+    ['NT200', 'Fuerteventura', '07:00', 'AT76', 'BIN'], ['NT101', 'Tenerife', '07:00', 'E190', 'BIN'], ['NT500', 'Lanzarote', '07:00', 'E190', 'BIN'], ['NT6002', 'Madrid', '07:00', 'E190', 'BIN'], ['NT350', 'La Gomera', '07:15', 'AT76', 'BIN'], ['NT300', 'La Palma', '07:20', 'AT76', 'BIN'],
+    ['PM615', 'Tenerife', '07:30', 'AT76', 'PM'], ['NT103', 'Tenerife', '07:30', 'AT76', 'BIN'], ['NT202', 'Fuerteventura', '07:30', 'AT76', 'BIN'], ['NT502', 'Lanzarote', '07:30', 'E190', 'BIN']];
+  { const early = NP.filter(q => hm(q[2]) <= hm('06:35')), rest = NP.filter(q => !early.includes(q)); for (let k = rest.length - 1; k > 0; k--) { const j2 = Math.floor(R() * (k + 1)); [rest[k], rest[j2]] = [rest[j2], rest[k]]; }
+    const first = pick(early), ch = [first].concat(rest.slice(0, 5)), stands = [3, 4, 5, 6, 7, 8]; for (let k = stands.length - 1; k > 0; k--) { const j2 = Math.floor(R() * (k + 1)); [stands[k], stands[j2]] = [stands[j2], stands[k]]; }
+    ch.forEach((q, k) => out.push([null, null, null, q[0], q[1], q[2], Array.isArray(q[3]) ? pick(q[3]) : q[3], q[4], stands[k]])); }
   const T = (ci, f, a, co, t, d, ty, l) => { const A = hm(a), D = Math.max(A + 25 * 60, hm(d)); out.push([ci, f, a, co, t, fmt(D), ty, l]); };
-  T('NT3903', 'Fuerteventura', '06:55', 'NT3904', 'Fuerteventura', '07:30', 'AT76', 'BIN');
-  T('FR1423', 'Manchester', '07:20', 'FR1424', 'Manchester', '08:05', 'B738', 'RYR');
-  T('IB8703', 'Madrid', '07:40', 'IB8704', 'Madrid', '08:25', pick(['A20N', 'A321']), 'IBE');
-  T('NT3905', 'Tenerife', '08:00', 'NT3906', 'Tenerife', '08:35', 'AT76', 'BIN');
-  T('EW9461', 'Köln', '08:10', 'EW9462', 'Köln', '08:55', 'A20N', 'EWG');
-  if (has(0, 3, 6)) T('DE1773', 'Frankfurt', '08:30', 'DE1774', 'Frankfurt', '09:20', 'A321', 'CFG');
-  T('VY3314', 'Barcelona', '08:45', 'VY3315', 'Barcelona', '09:25', 'A20N', 'VLG');
-  T('U2831', 'London Gatwick', '09:05', 'U2832', 'London Gatwick', '09:55', 'A20N', 'EZY');
-  T('X32143', 'Manchester', '09:30', 'X32144', 'Manchester', '10:20', 'B738', 'TUI');
-  T('NT3907', 'Lanzarote', '09:50', 'NT3908', 'Lanzarote', '10:25', 'E190', 'BIN');
-  T('DY1883', 'København', '10:15', 'DY1884', 'København', '11:00', pick(['B738', 'A20N']), 'NAX');
-  T('LS231', 'Birmingham', '10:35', 'LS232', 'Birmingham', '11:20', 'B738', 'J2');
-  T('FR1425', 'Dublin', '11:00', 'FR1426', 'Dublin', '11:45', 'B738', 'RYR');
-  T('SK1587', 'Stockholm', '11:25', 'SK1588', 'Stockholm', '12:10', pick(['A20N', 'CRJ9']), 'SAS');
-  T('NT3909', 'Tenerife', '11:45', 'NT3910', 'Tenerife', '12:20', 'AT76', 'BIN');
-  T('IB8705', 'Madrid', '12:10', 'IB8706', 'Madrid', '12:55', pick(['A20N', 'A321']), 'IBE');
-  T('VY3316', 'Sevilla', '12:30', 'VY3317', 'Sevilla', '13:10', 'A20N', 'VLG');
-  T('EW9463', 'Düsseldorf', '13:00', 'EW9464', 'Düsseldorf', '13:50', 'A20N', 'EWG');
-  if (has(1, 4, 6)) T('DE1775', 'Düsseldorf', '13:15', 'DE1776', 'Düsseldorf', '14:05', 'A321', 'CFG');
-  T('U2833', 'Manchester', '13:40', 'U2834', 'Manchester', '14:30', 'A20N', 'EZY');
-  T('NT3911', 'Fuerteventura', '14:00', 'NT3912', 'Fuerteventura', '14:35', 'E190', 'BIN');
-  T('FR1427', 'London Gatwick', '14:30', 'FR1428', 'London Gatwick', '15:15', 'B738', 'RYR');
-  T('X32145', 'Frankfurt', '14:55', 'X32146', 'Frankfurt', '15:45', 'B738', 'TUI');
-  T('KL1051', 'Amsterdam', '15:20', 'KL1052', 'Amsterdam', '16:05', 'E190', 'KLM');
-  T('NT3913', 'Tenerife', '15:45', 'NT3914', 'Tenerife', '16:20', 'AT76', 'BIN');
-  T('IB8707', 'Madrid', '16:10', 'IB8708', 'Madrid', '16:55', pick(['A20N', 'A321']), 'IBE');
-  T('DY1885', 'Oslo', '16:40', 'DY1886', 'Oslo', '17:25', 'B738', 'NAX');
-  T('VY3318', 'Barcelona', '17:00', 'VY3319', 'Barcelona', '17:40', 'A20N', 'VLG');
-  T('LS233', 'Manchester', '17:30', 'LS234', 'Manchester', '18:15', 'B738', 'J2');
-  T('NT3915', 'Lanzarote', '18:00', 'NT3916', 'Lanzarote', '18:35', 'AT76', 'BIN');
-  T('FR1429', 'Dublin', '18:30', 'FR1430', 'Dublin', '19:15', 'B738', 'RYR');
-  T('EW9465', 'Köln', '19:05', 'EW9466', 'Köln', '19:50', 'A20N', 'EWG');
-  T('SK1589', 'København', '19:40', 'SK1590', 'København', '20:25', pick(['A20N', 'CRJ9']), 'SAS');
-  T('NT3917', 'Tenerife', '20:10', 'NT3918', 'Tenerife', '20:45', 'AT76', 'BIN');
-  { // stor variation i morgenafgange: ruter, typer, flynumre, tider og antal skifter fra dag til dag
-    const ND = { NAX: ['København', 'Oslo', 'London Gatwick', 'Málaga'], SAS: ['København', 'Oslo'], KLM: ['Amsterdam'], JTM: ['Gran Canaria', 'Tenerife', 'Fuerteventura'], SNC: ['Tenerife', 'Gran Canaria'], RYR: ['London Gatwick', 'Manchester', 'Dublin'], CFG: ['Düsseldorf', 'Frankfurt', 'München'], BIN: ['Tenerife', 'Fuerteventura', 'Gran Canaria'], VLG: ['Barcelona', 'Bilbao'], IBE: ['Madrid', 'Barcelona'], TUI: ['Frankfurt', 'Hannover', 'Düsseldorf'] };
-    const SMc = ['AT76', 'CRJ9', 'E190'], LGc = ['A20N', 'B738', 'A321'], used = new Set(out.map(e => e[3]).concat(out.map(e => e[1] ? e[0] : null).filter(Boolean)));
-    const MIXD = ['Málaga', 'Tenerife', 'London Gatwick', 'Oslo', 'Alicante', 'Gran Canaria', 'København']; const rn = n => { const lo = Math.pow(10, n - 1); return String(Math.floor(R() * (9 * lo) + lo)); };
-    let nights = out.filter(e => e[0] === null);
-    for (const e of nights) {
-      if ((e[7] === 'SAS' || e[7] === 'NAX') && e[8] >= 4 && e[8] <= 6 && typeof LIV !== 'undefined' && LIV.SAS && LIV.NAX && R() < .35) { e[7] = e[7] === 'SAS' ? 'NAX' : 'SAS'; e[3] = (e[7] === 'SAS' ? 'SK' : 'D8') + rn(4); e[6] = pick(e[7] === 'SAS' ? ['A20N', 'A20N', 'CRJ9'] : ['B738', 'A20N']); e[4] = SMc.includes(e[6]) ? pick(['København', 'Oslo']) : pick(MIXD); }
-      else { if (R() < .85) e[4] = SMc.includes(e[6]) ? pick((ND[e[7]] || [e[4]]).concat(['Oslo'])) : pick((ND[e[7]] || []).concat(MIXD, MIXD)); const cls = SMc.includes(e[6]) ? SMc : LGc; if (R() < .45 && e[7] !== 'KLM') e[6] = pick(cls); if (R() < .6) { const dg = e[3].match(/\d+$/)[0].length; let c; do c = e[3].replace(/\d+$/, rn(dg)); while (used.has(c)); used.add(c); e[3] = c; } }
-      e[5] = fmt(hm(e[5]) + pick([0, 0, 0, 5, 10, 15, 20, 30, 40]) * 60);
-    }
-    for (let i = nights.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [nights[i], nights[j]] = [nights[j], nights[i]]; }
-    let keep = nights.length; for (const e of nights) if (keep > 4 && R() < .35) { out.splice(out.indexOf(e), 1); keep--; }
-  }
+  T('NT106', 'Tenerife', '07:20', 'NT107', 'Tenerife', '08:00', 'AT76', 'BIN');
+  T('D85713', 'København', '07:10', 'D85714', 'København', '08:00', 'B738', 'NAX');
+  T('NT205', 'Fuerteventura', '07:40', 'NT206', 'Fuerteventura', '08:15', 'AT76', 'BIN');
+  T('NT108', 'Tenerife', '08:05', 'NT109', 'Tenerife', '08:30', 'AT76', 'BIN');
+  T('VY3132', 'Málaga', '07:50', 'VY3133', 'Málaga', '08:35', 'A20N', 'VLG');
+  T('NT5105', 'Palma', '08:00', 'NT5106', 'Palma', '08:35', 'E190', 'BIN');
+  T('NT5211', 'Vigo', '08:10', 'NT5212', 'Vigo', '08:45', 'E190', 'BIN');
+  T('FR2031', 'Madrid', '08:15', 'FR2032', 'Madrid', '09:15', 'B738', 'RYR');
+  T('NT110', 'Tenerife', '08:40', 'NT111', 'Tenerife', '09:15', 'AT76', 'BIN');
+  T('NT501', 'Lanzarote', '08:55', 'NT504', 'Lanzarote', '09:30', 'E190', 'BIN');
+  T('IB1631', 'Madrid', '09:20', 'IB1634', 'Madrid', '10:05', pick(['A20N', 'A321']), 'IBE');
+  T('D85297', 'Hamburg', '10:05', 'D85298', 'Hamburg', '11:00', 'B738', 'NAX');
+  T('NT112', 'Tenerife', '10:20', 'NT113', 'Tenerife', '10:55', 'AT76', 'BIN');
+  T('X32238', 'München', '10:40', 'X32239', 'München', '11:50', 'B738', 'TUI');
+  T('NT203', 'Fuerteventura', '11:15', 'NT204', 'Fuerteventura', '12:00', 'AT76', 'BIN');
+  T('NT114', 'Tenerife', '12:10', 'NT115', 'Tenerife', '12:45', 'AT76', 'BIN');
+  T('FR2033', 'Madrid', '12:40', 'FR2034', 'Madrid', '13:35', 'B738', 'RYR');
+  T('NT511', 'Lanzarote', '13:10', 'NT512', 'Lanzarote', '13:45', 'E190', 'BIN');
+  T('VY3014', 'Barcelona', '13:20', 'VY3015', 'Barcelona', '14:05', 'A20N', 'VLG');
+  T('NT120', 'Tenerife', '13:30', 'NT121', 'Tenerife', '14:05', 'AT76', 'BIN');
+  T('VY3002', 'Barcelona', '14:40', 'VY3003', 'Barcelona', '15:55', 'A20N', 'VLG');
+  T('NT5421', 'Pamplona', '14:55', 'NT5422', 'Pamplona', '15:45', 'E190', 'BIN');
+  T('NT555', 'Lanzarote', '15:05', 'NT556', 'Lanzarote', '15:50', 'E190', 'BIN');
+  T('PM622', 'Tenerife', '15:10', 'PM623', 'Tenerife', '16:00', 'AT76', 'PM');
+  T('OR1629', 'Amsterdam', '15:15', 'OR1630', 'Amsterdam', '16:00', 'B738', 'TUI');
+  T('NT379', 'El Hierro', '15:20', 'NT380', 'El Hierro', '16:10', 'AT76', 'BIN');
+  T('LS1747', 'Manchester', '15:20', 'LS1748', 'Manchester', '16:20', 'B738', 'J2');
+  T('DE1522', 'München', '15:25', 'DE1523', 'München', '16:20', 'A321', 'CFG');
+  T('X32168', 'Stuttgart', '15:35', 'X32169', 'Stuttgart', '16:25', 'B738', 'TUI');
+  T('FR4503', 'Kraków', '15:30', 'FR4504', 'Kraków', '16:30', 'B738', 'RYR');
+  T('IB1613', 'Madrid', '15:35', 'IB1614', 'Madrid', '16:30', pick(['A20N', 'A321']), 'IBE');
+  T('NT152', 'Tenerife', '15:50', 'NT153', 'Tenerife', '16:30', 'E190', 'BIN');
+  T('D85699', 'Stockholm', '15:45', 'D85700', 'Stockholm', '16:40', 'B738', 'NAX');
+  T('VY3006', 'Barcelona', '15:55', 'VY3007', 'Barcelona', '16:45', 'A20N', 'VLG');
+  T('X32942', 'Düsseldorf', '15:55', 'X32943', 'Düsseldorf', '16:45', 'B738', 'TUI');
+  T('FR4958', 'Brussels', '16:00', 'FR4959', 'Brussels', '16:55', 'B738', 'RYR');
+  T('NT329', 'La Palma', '16:25', 'NT330', 'La Palma', '17:00', 'AT76', 'BIN');
+  T('PM874', 'Fuerteventura', '16:20', 'PM875', 'Fuerteventura', '17:00', 'AT76', 'PM');
+  T('FR7200', 'Valencia', '16:35', 'FR7201', 'Valencia', '17:20', 'B738', 'RYR');
+  T('NT263', 'Fuerteventura', '16:40', 'NT264', 'Fuerteventura', '17:15', 'AT76', 'BIN');
+  T('NT172', 'Tenerife', '18:30', 'NT173', 'Tenerife', '19:05', 'AT76', 'BIN');
+  T('VY3012', 'Barcelona', '18:50', 'VY3013', 'Barcelona', '19:35', 'A20N', 'VLG');
+  T('FR2035', 'Madrid', '19:40', 'FR2036', 'Madrid', '20:30', 'B738', 'RYR');
+  T('NT182', 'Tenerife', '20:15', 'NT183', 'Tenerife', '20:50', 'AT76', 'BIN');
   // tilfældig variation: nogle afgange udgår, tiderne forskydes i hele 5-minutters trin
   const res = [], sh = () => pick([-10, -5, 0, 0, 5, 5, 10, 15]) * 60;
   for (const e of out) {
@@ -395,7 +393,7 @@ function stepPlane(p, dt) {
   const T = p.T;
   switch (p.state) {
     case 'app': { p.v = lerp(p.v, T.vapp, dt * .1); p.d += p.v * dt; const P = rwPos(RW, p.d); p.x = P.x; p.y = P.y; p.ang = P.ang; { const a0 = Math.max(0, -(p.d - 300) * .0524); p.alt = a0 < 9 ? a0 * (.35 + .65 * a0 / 9) : a0; }
-      if (p.d > -1100 && !p.cleared) { goAround(p, 'ingen landingstilladelse'); break; }
+      if (p.d > -1100 && !p.cleared) { p.cleared = true; msg(p.cs + ' – landingstilladelse givet automatisk', 'radio'); radio(); }
       if (p.d > -60 && rwOccupied(p)) { goAround(p, 'banen var ikke fri'); break; }
       if (p.d >= 300) { p.state = 'roll'; p.onRwy = true; p.alt = 0; p.tdT = performance.now(); fxTouch(p); snd('skid', .5); p.revT = 7; if (T.prop) snd('prop', .45, 1); else { sndAt(p, sk(p, 'touch'), .8); setTimeout(() => sndAt(p, sk(p, 'rev'), .7), 700); } if (!p.exit) p.exit = chooseExit(p, p.d, p.v); }
       break; }

@@ -2,6 +2,11 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 6.11
+
+- Ingen go-arounds mere: landingstilladelse gives automatisk, og afgående fly venter på banen, i stedet for at komme i vejen. Landende fly holder i venteområdet, mens et fly står klar på banen.
+- Et fly kan ikke sendes ud på banen, før den er fri. Det afventer og kører først ud, når det er muligt.
+
 ## Version 6.10
 
 - Kliklyd kun på knapperne nede i bunden (klargør, boarding, trappe, pushback, take-off osv.), ikke på kamera, fly/bane m.fl.
