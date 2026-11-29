@@ -10,7 +10,7 @@
 <title>Billard</title>
 <meta name="spil:navn" content="Billard">
 <meta name="spil:genre" content="Billard">
-<meta name="description" content="Pool i klubhus-stil med rigtig kuglefysik. Spil 8-ball eller 9-ball mod computeren eller en ven – med sigtelinje, kraft og effekt på køballen.">
+<meta name="description" content="Pool i klubhus-stil med rigtig kuglefysik. Jagt rekorden på færrest stød, eller spil 8-ball og 9-ball mod computeren eller en ven – med sigtelinje, kraft og effekt på køballen.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -27,7 +27,7 @@ const SND_DATA={"strike": "data:audio/mpeg;base64,SUQzBAAAAAABJFRYWFgAAAATAAADbW
 <script>
 'use strict';
 // ================= BILLARD =================
-const VERSION = '0.5';
+const VERSION = '0.6';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 let DPR = 1, SW = 390, SH = 844, SA = { l: 0, r: 0, t: 0, b: 0 };
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'; document.body.appendChild(saEl);
@@ -58,6 +58,33 @@ const settings = Object.assign({ game: '8', mode: 'cpu', level: 1, cloth: 0 }, s
 const CLOTHS = [{ navn: 'Grøn', a: '#2bb36b', b: '#0d5e36', rim: '#0b4f2e', rgb: [30, 140, 85] }, { navn: 'Blå', a: '#2f7fd6', b: '#103e7a', rim: '#0c3265', rgb: [30, 80, 170] }, { navn: 'Vinrød', a: '#b8324a', b: '#5e0f1f', rim: '#4a0a18', rgb: [150, 30, 50] }];
 const cloth = () => CLOTHS[settings.cloth || 0];
 function saveSettings() { store.set('settings', settings); }
+// ---------- brugernavn + topliste (antal stød) ----------
+let PNAME = store.get('navn', ''), P2NAME = store.get('navn2', 'Spiller 2');
+const HS = {
+  get(t) { return store.get('hs_' + t, []); },
+  best(t) { const l = HS.get(t); return l.length ? l[0].n : null; },
+  bestFor(t, navn) { const l = HS.get(t).filter(e => e.navn === navn); return l.length ? l[0].n : null; },
+  add(t, navn, n) { const l = HS.get(t); const e = { navn, n, d: Date.now() }; l.push(e); l.sort((a, b) => a.n - b.n || a.d - b.d); const top = l.slice(0, 10); store.set('hs_' + t, top); return { rank: top.indexOf(e), list: top }; }
+};
+let nameOpen = false;
+function askName(title, def, cb, canCancel) {
+  nameOpen = true; const o = document.createElement('div');
+  o.style.cssText = "position:fixed;inset:0;background:rgba(8,6,4,.8);display:flex;align-items:center;justify-content:center;z-index:10;touch-action:auto;font-family:Barlow,sans-serif";
+  o.innerHTML = '<form style="background:#2a1d12;border:1px solid rgba(255,240,210,.25);border-radius:18px;padding:22px;width:min(320px,86vw);box-shadow:0 10px 40px rgba(0,0,0,.6)">'
+    + '<div style="font:700 28px \'Barlow Condensed\',sans-serif;color:#f7e7c4;margin-bottom:4px;text-align:center"></div>'
+    + '<div style="font:600 14px Barlow,sans-serif;color:#cbbfa6;margin-bottom:14px;text-align:center">Navnet bruges på toplisten</div>'
+    + '<input maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="done" style="width:100%;box-sizing:border-box;font:600 20px Barlow,sans-serif;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,240,210,.3);background:#1a120c;color:#fbf3e4;outline:none;-webkit-user-select:text;user-select:text">'
+    + '<button type="submit" style="margin-top:14px;width:100%;font:700 21px \'Barlow Condensed\',sans-serif;padding:12px;border:0;border-radius:14px;background:#1f7a4d;color:#fbf3e4">OK</button>'
+    + (canCancel ? '<button type="button" class="cx" style="margin-top:8px;width:100%;font:600 16px Barlow,sans-serif;padding:10px;border:0;border-radius:14px;background:rgba(255,240,210,.1);color:#fbf3e4">Annullér</button>' : '')
+    + '</form>';
+  o.querySelector('div').textContent = title;
+  const inp = o.querySelector('input'); inp.value = def || '';
+  const close = () => { o.remove(); nameOpen = false; };
+  o.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const v = inp.value.replace(/\s+/g, ' ').trim().slice(0, 14); if (!v) { inp.focus(); return; } inp.blur(); close(); cb(v); });
+  const cx = o.querySelector('.cx'); if (cx) cx.addEventListener('click', close);
+  document.body.appendChild(o); setTimeout(() => { inp.focus(); inp.select(); }, 60);
+}
+function setName(v) { PNAME = v; store.set('navn', v); }
 
 let G = null, scene = 'menu', menuT = 0;
 function mkBall(n, x, y) { const b = { n, x, y, vx: 0, vy: 0, on: true, sink: 0, px: 0, py: 0, sp: 0, R: [1, 0, 0, 0, 1, 0, 0, 0, 1] }; rotBall(b, rnd(-1, 1), rnd(-1, 1), 0, rnd(0, .9)); rotBall(b, 0, 0, 1, rnd(0, 6)); return b; }
@@ -86,9 +113,9 @@ function rack() {
   return balls;
 }
 function newGame() {
-  G = { type: settings.game, mode: settings.mode, players: settings.mode === 'cpu' ? ['Du', 'Computer'] : settings.mode === '2p' ? ['Spiller 1', 'Spiller 2'] : ['Du'], turn: 0, groups: [null, null], cue: mkBall(0, TW / 2 + rnd(-30, 30), TH * .78), balls: [], fx: [], stroke: null, phase: 'aim', aim: -PI / 2, power: 0, spin: { x: 0, y: 0 }, inHand: true, inHandKitchen: true, msg: '', msgT: 0, shot: null, t: 0, broke: false, fouls: [0, 0], winner: null, cpu: null, shots: 0, potCount: [0, 0], trail: [] };
+  G = { type: settings.game, mode: settings.mode, players: settings.mode === 'cpu' ? [PNAME || 'Du', 'Computer'] : settings.mode === '2p' ? [PNAME || 'Spiller 1', P2NAME] : [PNAME || 'Du'], turn: 0, groups: [null, null], cue: mkBall(0, TW / 2 + rnd(-30, 30), TH * .78), balls: [], fx: [], stroke: null, phase: 'aim', aim: -PI / 2, power: 0, spin: { x: 0, y: 0 }, inHand: true, inHandKitchen: true, msg: '', msgT: 0, shot: null, t: 0, broke: false, fouls: [0, 0], winner: null, cpu: null, shots: 0, penalty: 0, hs: null, prevBest: null, potCount: [0, 0], trail: [] };
   G.cue.n = 0; G.balls = rack(); G.balls.unshift(G.cue);
-  scene = 'game'; G.msg = G.players[0] + ' starter – læg køballen og slå ud'; G.msgT = 3;
+  scene = 'game'; G.msg = G.mode === 'solo' ? 'Ryd bordet på så få stød som muligt' : G.players[0] + ' starter – læg køballen og slå ud'; G.msgT = 3;
   if (isCPU()) startCPU();
 }
 function isCPU() { return G && G.mode === 'cpu' && G.turn === 1; }
@@ -160,8 +187,9 @@ function endShot() {
   const potted = s.potted, cuePotted = potted.includes(0), objPotted = potted.filter(n => n !== 0);
   let foul = '', keep = false, win = null;
   if (G.mode === 'solo') { // træning
-    if (cuePotted) { foul = 'Køballen i lommen'; G.cue.on = true; G.cue.drop = null; G.cue.x = TW / 2; G.cue.y = TH * .78; G.inHand = true; G.inHandKitchen = false; placeCueFree(); }
-    if (objBalls().length === 0) win = 0; G.phase = 'aim'; if (win != null) return gameOver(win, 'Bordet er ryddet!');
+    if (cuePotted) { foul = 'Køballen i lommen: +1 strafstød'; G.shots++; G.penalty++; G.cue.on = true; G.cue.drop = null; G.cue.x = TW / 2; G.cue.y = TH * .78; G.inHand = true; G.inHandKitchen = false; placeCueFree(); Snd.play('ooh', .4); }
+    if (objBalls().length === 0) win = 0; G.phase = 'aim'; G.spin = { x: 0, y: 0 };
+    if (win != null) { G.prevBest = HS.best(G.type); G.hs = HS.add(G.type, G.players[0], G.shots); return gameOver(win, G.hs.rank === 0 ? 'NY REKORD!' : G.hs.rank > 0 ? 'Nr. ' + (G.hs.rank + 1) + ' på toplisten' : 'Ikke på toplisten denne gang'); }
     G.msg = foul || (objPotted.length ? 'Godt stød!' : ''); G.msgT = 2; return;
   }
   if (G.type === '8') {
@@ -206,7 +234,7 @@ function snapshotRules() { const t = legalTargets(G.turn); legalTargetsAtStart =
 function respot(n) { const b = G.balls.find(x => x.n === n); b.on = true; b.sink = 0; b.x = TW / 2; b.y = TH * .25; while (G.balls.some(o => o !== b && o.on && Math.hypot(o.x - b.x, o.y - b.y) < BR * 2)) b.y -= BR * 2; }
 function placeCueFree() { const c = G.cue; c.vx = c.vy = 0; c.sink = 0; if (!validCuePos(c.x, c.y)) { c.x = TW / 2; c.y = TH * .78; let k = 0; while (!validCuePos(c.x, c.y) && k < 50) { c.x = rnd(BR * 2, TW - BR * 2); c.y = rnd(TH * .55, TH - BR * 2); k++; } } }
 function validCuePos(x, y) { if (x < BR || x > TW - BR || y < BR || y > TH - BR) return false; if (POCKETS.some(([px, py, r]) => Math.hypot(px - x, py - y) < r + BR * 1.6)) return false; if (G.inHandKitchen && y < TH * .75) return false; return !G.balls.some(b => b.on && b.n !== 0 && Math.hypot(b.x - x, b.y - y) < BR * 2 + 1); }
-function gameOver(w, why) { if (G.players.length > 1) MATCH.wins[w]++; G.winner = w; G.why = why; scene = 'over'; G.overT = 0; G.phase = 'over'; G.shot = null; G.stroke = null; G.confetti = []; if (G.mode !== 'cpu' || w === 0) for (let i = 0; i < 120; i++) G.confetti.push({ x: rnd(0, 1), y: rnd(-1, 0), vy: rnd(.15, .35), vx: rnd(-.05, .05), r: rnd(0, 6), vr: rnd(-6, 6), c: ['#ffd166', '#3ddc97', '#ff6b6b', '#8fd3ff', '#fff'][i % 5] }); if (G.mode === 'cpu') Snd.play(w === 0 ? 'applause' : 'ooh', w === 0 ? .9 : .6); else Snd.play('applause', .8); }
+function gameOver(w, why) { if (G.players.length > 1) MATCH.wins[w]++; G.winner = w; G.why = why; G.msgT = 0; scene = 'over'; G.overT = 0; G.phase = 'over'; G.shot = null; G.stroke = null; G.confetti = []; if (G.mode !== 'cpu' || w === 0) for (let i = 0; i < 120; i++) G.confetti.push({ x: rnd(0, 1), y: rnd(-1, 0), vy: rnd(.15, .35), vx: rnd(-.05, .05), r: rnd(0, 6), vr: rnd(-6, 6), c: ['#ffd166', '#3ddc97', '#ff6b6b', '#8fd3ff', '#fff'][i % 5] }); if (G.mode === 'cpu') Snd.play(w === 0 ? 'applause' : 'ooh', w === 0 ? .9 : .6); else Snd.play('applause', .8); }
 
 // ---------- computer ----------
 function clearPath(x1, y1, x2, y2, ignore) { const dx = x2 - x1, dy = y2 - y1, L2 = dx * dx + dy * dy; for (const b of G.balls) { if (!b.on || ignore.includes(b)) continue; const t = clamp(((b.x - x1) * dx + (b.y - y1) * dy) / L2, 0, 1); if (Math.hypot(x1 + dx * t - b.x, y1 + dy * t - b.y) < BR * 2 - .5) return false; } return true; }
@@ -421,6 +449,7 @@ function drawHUD() {
     list.forEach((n, i) => { const on = g.balls.some(b => b.n === n && b.on); const bx = p === 0 ? x + 14 + i * 11 : x + w - 14 - i * 11; ballIcon(n, bx, top + 30, 4.8, !on); });
     if (g.type === '8' && !g.groups[p] && two) T(g.broke ? 'Åbent bord' : '', p === 0 ? x + 10 : x + w - 10, top + 30, 9.5, '#cbbfa6', p === 0 ? 'left' : 'right', 600);
   }
+  if (g.mode === 'solo') { const best = HS.best(g.type); T('STØD ' + g.shots, SW - 66, top + 15, 17, '#ffd166', 'right', 800); T(best != null ? 'Rekord: ' + best : 'Ingen rekord endnu', SW - 66, top + 31, 9.5, '#cbbfa6', 'right', 600, FONT2); T(objBalls().length + ' kugler tilbage', 30, top + 30, 9.5, '#cbbfa6', 'left', 600, FONT2); }
   if (g.type === '9') { const low = Math.min(...objBalls().map(b => b.n)); T('Laveste:', SW / 2 - 10, top + 52, 10, '#cbbfa6', 'right', 600); ballIcon(low, SW / 2 + 4, top + 52, 6); }
   // besked
   if (g.msgT > 0 && g.msg) { ctx.globalAlpha = Math.min(1, g.msgT * 2); ctx.font = `700 13px ${FONT2}`; const w = Math.min(SW - 30, ctx.measureText(g.msg).width + 26); rr(SW / 2 - w / 2, sy(TH / 2) - 16, w, 32, 16); ctx.fillStyle = 'rgba(10,8,6,.82)'; ctx.fill(); T(g.msg, SW / 2, sy(TH / 2), 13, '#ffe7b0', 'center', 700, FONT2); ctx.globalAlpha = 1; }
@@ -473,27 +502,50 @@ function drawMenu() {
   button('hal', SW - 196 - SA.r, top, 184, 32, () => { location.href = 'https://seranodk.github.io/'; }); rr(SW - 196 - SA.r, top, 184, 32, 16); ctx.fillStyle = 'rgba(255,240,210,.14)'; ctx.fill(); T('← Tilbage til spillehallen', SW - 104 - SA.r, top + 17, 14, '#fbf3e4', 'center', 600, FONT2);
   uiBtn('snd', 12 + SA.l, top, 44, 32, Snd.mute ? '🔇' : '🔊', null, () => Snd.setMute(!Snd.mute), 15);
   T('BILLARD', SW / 2, top + 100, Math.min(72, SW / 5.2), '#f7e7c4', 'center', 800);
-  T('Pool med rigtig kuglefysik', SW / 2, top + 145, 16, '#cbbfa6', 'center', 600, FONT2);
-  const w = Math.min(340, SW - 48), x = SW / 2 - w / 2; let y = top + 186;
-  choice('SPIL', x, y, w, ['8-ball', '9-ball'], settings.game === '8' ? 0 : 1, i => { settings.game = i ? '9' : '8'; saveSettings(); }); y += 76;
-  choice('COMPUTERENS NIVEAU', x, y, w, ['Let', 'Normal', 'Svær'], settings.level, i => { settings.level = i; saveSettings(); }); y += 76;
-  choice('KLÆDE', x, y, w, CLOTHS.map(c => c.navn), settings.cloth || 0, i => { settings.cloth = i; saveSettings(); }); y += 84;
-  uiBtn('cpu', x, y, w, 56, 'MOD COMPUTEREN', '#1f7a4d', () => { settings.mode = 'cpu'; saveSettings(); newGame(); }, 22); y += 66;
-  uiBtn('2p', x, y, w, 56, '2 SPILLERE', '#7a4a1f', () => { settings.mode = '2p'; saveSettings(); newGame(); }, 22); y += 66;
-  uiBtn('solo', x, y, w, 48, 'TRÆNING', null, () => { settings.mode = 'solo'; saveSettings(); newGame(); }, 19);
+  T('Pool med rigtig kuglefysik', SW / 2, top + 140, 16, '#cbbfa6', 'center', 600, FONT2);
+  const w = Math.min(340, SW - 48), x = SW / 2 - w / 2; let y = top + 160;
+  const nm = PNAME || '–'; button('name', x, y, w, 34, () => askName('Skift navn', PNAME, setName, true)); rr(x, y, w, 34, 17); ctx.fillStyle = 'rgba(255,240,210,.1)'; ctx.fill(); T('Spiller: ' + nm + '   ✎', SW / 2, y + 18, 15, '#fbf3e4', 'center', 700, FONT2); y += 66;
+  choice('SPIL', x, y, w, ['8-ball', '9-ball'], settings.game === '8' ? 0 : 1, i => { settings.game = i ? '9' : '8'; saveSettings(); }); y += 70;
+  choice('COMPUTERENS NIVEAU', x, y, w, ['Let', 'Normal', 'Svær'], settings.level, i => { settings.level = i; saveSettings(); }); y += 70;
+  choice('KLÆDE', x, y, w, CLOTHS.map(c => c.navn), settings.cloth || 0, i => { settings.cloth = i; saveSettings(); }); y += 60;
+  const rw = Math.round(w * .62);
+  uiBtn('solo', x, y, rw, 56, 'REKORD-JAGT', '#1f7a4d', () => { settings.mode = 'solo'; saveSettings(); newGame(); }, 22);
+  uiBtn('hs', x + rw + 8, y, w - rw - 8, 56, 'TOPLISTE', '#8a6a1c', () => { scene = 'hs'; }, 19); y += 62;
+  const mb = HS.bestFor(settings.game, PNAME), ab = HS.best(settings.game); T('Ryd bordet på færrest stød · ' + (mb != null ? 'din rekord: ' + mb : ab != null ? 'rekord: ' + ab : 'ingen rekord endnu'), SW / 2, y + 4, 12, '#cbbfa6', 'center', 600, FONT2); y += 20;
+  uiBtn('cpu', x, y, w, 50, 'MOD COMPUTEREN', '#2c5f7a', () => { settings.mode = 'cpu'; saveSettings(); newGame(); }, 20); y += 58;
+  uiBtn('2p', x, y, w, 50, '2 SPILLERE', '#7a4a1f', () => { askName('Navn på spiller 2', P2NAME, v => { P2NAME = v; store.set('navn2', v); settings.mode = '2p'; saveSettings(); newGame(); }, true); }, 20);
   T('v' + VERSION, 14 + SA.l, SH - 14 - SA.b, 11, 'rgba(255,240,210,.45)', 'left', 600, FONT2);
 }
+function drawHSList(t, cx, y, w, max, hi) {
+  const l = HS.get(t).slice(0, max); const x = cx - w / 2;
+  if (!l.length) { T('Ingen rekorder endnu – spil Rekord-jagt', cx, y + 14, 14, '#cbbfa6', 'center', 600, FONT2); return; }
+  l.forEach((e, i) => { const yy = y + i * 30; if (i === hi) { rr(x - 6, yy - 2, w + 12, 28, 10); ctx.fillStyle = 'rgba(255,209,102,.22)'; ctx.fill(); }
+    T((i + 1) + '.', x + 22, yy + 12, 15, i === 0 ? '#ffd166' : '#cbbfa6', 'right', 800); T(e.navn, x + 32, yy + 12, 15, '#fbf3e4', 'left', 700, FONT2);
+    T(new Date(e.d).toLocaleDateString('da-DK', { day: 'numeric', month: 'short' }), x + w - 70, yy + 12, 11, '#9c917c', 'right', 600, FONT2);
+    T(e.n + ' stød', x + w, yy + 12, 15, i === 0 ? '#ffd166' : '#fbf3e4', 'right', 800); });
+}
+function drawHS() { UI = []; layout(); drawTable(); ctx.fillStyle = 'rgba(8,6,4,.78)'; ctx.fillRect(0, 0, SW, SH);
+  const top = 20 + SA.t, w = Math.min(340, SW - 48), x = SW / 2 - w / 2;
+  T('TOPLISTE', SW / 2, top + 50, 46, '#f7e7c4', 'center', 800); T('Færrest stød for at rydde bordet', SW / 2, top + 86, 14, '#cbbfa6', 'center', 600, FONT2);
+  choice('SPIL', x, top + 124, w, ['8-ball', '9-ball'], settings.game === '8' ? 0 : 1, i => { settings.game = i ? '9' : '8'; saveSettings(); });
+  const pb = HS.bestFor(settings.game, PNAME); panel(x - 10, top + 182, w + 20, 318, 16, .55); drawHSList(settings.game, SW / 2, top + 196, w - 10, 10, HS.get(settings.game).findIndex(e => e.navn === PNAME && e.n === pb));
+  uiBtn('play', x, top + 516, w, 54, 'SPIL REKORD-JAGT', '#1f7a4d', () => { settings.mode = 'solo'; saveSettings(); newGame(); }, 20);
+  uiBtn('back', x, top + 578, w, 48, 'TILBAGE', null, () => { scene = 'menu'; }, 19);
+}
 function drawPause() { drawGame(); UI = []; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, SW, SH); T('PAUSE', SW / 2, SH / 2 - 90, 44, '#f7e7c4'); const w = Math.min(280, SW - 60);
-  uiBtn('res', SW / 2 - w / 2, SH / 2 - 40, w, 54, 'FORTSÆT', '#1f7a4d', () => { scene = 'game'; }, 21); uiBtn('menu', SW / 2 - w / 2, SH / 2 + 26, w, 54, 'TIL MENUEN', null, () => { scene = 'menu'; }, 21); }
+  uiBtn('res', SW / 2 - w / 2, SH / 2 - 40, w, 54, 'FORTSÆT', '#1f7a4d', () => { scene = 'game'; }, 21); uiBtn('restart', SW / 2 - w / 2, SH / 2 + 26, w, 54, 'START FORFRA', '#7a4a1f', () => newGame(), 21); uiBtn('menu', SW / 2 - w / 2, SH / 2 + 92, w, 54, 'TIL MENUEN', null, () => { scene = 'menu'; }, 21); }
 function drawOver() { drawGame(); UI = []; const t = G.overT; ctx.fillStyle = `rgba(0,0,0,${Math.min(.65, t * 1.2)})`; ctx.fillRect(0, 0, SW, SH);
   if (G.confetti) for (const c of G.confetti) { const x = c.x * SW, y = c.y * SH; if (y < -10 || y > SH + 10) continue; ctx.save(); ctx.translate(x, y); ctx.rotate(c.r); ctx.fillStyle = c.c; ctx.fillRect(-4, -2.5, 8, 5); ctx.restore(); }
   const w = G.winner; const title = G.mode === 'solo' ? 'BORDET ER RYDDET!' : G.mode === 'cpu' ? (w === 0 ? 'DU VANDT!' : 'COMPUTEREN VANDT') : G.players[w].toUpperCase() + ' VANDT!';
   const k = clamp(t / .45, 0, 1), sc = k < 1 ? 1 + Math.sin(k * PI) * .25 : 1; ctx.save(); ctx.globalAlpha = k; ctx.translate(SW / 2, SH / 2 - 80); ctx.scale(sc * (.6 + .4 * k), sc * (.6 + .4 * k));
   let fs = 46; ctx.font = `700 ${fs}px ${FONT}`; const tw = ctx.measureText(title).width; if (tw > SW - 50) fs = fs * (SW - 50) / tw; T(title, 0, 0, fs, w === 0 || G.mode !== 'cpu' ? '#ffd166' : '#f7e7c4'); ctx.restore();
-  const k2 = clamp((t - .3) / .4, 0, 1); ctx.globalAlpha = k2; T(G.why || '', SW / 2, SH / 2 - 40, 16, '#fbf3e4', 'center', 600, FONT2); T(G.shots + ' stød i alt', SW / 2, SH / 2 - 16, 13, '#cbbfa6', 'center', 600, FONT2); ctx.globalAlpha = 1;
+  const k2 = clamp((t - .3) / .4, 0, 1); ctx.globalAlpha = k2; T(G.why || '', SW / 2, SH / 2 - 40, 16, '#fbf3e4', 'center', 600, FONT2); T(G.shots + ' stød i alt' + (G.penalty ? ' (heraf ' + G.penalty + ' straf)' : ''), SW / 2, SH / 2 - 16, 13, '#cbbfa6', 'center', 600, FONT2);
+  if (G.mode === 'solo' && G.hs) drawHSList(G.type, SW / 2, SH / 2 + 158, Math.min(300, SW - 40), 5, G.hs.rank);
+  ctx.globalAlpha = 1;
   if (t > .5) { const bw = Math.min(280, SW - 60), dy = (1 - clamp((t - .5) / .3, 0, 1)) * 30; uiBtn('again', SW / 2 - bw / 2, SH / 2 + 14 + dy, bw, 54, 'SPIL IGEN', '#1f7a4d', () => newGame(), 21); uiBtn('menu', SW / 2 - bw / 2, SH / 2 + 78 + dy, bw, 54, 'MENU', null, () => { scene = 'menu'; }, 21); } }
-function draw() { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); if (scene === 'menu') drawMenu(); else if (scene === 'game') drawGame(); else if (scene === 'pause') drawPause(); else if (scene === 'over') drawOver(); }
+function draw() { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); if (scene === 'menu') drawMenu(); else if (scene === 'game') drawGame(); else if (scene === 'pause') drawPause(); else if (scene === 'over') drawOver(); else if (scene === 'hs') drawHS(); }
 resize(); setTimeout(resize, 400); requestAnimationFrame(loop);
+if (!PNAME) setTimeout(() => askName('Hvad hedder du?', '', setName), 300);
 window.__bl = { get G() { return G; }, newGame, settings, get scene() { return scene; }, set scene(v) { scene = v; }, shoot, snapshotRules, update };
 
 </script>

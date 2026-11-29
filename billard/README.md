@@ -3,6 +3,14 @@ Pool med rigtig kuglefysik, set oppefra på en stående telefon.
 
 **Spil:** https://seranodk.github.io/billard/
 
+## Version 0.6
+- Vælg dit navn, første gang du starter spillet (kan skiftes i menuen)
+- Ny Rekord-jagt: ryd bordet på så få stød som muligt – køballen i lommen giver et strafstød
+- Topliste med de 10 bedste for både 8-ball og 9-ball, med navn og dato
+- Stød-tæller og rekord øverst under spillet
+- Ved 2 spillere skriver man navn på spiller 2
+- "Start forfra" i pausemenuen
+
 ## Version 0.5
 - Mindre scoreboard og lavere kontrolpanel
 - Bordet er markant større og fylder næsten hele skærmen
