@@ -27,7 +27,7 @@ const SND_DATA={"strike": "data:audio/mpeg;base64,SUQzBAAAAAABJFRYWFgAAAATAAADbW
 <script>
 'use strict';
 // ================= BILLARD =================
-const VERSION = '0.6';
+const VERSION = '0.7';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 let DPR = 1, SW = 390, SH = 844, SA = { l: 0, r: 0, t: 0, b: 0 };
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'; document.body.appendChild(saEl);
@@ -66,21 +66,47 @@ const HS = {
   bestFor(t, navn) { const l = HS.get(t).filter(e => e.navn === navn); return l.length ? l[0].n : null; },
   add(t, navn, n) { const l = HS.get(t); const e = { navn, n, d: Date.now() }; l.push(e); l.sort((a, b) => a.n - b.n || a.d - b.d); const top = l.slice(0, 10); store.set('hs_' + t, top); return { rank: top.indexOf(e), list: top }; }
 };
+// ---------- fælles topliste og unikke navne (Firebase Realtime Database, se README) ----------
+const ONLINE_URL = ''; // fx 'https://billard-xxxxx-default-rtdb.europe-west1.firebasedatabase.app'
+const MYID = store.get('id', null) || (() => { const v = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); store.set('id', v); return v; })();
+const nameKey = v => encodeURIComponent(v.toLowerCase().replace(/\s+/g, '_'));
+const ONL = { on: !!ONLINE_URL, lists: {}, status: ONLINE_URL ? 'henter' : 'lokal',
+  async req(path, opt) { const r = await fetch(ONLINE_URL.replace(/\/$/, '') + '/billard/' + path + '.json' + (opt && opt.q || ''), { method: (opt && opt.method) || 'GET', body: opt && opt.body ? JSON.stringify(opt.body) : undefined, cache: 'no-store' }); if (!r.ok) throw new Error('http ' + r.status); return r.json(); },
+  async claim(v) { // null = ok, tekst = fejl
+    const mine = store.get('mine', []); if (mine.includes(v.toLowerCase())) return null;
+    if (!this.on) { store.set('mine', mine.concat(v.toLowerCase())); return null; }
+    try { const k = nameKey(v); const cur = await this.req('navne/' + k); if (cur && cur.id !== MYID) return 'Navnet "' + v + '" er taget – vælg et andet';
+      if (!cur) await this.req('navne/' + k, { method: 'PUT', body: { id: MYID, navn: v } });
+      store.set('mine', mine.concat(v.toLowerCase())); return null;
+    } catch (e) { return 'Kunne ikke tjekke navnet – er du på nettet?'; } },
+  async load(t) { if (!this.on) return; try { const o = await this.req('hs/' + t, { q: '?orderBy=%22n%22&limitToFirst=25' }) || {}; this.lists[t] = Object.values(o).filter(e => e && typeof e.n === 'number').sort((a, b) => a.n - b.n || a.d - b.d).slice(0, 10); this.status = 'ok'; } catch (e) { this.status = 'fejl'; } },
+  async post(t, navn, n, d) { if (!this.on) return; try { await this.req('hs/' + t, { method: 'POST', body: { navn, k: nameKey(navn), id: MYID, n, d } }); await this.load(t); } catch (e) { this.status = 'fejl'; } }
+};
+function hsList(t) { return ONL.on && ONL.lists[t] ? ONL.lists[t] : HS.get(t); }
+function hsBest(t) { const l = hsList(t); return l.length ? l[0].n : null; }
+function hsBestFor(t, navn) { const l = hsList(t).filter(e => e.navn === navn); return l.length ? l[0].n : HS.bestFor(t, navn); }
+let lastLoad = 0; function refreshHS() { if (!ONL.on || performance.now() - lastLoad < 15000) return; lastLoad = performance.now(); ONL.load('8'); ONL.load('9'); }
 let nameOpen = false;
-function askName(title, def, cb, canCancel) {
+function askName(title, def, cb, canCancel, check) {
   nameOpen = true; const o = document.createElement('div');
   o.style.cssText = "position:fixed;inset:0;background:rgba(8,6,4,.8);display:flex;align-items:center;justify-content:center;z-index:10;touch-action:auto;font-family:Barlow,sans-serif";
   o.innerHTML = '<form style="background:#2a1d12;border:1px solid rgba(255,240,210,.25);border-radius:18px;padding:22px;width:min(320px,86vw);box-shadow:0 10px 40px rgba(0,0,0,.6)">'
     + '<div style="font:700 28px \'Barlow Condensed\',sans-serif;color:#f7e7c4;margin-bottom:4px;text-align:center"></div>'
-    + '<div style="font:600 14px Barlow,sans-serif;color:#cbbfa6;margin-bottom:14px;text-align:center">Navnet bruges på toplisten</div>'
+    + '<div style="font:600 14px Barlow,sans-serif;color:#cbbfa6;margin-bottom:14px;text-align:center">' + (check ? 'Ingen andre kan bruge det samme navn på toplisten' : 'Navnet vises i spillet') + '</div>'
     + '<input maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="done" style="width:100%;box-sizing:border-box;font:600 20px Barlow,sans-serif;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,240,210,.3);background:#1a120c;color:#fbf3e4;outline:none;-webkit-user-select:text;user-select:text">'
-    + '<button type="submit" style="margin-top:14px;width:100%;font:700 21px \'Barlow Condensed\',sans-serif;padding:12px;border:0;border-radius:14px;background:#1f7a4d;color:#fbf3e4">OK</button>'
+    + '<div class="er" style="min-height:18px;margin-top:8px;font:600 14px Barlow,sans-serif;color:#ff8a8a;text-align:center"></div>'
+    + '<button type="submit" style="margin-top:6px;width:100%;font:700 21px \'Barlow Condensed\',sans-serif;padding:12px;border:0;border-radius:14px;background:#1f7a4d;color:#fbf3e4">OK</button>'
     + (canCancel ? '<button type="button" class="cx" style="margin-top:8px;width:100%;font:600 16px Barlow,sans-serif;padding:10px;border:0;border-radius:14px;background:rgba(255,240,210,.1);color:#fbf3e4">Annullér</button>' : '')
     + '</form>';
   o.querySelector('div').textContent = title;
   const inp = o.querySelector('input'); inp.value = def || '';
   const close = () => { o.remove(); nameOpen = false; };
-  o.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const v = inp.value.replace(/\s+/g, ' ').trim().slice(0, 14); if (!v) { inp.focus(); return; } inp.blur(); close(); cb(v); });
+  const er = o.querySelector('.er'), ok = o.querySelector('button[type=submit]'); let busy = false;
+  o.querySelector('form').addEventListener('submit', async e => { e.preventDefault(); if (busy) return; const v = inp.value.replace(/\s+/g, ' ').trim().slice(0, 14);
+    if (!v) { er.textContent = 'Skriv et navn'; inp.focus(); return; }
+    if (check && !/^[\p{L}\p{N} _-]+$/u.test(v)) { er.textContent = 'Brug kun bogstaver, tal, mellemrum, - og _'; return; }
+    if (check) { busy = true; ok.textContent = 'Tjekker …'; er.textContent = ''; const fejl = await check(v); busy = false; ok.textContent = 'OK'; if (fejl) { er.textContent = fejl; inp.focus(); inp.select(); return; } }
+    inp.blur(); close(); cb(v); });
   const cx = o.querySelector('.cx'); if (cx) cx.addEventListener('click', close);
   document.body.appendChild(o); setTimeout(() => { inp.focus(); inp.select(); }, 60);
 }
@@ -189,7 +215,8 @@ function endShot() {
   if (G.mode === 'solo') { // træning
     if (cuePotted) { foul = 'Køballen i lommen: +1 strafstød'; G.shots++; G.penalty++; G.cue.on = true; G.cue.drop = null; G.cue.x = TW / 2; G.cue.y = TH * .78; G.inHand = true; G.inHandKitchen = false; placeCueFree(); Snd.play('ooh', .4); }
     if (objBalls().length === 0) win = 0; G.phase = 'aim'; G.spin = { x: 0, y: 0 };
-    if (win != null) { G.prevBest = HS.best(G.type); G.hs = HS.add(G.type, G.players[0], G.shots); return gameOver(win, G.hs.rank === 0 ? 'NY REKORD!' : G.hs.rank > 0 ? 'Nr. ' + (G.hs.rank + 1) + ' på toplisten' : 'Ikke på toplisten denne gang'); }
+    if (win != null) { G.prevBest = hsBest(G.type); G.hs = HS.add(G.type, G.players[0], G.shots); const hsD = G.hs.list[G.hs.rank] ? G.hs.list[G.hs.rank].d : Date.now(), gg = G;
+      if (ONL.on) { gg.hs.rank = -2; ONL.post(gg.type, gg.players[0], gg.shots, hsD).then(() => { const l = hsList(gg.type); const r = l.findIndex(e => e.d === hsD && e.navn === gg.players[0]); gg.hs.rank = r; gg.why = r === 0 ? 'NY REKORD!' : r > 0 ? 'Nr. ' + (r + 1) + ' på toplisten' : ONL.status === 'fejl' ? 'Kunne ikke gemme online – gemt på telefonen' : 'Ikke på toplisten denne gang'; }); } return gameOver(win, G.hs.rank === -2 ? 'Gemmer på toplisten …' : G.hs.rank === 0 ? 'NY REKORD!' : G.hs.rank > 0 ? 'Nr. ' + (G.hs.rank + 1) + ' på toplisten' : 'Ikke på toplisten denne gang'); }
     G.msg = foul || (objPotted.length ? 'Godt stød!' : ''); G.msgT = 2; return;
   }
   if (G.type === '8') {
@@ -449,7 +476,7 @@ function drawHUD() {
     list.forEach((n, i) => { const on = g.balls.some(b => b.n === n && b.on); const bx = p === 0 ? x + 14 + i * 11 : x + w - 14 - i * 11; ballIcon(n, bx, top + 30, 4.8, !on); });
     if (g.type === '8' && !g.groups[p] && two) T(g.broke ? 'Åbent bord' : '', p === 0 ? x + 10 : x + w - 10, top + 30, 9.5, '#cbbfa6', p === 0 ? 'left' : 'right', 600);
   }
-  if (g.mode === 'solo') { const best = HS.best(g.type); T('STØD ' + g.shots, SW - 66, top + 15, 17, '#ffd166', 'right', 800); T(best != null ? 'Rekord: ' + best : 'Ingen rekord endnu', SW - 66, top + 31, 9.5, '#cbbfa6', 'right', 600, FONT2); T(objBalls().length + ' kugler tilbage', 30, top + 30, 9.5, '#cbbfa6', 'left', 600, FONT2); }
+  if (g.mode === 'solo') { const best = hsBest(g.type); T('STØD ' + g.shots, SW - 66, top + 15, 17, '#ffd166', 'right', 800); T(best != null ? 'Rekord: ' + best : 'Ingen rekord endnu', SW - 66, top + 31, 9.5, '#cbbfa6', 'right', 600, FONT2); T(objBalls().length + ' kugler tilbage', 30, top + 30, 9.5, '#cbbfa6', 'left', 600, FONT2); }
   if (g.type === '9') { const low = Math.min(...objBalls().map(b => b.n)); T('Laveste:', SW / 2 - 10, top + 52, 10, '#cbbfa6', 'right', 600); ballIcon(low, SW / 2 + 4, top + 52, 6); }
   // besked
   if (g.msgT > 0 && g.msg) { ctx.globalAlpha = Math.min(1, g.msgT * 2); ctx.font = `700 13px ${FONT2}`; const w = Math.min(SW - 30, ctx.measureText(g.msg).width + 26); rr(SW / 2 - w / 2, sy(TH / 2) - 16, w, 32, 16); ctx.fillStyle = 'rgba(10,8,6,.82)'; ctx.fill(); T(g.msg, SW / 2, sy(TH / 2), 13, '#ffe7b0', 'center', 700, FONT2); ctx.globalAlpha = 1; }
@@ -504,20 +531,20 @@ function drawMenu() {
   T('BILLARD', SW / 2, top + 100, Math.min(72, SW / 5.2), '#f7e7c4', 'center', 800);
   T('Pool med rigtig kuglefysik', SW / 2, top + 140, 16, '#cbbfa6', 'center', 600, FONT2);
   const w = Math.min(340, SW - 48), x = SW / 2 - w / 2; let y = top + 160;
-  const nm = PNAME || '–'; button('name', x, y, w, 34, () => askName('Skift navn', PNAME, setName, true)); rr(x, y, w, 34, 17); ctx.fillStyle = 'rgba(255,240,210,.1)'; ctx.fill(); T('Spiller: ' + nm + '   ✎', SW / 2, y + 18, 15, '#fbf3e4', 'center', 700, FONT2); y += 66;
+  const nm = PNAME || '–'; button('name', x, y, w, 34, () => askName('Vælg et unikt brugernavn', PNAME, setName, true, v => ONL.claim(v))); rr(x, y, w, 34, 17); ctx.fillStyle = 'rgba(255,240,210,.1)'; ctx.fill(); T('Spiller: ' + nm + '   ✎', SW / 2, y + 18, 15, '#fbf3e4', 'center', 700, FONT2); y += 66;
   choice('SPIL', x, y, w, ['8-ball', '9-ball'], settings.game === '8' ? 0 : 1, i => { settings.game = i ? '9' : '8'; saveSettings(); }); y += 70;
   choice('COMPUTERENS NIVEAU', x, y, w, ['Let', 'Normal', 'Svær'], settings.level, i => { settings.level = i; saveSettings(); }); y += 70;
   choice('KLÆDE', x, y, w, CLOTHS.map(c => c.navn), settings.cloth || 0, i => { settings.cloth = i; saveSettings(); }); y += 60;
   const rw = Math.round(w * .62);
   uiBtn('solo', x, y, rw, 56, 'REKORD-JAGT', '#1f7a4d', () => { settings.mode = 'solo'; saveSettings(); newGame(); }, 22);
   uiBtn('hs', x + rw + 8, y, w - rw - 8, 56, 'TOPLISTE', '#8a6a1c', () => { scene = 'hs'; }, 19); y += 62;
-  const mb = HS.bestFor(settings.game, PNAME), ab = HS.best(settings.game); T('Ryd bordet på færrest stød · ' + (mb != null ? 'din rekord: ' + mb : ab != null ? 'rekord: ' + ab : 'ingen rekord endnu'), SW / 2, y + 4, 12, '#cbbfa6', 'center', 600, FONT2); y += 20;
+  refreshHS(); const mb = hsBestFor(settings.game, PNAME), ab = hsBest(settings.game); T('Ryd bordet på færrest stød · ' + (mb != null ? 'din rekord: ' + mb : ab != null ? 'rekord: ' + ab : 'ingen rekord endnu'), SW / 2, y + 4, 12, '#cbbfa6', 'center', 600, FONT2); y += 20;
   uiBtn('cpu', x, y, w, 50, 'MOD COMPUTEREN', '#2c5f7a', () => { settings.mode = 'cpu'; saveSettings(); newGame(); }, 20); y += 58;
   uiBtn('2p', x, y, w, 50, '2 SPILLERE', '#7a4a1f', () => { askName('Navn på spiller 2', P2NAME, v => { P2NAME = v; store.set('navn2', v); settings.mode = '2p'; saveSettings(); newGame(); }, true); }, 20);
   T('v' + VERSION, 14 + SA.l, SH - 14 - SA.b, 11, 'rgba(255,240,210,.45)', 'left', 600, FONT2);
 }
 function drawHSList(t, cx, y, w, max, hi) {
-  const l = HS.get(t).slice(0, max); const x = cx - w / 2;
+  const l = hsList(t).slice(0, max); const x = cx - w / 2;
   if (!l.length) { T('Ingen rekorder endnu – spil Rekord-jagt', cx, y + 14, 14, '#cbbfa6', 'center', 600, FONT2); return; }
   l.forEach((e, i) => { const yy = y + i * 30; if (i === hi) { rr(x - 6, yy - 2, w + 12, 28, 10); ctx.fillStyle = 'rgba(255,209,102,.22)'; ctx.fill(); }
     T((i + 1) + '.', x + 22, yy + 12, 15, i === 0 ? '#ffd166' : '#cbbfa6', 'right', 800); T(e.navn, x + 32, yy + 12, 15, '#fbf3e4', 'left', 700, FONT2);
@@ -526,9 +553,9 @@ function drawHSList(t, cx, y, w, max, hi) {
 }
 function drawHS() { UI = []; layout(); drawTable(); ctx.fillStyle = 'rgba(8,6,4,.78)'; ctx.fillRect(0, 0, SW, SH);
   const top = 20 + SA.t, w = Math.min(340, SW - 48), x = SW / 2 - w / 2;
-  T('TOPLISTE', SW / 2, top + 50, 46, '#f7e7c4', 'center', 800); T('Færrest stød for at rydde bordet', SW / 2, top + 86, 14, '#cbbfa6', 'center', 600, FONT2);
+  T('TOPLISTE', SW / 2, top + 50, 46, '#f7e7c4', 'center', 800); refreshHS(); T(ONL.on ? (ONL.status === 'fejl' ? 'Ingen forbindelse – viser listen fra telefonen' : 'Fælles for alle spillere · færrest stød') : 'Færrest stød for at rydde bordet', SW / 2, top + 86, 14, ONL.status === 'fejl' ? '#ff8a8a' : '#cbbfa6', 'center', 600, FONT2);
   choice('SPIL', x, top + 124, w, ['8-ball', '9-ball'], settings.game === '8' ? 0 : 1, i => { settings.game = i ? '9' : '8'; saveSettings(); });
-  const pb = HS.bestFor(settings.game, PNAME); panel(x - 10, top + 182, w + 20, 318, 16, .55); drawHSList(settings.game, SW / 2, top + 196, w - 10, 10, HS.get(settings.game).findIndex(e => e.navn === PNAME && e.n === pb));
+  const pb = hsBestFor(settings.game, PNAME); panel(x - 10, top + 182, w + 20, 318, 16, .55); drawHSList(settings.game, SW / 2, top + 196, w - 10, 10, hsList(settings.game).findIndex(e => e.navn === PNAME && e.n === pb));
   uiBtn('play', x, top + 516, w, 54, 'SPIL REKORD-JAGT', '#1f7a4d', () => { settings.mode = 'solo'; saveSettings(); newGame(); }, 20);
   uiBtn('back', x, top + 578, w, 48, 'TILBAGE', null, () => { scene = 'menu'; }, 19);
 }
@@ -545,7 +572,7 @@ function drawOver() { drawGame(); UI = []; const t = G.overT; ctx.fillStyle = `r
   if (t > .5) { const bw = Math.min(280, SW - 60), dy = (1 - clamp((t - .5) / .3, 0, 1)) * 30; uiBtn('again', SW / 2 - bw / 2, SH / 2 + 14 + dy, bw, 54, 'SPIL IGEN', '#1f7a4d', () => newGame(), 21); uiBtn('menu', SW / 2 - bw / 2, SH / 2 + 78 + dy, bw, 54, 'MENU', null, () => { scene = 'menu'; }, 21); } }
 function draw() { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); if (scene === 'menu') drawMenu(); else if (scene === 'game') drawGame(); else if (scene === 'pause') drawPause(); else if (scene === 'over') drawOver(); else if (scene === 'hs') drawHS(); }
 resize(); setTimeout(resize, 400); requestAnimationFrame(loop);
-if (!PNAME) setTimeout(() => askName('Hvad hedder du?', '', setName), 300);
+refreshHS(); if (!PNAME) setTimeout(() => askName('Vælg et unikt brugernavn', '', setName, false, v => ONL.claim(v)), 300);
 window.__bl = { get G() { return G; }, newGame, settings, get scene() { return scene; }, set scene(v) { scene = v; }, shoot, snapshotRules, update };
 
 </script>

@@ -3,6 +3,20 @@ Pool med rigtig kuglefysik, set oppefra på en stående telefon.
 
 **Spil:** https://seranodk.github.io/billard/
 
+## Version 0.7
+- "Vælg et unikt brugernavn": navnet tjekkes, så to spillere ikke kan have det samme
+- Fælles topliste for alle spillere, når databasen er sat op (se nedenfor) – ellers gemmes den på telefonen
+
+## Fælles topliste og unikke navne
+GitHub Pages kan kun vise filer, ikke gemme noget, så listen ligger i en gratis Firebase-database:
+1. Gå til https://console.firebase.google.com og opret et projekt, fx "billard" (Google Analytics kan slås fra)
+2. Vælg Build → Realtime Database → Create database, vælg en region i Europa og "Start in locked mode"
+3. Under fanen Rules indsætter du indholdet af `firebase-rules.json` og trykker Publish
+4. Kopiér databasens adresse øverst på fanen Data, fx `https://billard-xxxxx-default-rtdb.europe-west1.firebasedatabase.app`
+5. Sæt adressen ind i `ONLINE_URL` øverst i `index.html` og push
+
+Reglerne gør, at alle kan læse listen, et navn kan kun tages én gang, og en score kan kun tilføjes under et navn, telefonen selv har taget. Ingen kan ændre eller slette en score. Der er intet login, så en snyder kan stadig sende et falsk antal stød.
+
 ## Version 0.6
 - Vælg dit navn, første gang du starter spillet (kan skiftes i menuen)
 - Ny Rekord-jagt: ryd bordet på så få stød som muligt – køballen i lommen giver et strafstød
