@@ -256,7 +256,7 @@
     "version": "0.16"
   },
   "billard": {
-    "version": "0.5"
+    "version": "0.7"
   },
   "fodboldgolf": {
     "beskrivelse": "Fodboldgolf til mobil og browser: 18 huller, lob, skrue, vind og hældning. Spil: https://seranodk.github.io/fodboldgolf/",
@@ -292,7 +292,7 @@
     "version": "0.3"
   },
   "lufthavn": {
-    "version": "6.8"
+    "version": "6.14"
   },
   "minigolf": {
     "beskrivelse": "Et minigolfspil til mobil og browser: 20 baner med 18 huller hver, set ovenfra, hvor man trækker bagud og slipper for at slå. v0.16. Plus en tilfældig bane med banekode.",
