@@ -111,7 +111,7 @@ const HULL = [[0, 0], [1, 0], [1, 1]];
 //  GRAN CANARIA – flyveleder i Gran Canaria Lufthavn (GCLP)
 //  Geometri: VATSIM Scandinavia jordkort (EKDK-sectorfiles, GRplugin/Ground Network)
 // ======================================================================
-const VERSION = '0.14';
+const VERSION = '0.15';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none'; document.body.appendChild(saEl);
 let DPR = 1, SW = 390, SH = 844, SA = { l: 0, r: 0, t: 0, b: 0 };
@@ -159,7 +159,7 @@ const AP = {
   apron: { laneFrom: UV(GC.laneU[0], GC.vLane), laneTo: UV(GC.laneU[GC.laneU.length - 1], GC.vLane) },
   stands: { deadLead: '' },
   runwayOps: { hold: { '21R': '21L:K', '03L': '03R:J' }, exitList: { '21R': GC.list21, '03L': GC.list03 } },
-  destBearing: { 'København': 15, Oslo: 10, Stockholm: 12, Amsterdam: 18, 'London Gatwick': 25, Manchester: 22, Dublin: 12, Birmingham: 22, 'Düsseldorf': 20, 'Köln': 20, Frankfurt: 25, Madrid: 35, Barcelona: 40, Sevilla: 35, Tenerife: 285, Fuerteventura: 60, Lanzarote: 55, Paris: 30, 'Santiago de Compostela': 25, 'La Gomera': 275, 'La Palma': 290, 'El Hierro': 285, 'Málaga': 40, Palma: 45, Vigo: 25, Valencia: 38, Hamburg: 22, 'München': 28, Stuttgart: 27, 'Kraków': 28, Brussels: 20, Pamplona: 30 }
+  destBearing: { 'København': 15, Oslo: 10, Stockholm: 12, Amsterdam: 18, 'London Gatwick': 25, Manchester: 22, Dublin: 12, Birmingham: 22, 'Düsseldorf': 20, 'Köln': 20, Frankfurt: 25, Madrid: 35, Barcelona: 40, Sevilla: 35, Tenerife: 285, Fuerteventura: 60, Lanzarote: 55, Paris: 30, 'Santiago de Compostela': 25, 'La Gomera': 275, 'La Palma': 290, 'El Hierro': 285, 'Málaga': 40, Palma: 45, Vigo: 25, Valencia: 38, Hamburg: 22, 'München': 28, Stuttgart: 27, 'Kraków': 28, Brussels: 20, Pamplona: 30, Berlin: 25, Hannover: 22, 'Nürnberg': 28, Leipzig: 25, Dresden: 27, Bremen: 20, Glasgow: 12, Edinburgh: 12, Newcastle: 14, Bristol: 20, 'London Stansted': 22, 'East Midlands': 18, Leeds: 15, 'Göteborg': 12, Billund: 14, Bergen: 10, Helsinki: 12, 'Malmö': 15, Aalborg: 14 }
 };
 let settings = { sound: true, rw: '03L', autoLand: true, diff: 'normal', weather: 'off', fx: false }; try { Object.assign(settings, JSON.parse(localStorage.getItem('gcTaarn') || '{}')); } catch (e) {}
 function saveSettings() { try { localStorage.setItem('gcTaarn', JSON.stringify(settings)); } catch (e) {} }
@@ -243,6 +243,9 @@ const LIV = {
   CFG: { logo: 'diag', body: '#f7f8fa', fin: '#f2b800', tail: '#f2b800', bands: ['#f2b800', '#f7cf3b', '#ffe27a'], stripe: '#f2b800', eng: '#f2b800', tip: '#f2b800', wing: '#c8cdd3', nose: '#f2b800', nm: 'Condor' },
   TUI: { logo: 'swoosh', body: '#f7f8fa', fin: '#d40e14', tail: '#d40e14', stripe: '#d40e14', eng: '#d40e14', tip: '#d40e14', wing: '#c8cdd3', nm: 'TUI' },
   IBE: { logo: 'bar', body: '#f7f8fa', fin: '#cc0b24', tail: '#cc0b24', stripe: '#fab904', eng: '#cc0b24', tip: '#fab904', wing: '#c8cdd3', nm: 'Iberia Express' },
+  JTM: { logo: 'chev', body: '#f7f8fa', fin: '#2a74e6', tail: '#2a74e6', stripe: '#2a74e6', eng: '#2a74e6', tip: '#2a74e6', wing: '#c8cdd3', nm: 'Jet Time' },
+  SNC: { logo: 'diag', body: '#f7f8fa', fin: '#e8402a', tail: '#e8402a', bands: ['#e8402a', '#f58a1f', '#ffc31f'], stripe: '#f58a1f', eng: '#ffc31f', tip: '#e8402a', wing: '#c8cdd3', nose: '#ffc31f', nm: 'Sunclass Airlines' },
+  SDR: { logo: 'stripe', body: '#f7f8fa', fin: '#f4c40c', tail: '#f4c40c', stripe: '#f4c40c', eng: '#f4c40c', tip: '#f4c40c', wing: '#c8cdd3', nm: 'Sundair' },
   EWG: { logo: 'W', body: '#f7f8fa', fin: '#a0006b', tail: '#a0006b', stripe: '#a0006b', eng: '#a0006b', tip: '#a0006b', wing: '#c8cdd3', nose: '#a0006b', nm: 'Eurowings' },
   EZY: { logo: 'chev', body: '#ff6600', fin: '#ff6600', tail: '#ff6600', stripe: '#f7f8fa', eng: '#f7f8fa', tip: '#ff6600', wing: '#d6d6d6', nm: 'easyJet' },
   J2: { logo: 'stripe', body: '#f7f8fa', fin: '#e2231a', tail: '#e2231a', stripe: '#e2231a', eng: '#e2231a', tip: '#e2231a', wing: '#c8cdd3', nose: '#e2231a', nm: 'Jet2' },
@@ -308,6 +311,27 @@ function makeSched(day) {
   T('VY3012', 'Barcelona', '18:50', 'VY3013', 'Barcelona', '19:35', 'A20N', 'VLG');
   T('FR2035', 'Madrid', '19:40', 'FR2036', 'Madrid', '20:30', 'B738', 'RYR');
   T('NT182', 'Tenerife', '20:15', 'NT183', 'Tenerife', '20:50', 'AT76', 'BIN');
+  // Charter og turistfly fra Tyskland, England og Skandinavien fylder meget hver dag (ca. 3 ud af 4 af hver kører den enkelte dag)
+  const CH = (a, f, ta, b, td, ty, l) => { if (R() < .75) { T(a, f, ta, b, f, td, ty, l); out[out.length - 1].ch = 1; } };
+  CH('DE1700', 'Frankfurt', '08:20', 'DE1701', '09:20', 'A321', 'CFG'); CH('DE1710', 'Düsseldorf', '09:10', 'DE1711', '10:10', 'A321', 'CFG'); CH('DE1720', 'Hamburg', '10:30', 'DE1721', '11:30', 'A20N', 'CFG'); CH('DE1730', 'Köln', '11:50', 'DE1731', '12:50', 'A20N', 'CFG');
+  CH('DE1740', 'Berlin', '13:10', 'DE1741', '14:10', 'A321', 'CFG'); CH('DE1750', 'Hannover', '14:30', 'DE1751', '15:30', 'A20N', 'CFG'); CH('DE1760', 'Leipzig', '17:40', 'DE1761', '18:40', 'A20N', 'CFG'); CH('DE1770', 'Nürnberg', '19:10', 'DE1772', '20:10', 'A321', 'CFG');
+  CH('X32250', 'Hannover', '08:40', 'X32251', '09:40', 'B738', 'TUI'); CH('X32252', 'Köln', '09:50', 'X32253', '10:50', 'B738', 'TUI'); CH('X32256', 'Hamburg', '12:10', 'X32257', '13:10', 'B738', 'TUI'); CH('X32258', 'Nürnberg', '13:40', 'X32259', '14:40', 'B738', 'TUI');
+  CH('X32262', 'Frankfurt', '18:00', 'X32263', '19:00', 'B738', 'TUI'); CH('X32264', 'Bremen', '19:30', 'X32265', '20:30', 'B738', 'TUI');
+  CH('EW9461', 'Köln', '08:10', 'EW9462', '09:00', 'A20N', 'EWG'); CH('EW9467', 'Stuttgart', '10:20', 'EW9468', '11:20', 'A20N', 'EWG'); CH('EW9463', 'Düsseldorf', '13:00', 'EW9464', '13:55', 'A20N', 'EWG'); CH('EW9469', 'Frankfurt', '15:30', 'EW9470', '16:30', 'A20N', 'EWG');
+  CH('SR7101', 'Berlin', '09:30', 'SR7102', '10:35', 'A20N', 'SDR'); CH('SR7103', 'Dresden', '12:30', 'SR7104', '13:35', 'A20N', 'SDR'); CH('SR7105', 'Leipzig', '15:40', 'SR7106', '16:45', 'A20N', 'SDR');
+  CH('LS1760', 'Birmingham', '08:50', 'LS1761', '09:55', 'B738', 'J2'); CH('LS1770', 'Newcastle', '10:20', 'LS1771', '11:25', 'B738', 'J2'); CH('LS1780', 'Leeds', '11:40', 'LS1781', '12:45', 'B738', 'J2'); CH('LS1790', 'Glasgow', '12:50', 'LS1791', '13:55', 'B738', 'J2');
+  CH('LS1800', 'Bristol', '14:10', 'LS1801', '15:15', 'B738', 'J2'); CH('LS1810', 'Edinburgh', '17:25', 'LS1811', '18:30', 'B738', 'J2'); CH('LS1820', 'East Midlands', '18:40', 'LS1821', '19:45', 'B738', 'J2'); CH('LS1830', 'London Stansted', '19:50', 'LS1831', '20:55', 'B738', 'J2');
+  CH('U28690', 'London Gatwick', '06:45', 'U28691', '07:25', 'A20N', 'EZY'); CH('U28700', 'Manchester', '09:20', 'U28701', '10:25', 'A20N', 'EZY'); CH('U28710', 'Bristol', '11:30', 'U28711', '12:35', 'A20N', 'EZY'); CH('U28720', 'Edinburgh', '13:20', 'U28721', '14:25', 'A20N', 'EZY'); CH('U28730', 'Birmingham', '17:10', 'U28731', '18:15', 'A20N', 'EZY');
+  CH('BY1300', 'Manchester', '09:00', 'BY1301', '10:05', 'B738', 'TUI'); CH('BY1310', 'Birmingham', '10:40', 'BY1311', '11:45', 'B738', 'TUI'); CH('BY1320', 'Newcastle', '12:10', 'BY1321', '13:15', 'B738', 'TUI'); CH('BY1330', 'London Gatwick', '14:50', 'BY1331', '15:55', 'B738', 'TUI'); CH('BY1340', 'Glasgow', '17:50', 'BY1341', '18:55', 'B738', 'TUI');
+  CH('FR1800', 'London Stansted', '09:40', 'FR1801', '10:35', 'B738', 'RYR'); CH('FR1810', 'Manchester', '12:20', 'FR1811', '13:15', 'B738', 'RYR'); CH('FR1820', 'Birmingham', '14:00', 'FR1821', '14:55', 'B738', 'RYR'); CH('FR1830', 'Edinburgh', '18:20', 'FR1831', '19:15', 'B738', 'RYR');
+  CH('D85203', 'Oslo', '08:30', 'D85204', '09:30', 'B738', 'NAX'); CH('D85305', 'Stockholm', '10:50', 'D85306', '11:50', 'B738', 'NAX'); CH('D85410', 'Göteborg', '13:30', 'D85411', '14:30', 'B738', 'NAX'); CH('D85512', 'Billund', '15:20', 'D85513', '16:20', 'B738', 'NAX'); CH('D85201', 'Oslo', '17:30', 'D85202', '18:30', 'B738', 'NAX');
+  CH('SK1581', 'København', '09:50', 'SK1582', '10:50', 'A20N', 'SAS'); CH('SK4005', 'Oslo', '12:40', 'SK4006', '13:40', 'A20N', 'SAS'); CH('SK1583', 'Stockholm', '14:20', 'SK1584', '15:20', 'A20N', 'SAS');
+  CH('DK1090', 'København', '08:10', 'DK1091', '09:10', 'A321', 'SNC'); CH('DK1092', 'Oslo', '09:40', 'DK1093', '10:45', 'A321', 'SNC'); CH('DK1094', 'Stockholm', '11:20', 'DK1095', '12:25', 'A321', 'SNC'); CH('DK1096', 'Göteborg', '12:30', 'DK1097', '13:35', 'A321', 'SNC');
+  CH('DK1098', 'Billund', '14:40', 'DK1099', '15:45', 'A321', 'SNC'); CH('DK1100', 'Aalborg', '16:10', 'DK1101', '17:15', 'A321', 'SNC'); CH('DK1102', 'Helsinki', '17:40', 'DK1103', '18:45', 'A321', 'SNC');
+  CH('JP600', 'København', '08:40', 'JP601', '09:45', 'B738', 'JTM'); CH('JP610', 'Billund', '10:10', 'JP611', '11:15', 'B738', 'JTM'); CH('JP620', 'Aalborg', '12:00', 'JP621', '13:05', 'B738', 'JTM'); CH('JP630', 'Bergen', '15:00', 'JP631', '16:05', 'B738', 'JTM'); CH('JP640', 'Malmö', '19:00', 'JP641', '20:05', 'B738', 'JTM');
+  { // pladsen har kun få standpladser: højst 9 ankomster i timen – overskydende charter udgår
+    const byH = {}; for (const e of out) if (e[0]) { const h = Math.floor(hm(e[2]) / 3600); (byH[h] = byH[h] || []).push(e); }
+    for (const h in byH) { let L = byH[h]; while (L.length > 6) { const cands = L.filter(e => e.ch); if (!cands.length) break; const x = cands[Math.floor(R() * cands.length)]; out.splice(out.indexOf(x), 1); L = L.filter(e => e !== x); } } }
   // tilfældig variation: nogle afgange udgår, tiderne forskydes i hele 5-minutters trin
   const res = [], sh = () => pick([-10, -5, 0, 0, 5, 5, 10, 15]) * 60;
   for (const e of out) {
@@ -348,7 +372,8 @@ function radio() { snd('radio', .35, 1); }
 function addScore(n, why) { G.score += n; G.events.unshift({ t: (n > 0 ? '+' : '') + n + ' ' + why, life: 3, c: n > 0 ? '#3ddc97' : '#ff8a8a' }); }
 
 // ---------------- simulering ----------------
-function spawnArrivals() { const due = G.planes.filter(p => p.state === 'sched' && G.t >= p.sta - (APP_LEN / 70) * CF).sort((a, b) => a.sta - b.sta); for (const p of due.slice(0, 1)) { if (G.rt - G.lastSpawn < APP_SEP) { p.held = true; continue; } G.lastSpawn = G.rt; if (p.held) msg(p.cs + ' har ventet i venteområdet'); p.state = 'app'; p.paxIn = paxFor(p); p.d = -APP_LEN; p.v = p.T.vapp + 8; p.cleared = !!settings.autoLand; p.exit = null; const P = rwPos(RW, p.d); p.x = P.x; p.y = P.y; p.ang = P.ang; snd('chime', .35); msg(p.cs + ': lander om ca. ' + Math.max(1, Math.round(APP_LEN / p.v * CF / 60)) + ' min på bane ' + settings.rw + ', anmoder landing', 'radio'); } }
+function arrHold() { if (G.planes.some(q => q.state === 'roll')) return true; const fr = STANDS.filter(z => !z.occ && !z.reserved && z.n !== 10 && z.n < 11).length, inb = G.planes.filter(q => (q.state === 'app' || q.state === 'ga') && !q.standT).length; return fr - inb <= 0; }
+function spawnArrivals() { const due = G.planes.filter(p => p.state === 'sched' && G.t >= p.sta - (APP_LEN / 70) * CF).sort((a, b) => a.sta - b.sta); for (const p of due.slice(0, 1)) { if (arrHold() || G.rt - G.lastSpawn < APP_SEP) { p.held = true; continue; } G.lastSpawn = G.rt; if (p.held) msg(p.cs + ' har ventet i venteområdet'); p.state = 'app'; p.paxIn = paxFor(p); p.d = -APP_LEN; p.v = p.T.vapp + 8; p.cleared = !!settings.autoLand; p.exit = null; const P = rwPos(RW, p.d); p.x = P.x; p.y = P.y; p.ang = P.ang; snd('chime', .35); msg(p.cs + ': lander om ca. ' + Math.max(1, Math.round(APP_LEN / p.v * CF / 60)) + ' min på bane ' + settings.rw + ', anmoder landing', 'radio'); } }
 function rwyBlock(p, win) { const occ = G.planes.find(q => q !== p && q.onRwy && (q.state === 'lineup' || q.state === 'lined')); if (occ) return 'Bane ' + DEPRW[settings.rw] + ' er optaget af ' + occ.cs; const tk = G.planes.find(q => q !== p && q.state === 'tko' && q.alt < 5); if (tk) return tk.cs + ' er i gang med at lette'; return null; }
 const DESTB = AP.destBearing;
 function destAng(to) { const hdg = settings.rw === '21R' ? 260 : 80, b = DESTB[to] === undefined ? 180 : DESTB[to]; return RW.ang + (b - hdg) * PI / 180; }

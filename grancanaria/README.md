@@ -2,6 +2,11 @@
 
 Flyveleder-spil på Gran Canaria Lufthavn. Forenklet kort efter Navtech-diagram og satellitbilleder: to parallelle baner (03L/21R spilles), terminal med 12 stande og fingre, taxiveje R-7/R-12, afkørsler, MIL-apron, hav mod øst og motorvej mod vest.
 
+## v0.15
+
+- Mange flere charterfly: Gran Canaria får nu et stort antal ferieflyvninger fra Tyskland, England og Skandinavien (Condor, TUI, Jet2, Eurowings, SunExpress, SAS, Norwegian, Jet2 m.fl.), så de fylder meget på forplads og stande.
+- Nye ankomster venter, når alle stande er optaget eller et fly stadig ruller, så der ikke opstår unødige go-arounds.
+
 ## v0.14
 
 - Knappe køretøjer: 1 brændstofbil og 1 cateringbil, 2 rengøringsbiler og bagagevogne, 3 trappevogne. Fly venter i kø, og køen kan ses ved hver service ("næste i kø", "i kø nr. 2").
