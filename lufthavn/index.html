@@ -32,7 +32,7 @@ const OSM={"thisted":[[[2741.0,2441.5],[2768.5,2463.0]],[[2442.0,1032.0],[2440.0
 //  AALBORG LUFTHAVN – flyveleder i Aalborg Lufthavn (EKYT)
 //  Geometri: VATSIM Scandinavia jordkort (EKDK-sectorfiles, GRplugin/Ground Network)
 // ======================================================================
-const VERSION = '6.6';
+const VERSION = '6.7';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none'; document.body.appendChild(saEl);
 let DPR = 1, SW = 390, SH = 844, SA = { l: 0, r: 0, t: 0, b: 0 };
@@ -188,12 +188,12 @@ function releaseAll(p) { for (const e of EDGES) release(p, e); }
 
 // ---------------- fly ----------------
 const TYPES = {
-  A20N: { nl: 4.5, tl: 0.22, wt: 'shark', nm: 'A320neo', L: 37.6, fw: 3.95, S: 35.8, le: 12.6, rc: 6.2, tc: 1.6, sw: .5, eng: 5.75, el: 4.6, ew: 2.2, hs: 12.45, hle: 31.4, hc: 3.7, wl: 1, vapp: 70 , ng: 5.1, wb: 12.6 },
-  A321: { nl: 4.6, tl: 0.21, wt: 'shark', nm: 'A321', L: 44.5, fw: 3.95, S: 35.8, le: 16.3, rc: 6.2, tc: 1.6, sw: .5, eng: 5.75, el: 4.6, ew: 2.2, hs: 12.45, hle: 38.3, hc: 3.7, wl: 1, vapp: 72 , ng: 5.1, wb: 16.9 },
-  B738: { nl: 4.0, tl: 0.2, wt: 'blend', nm: 'B737-800', L: 39.5, fw: 3.76, S: 35.8, le: 14.0, rc: 6.0, tc: 1.4, sw: .47, eng: 4.9, el: 4.3, ew: 2.0, hs: 14.4, hle: 33.2, hc: 3.8, wl: 1, vapp: 74 , ng: 4.4, wb: 15.6 },
-  E190: { nl: 3.4, tl: 0.24, wt: 'rake', nm: 'E190', L: 36.2, fw: 3.0, S: 28.7, le: 13.6, rc: 5.0, tc: 1.4, sw: .45, eng: 5.2, el: 3.8, ew: 1.7, hs: 10.0, hle: 31.5, hc: 3.0, wl: 1, vapp: 66 , ng: 3.5, wb: 14.6 },
-  CRJ9: { nl: 5.8, tl: 0.3, wt: 'small', nm: 'CRJ900', L: 36.2, fw: 2.7, S: 24.9, le: 16.8, rc: 4.4, tc: 1.2, sw: .45, eng: 2.25, el: 4.6, ew: 1.6, hs: 8.5, hle: 33.6, hc: 2.4, wl: 1, rear: 1, vapp: 70 , ng: 3.2, wb: 17.3 },
-  AT76: { nl: 3.4, tl: 0.26, nm: 'ATR 72', L: 27.2, fw: 2.65, S: 27.05, le: 10.6, rc: 2.6, tc: 1.5, sw: .02, eng: 4.1, el: 5.5, ew: 1.1, hs: 7.3, hle: 24.6, hc: 1.9, prop: 3.93, vapp: 56 , ng: 2.6, wb: 10.8 },
+  A20N: { nf: 0.62, kx: 4.2, ky: 1.2, tw: 0.18, nl: 4.5, tl: 0.22, wt: 'shark', nm: 'A320neo', L: 37.6, fw: 3.95, S: 35.8, le: 12.6, rc: 6.2, tc: 1.6, sw: .5, eng: 5.75, el: 4.6, ew: 2.2, hs: 12.45, hle: 31.4, hc: 3.7, wl: 1, vapp: 70 , ng: 5.1, wb: 12.6 },
+  A321: { nf: 0.62, kx: 4.2, ky: 1.5, tw: 0.18, nl: 4.6, tl: 0.21, wt: 'shark', nm: 'A321', L: 44.5, fw: 3.95, S: 35.8, le: 16.3, rc: 6.2, tc: 1.6, sw: .5, eng: 5.75, el: 4.6, ew: 2.2, hs: 12.45, hle: 38.3, hc: 3.7, wl: 1, vapp: 72 , ng: 5.1, wb: 16.9 },
+  B738: { nf: 0.5, kx: 5.6, ky: 2.3, tw: 0.2, nl: 4.0, tl: 0.2, wt: 'blend', nm: 'B737-800', L: 39.5, fw: 3.76, S: 35.8, le: 14.0, rc: 6.0, tc: 1.4, sw: .47, eng: 4.9, el: 4.3, ew: 2.0, hs: 14.4, hle: 33.2, hc: 3.8, wl: 1, vapp: 74 , ng: 4.4, wb: 15.6 },
+  E190: { nf: 0.55, kx: 3.4, ky: 0.7, tw: 0.16, nl: 3.4, tl: 0.24, wt: 'rake', nm: 'E190', L: 36.2, fw: 3.0, S: 28.7, le: 13.6, rc: 5.0, tc: 1.4, sw: .45, eng: 5.2, el: 3.8, ew: 1.7, hs: 10.0, hle: 31.5, hc: 3.0, wl: 1, vapp: 66 , ng: 3.5, wb: 14.6 },
+  CRJ9: { nf: 0.8, kx: 3.2, ky: 0.8, tw: 0.1, nl: 5.8, tl: 0.3, wt: 'small', nm: 'CRJ900', L: 36.2, fw: 2.7, S: 24.9, le: 16.8, rc: 4.4, tc: 1.2, sw: .45, eng: 2.25, el: 4.6, ew: 1.6, hs: 8.5, hle: 33.6, hc: 2.4, wl: 1, rear: 1, vapp: 70 , ng: 3.2, wb: 17.3 },
+  AT76: { nf: 0.5, kx: 0, ky: 0, tw: 0.24, nl: 3.4, tl: 0.26, nm: 'ATR 72', L: 27.2, fw: 2.65, S: 27.05, le: 10.6, rc: 2.6, tc: 1.5, sw: .02, eng: 4.1, el: 5.5, ew: 1.1, hs: 7.3, hle: 24.6, hc: 1.9, prop: 3.93, vapp: 56 , ng: 2.6, wb: 10.8 },
 };
 const LIV = {
   SAS: { logo: 'swoosh', body: '#f7f8fa', fin: '#0c1b62', tail: '#0c1b62', stripe: '#0c1b62', eng: '#2c3b86', tip: '#0c1b62', wing: '#c8cdd3', nm: 'SAS' },
@@ -628,11 +628,11 @@ const BCOL = OSM.bld.map((b, i) => ['#b9a58f', '#a4a9ad', '#c2b7a6', '#9b8673', 
 const ZONE = (() => { const u = R1.u, k = .452, vR = -u.uy * R1.a[0] + u.ux * R1.a[1], pts = [[330, 1425], [345, 1445], [420, 1590], [480, 1645], [690, 1660], [712, 1800], [726, 2000], [748, 2090], [760, 3400], [350, 3400], [350, 2090], [292, 2048], [190, 1930], [100, 1800], [30, 1690], [24, 1655], [130, 1555], [230, 1495]];
   return pts.map(([X, Y]) => { const uu = 2279 + (X - 710) / k, vv = vR + (Y - 797) / k; return [uu * u.ux - vv * u.uy, uu * u.uy + vv * u.ux]; }); })();
 function clearZone() { ctx.save(); ctx.beginPath(); ZONE.forEach((q, i) => i ? ctx.lineTo(wx(q[0]), wy(q[1])) : ctx.moveTo(wx(q[0]), wy(q[1]))); ctx.closePath(); ctx.clip(); ctx.fillStyle = snowC('#6c8a48'); ctx.fillRect(0, 0, SW, SH);
-  { const hw = SW / 2 / CAM.s + 600, hh = SH / CAM.s + 600; ctx.translate(wx(0), wy(0)); ctx.rotate(-.12); const c = Math.cos(.12), sn = Math.sin(.12); const vx = CAM.x * c - CAM.y * sn, vy = CAM.x * sn + CAM.y * c; for (const f of FIELDS) { if (Math.abs(f[0] + 150 - vx) > hw || Math.abs(f[1] + 140 - vy) > hh) continue; ctx.fillStyle = snowC(f[4]); ctx.fillRect(ws(f[0]), ws(f[1]), ws(f[2]), ws(f[3])); } }
+  { const hw = SW / 2 / CAM.s + 600, hh = SH / CAM.s + 600; ctx.translate(wx(0), wy(0)); ctx.rotate(-.12); const c = Math.cos(.12), sn = Math.sin(.12); const vx = CAM.x * c - CAM.y * sn, vy = CAM.x * sn + CAM.y * c; for (const f of FIELDS) { if (Math.abs(f[0] + 150 - vx) > hw || Math.abs(f[1] + 140 - vy) > hh) continue; ctx.fillStyle = snowC(f[4]); ctx.fillRect(ws(f[0]), ws(f[1]), ws(f[2]), ws(f[3])); fieldDetail(f); } }
   ctx.restore(); if (window.__dbg) { ctx.strokeStyle = '#f00'; ctx.lineWidth = 3; ctx.beginPath(); ZONE.forEach((q, i) => i ? ctx.lineTo(wx(q[0]), wy(q[1])) : ctx.moveTo(wx(q[0]), wy(q[1]))); ctx.closePath(); ctx.stroke(); } }
 function surroundings() {
   ctx.fillStyle = snowC('#6c8a48'); ctx.fillRect(0, 0, SW, SH);
-  { const hw = SW / 2 / CAM.s + 600, hh = SH / CAM.s + 600; ctx.save(); ctx.translate(wx(0), wy(0)); ctx.rotate(-.12); const c = Math.cos(.12), sn = Math.sin(.12); const vx = CAM.x * c - CAM.y * sn, vy = CAM.x * sn + CAM.y * c; for (const f of FIELDS) { if (Math.abs(f[0] + 150 - vx) > hw || Math.abs(f[1] + 140 - vy) > hh) continue; ctx.fillStyle = snowC(f[4]); ctx.fillRect(ws(f[0]), ws(f[1]), ws(f[2]), ws(f[3])); } ctx.restore(); }
+  { const hw = SW / 2 / CAM.s + 600, hh = SH / CAM.s + 600; ctx.save(); ctx.translate(wx(0), wy(0)); ctx.rotate(-.12); const c = Math.cos(.12), sn = Math.sin(.12); const vx = CAM.x * c - CAM.y * sn, vy = CAM.x * sn + CAM.y * c; for (const f of FIELDS) { if (Math.abs(f[0] + 150 - vx) > hw || Math.abs(f[1] + 140 - vy) > hh) continue; ctx.fillStyle = snowC(f[4]); ctx.fillRect(ws(f[0]), ws(f[1]), ws(f[2]), ws(f[3])); fieldDetail(f); } ctx.restore(); }
   for (const w of OSM.wood) poly(w, '#45703a');
   // Limfjorden: grov kyst + præcis nordkyst fra OSM
   ctx.beginPath(); COASTS.forEach((p, i) => i ? ctx.lineTo(wx(p[0]), wy(p[1])) : ctx.moveTo(wx(p[0]), wy(p[1]))); ctx.closePath(); ctx.fillStyle = '#3f7a9c'; ctx.fill();
@@ -647,7 +647,22 @@ function surroundings() {
   if (CAM.s > .1) T('Thistedvej', wx(2330), wy(300), 11, 'rgba(255,255,255,.9)', 'center', 700);
 }
 const HULLF = HULL.map(p => [360 + (p[0] - 360) * 1.07, -100 + (p[1] + 100) * 1.07]), HULLR = HULL.map(p => [360 + (p[0] - 360) * 1.045, -100 + (p[1] + 100) * 1.045]);
-function grassStripes() { ctx.save(); ctx.translate(wx(R1.a[0]), wy(R1.a[1])); ctx.rotate(Math.atan2(R1.u.uy, R1.u.ux)); for (let i = -40; i < 50; i++) { ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.03)'; ctx.fillRect(-ws(1500), ws(i * 25), ws(6000), ws(25)); } ctx.restore(); }
+function grassStripes() {
+  if (CAM.s > .1) { const Rr = Math.max(SW, SH) / CAM.s * .8 + 160, cs = 55, i0 = Math.floor((CAM.x - Rr) / cs), i1 = Math.ceil((CAM.x + Rr) / cs), j0 = Math.floor((CAM.y - Rr) / cs), j1 = Math.ceil((CAM.y + Rr) / cs);
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const h = surfaceHash(i, j); if (h < .5) continue; ctx.fillStyle = h < .62 ? 'rgba(206,196,110,.13)' : h < .8 ? 'rgba(40,80,20,.07)' : 'rgba(225,240,160,.07)'; ctx.fillRect(wx(i * cs), wy(j * cs), ws(cs) + 1, ws(cs) + 1); } }
+  ctx.save(); ctx.translate(wx(R1.a[0]), wy(R1.a[1])); ctx.rotate(Math.atan2(R1.u.uy, R1.u.ux));
+  for (let i = -40; i < 50; i++) { ctx.fillStyle = i % 2 ? 'rgba(255,255,225,.06)' : 'rgba(10,45,0,.05)'; ctx.fillRect(-ws(1500), ws(i * 25), ws(6000), ws(25)); }
+  const lat2 = projLat(R1, R2.a), y0 = Math.min(0, lat2) - (R1.w / 2 + 90), y1 = Math.max(0, lat2) + (R1.w / 2 + 90);
+  ctx.fillStyle = 'rgba(190,225,120,.12)'; ctx.fillRect(-ws(70), ws(y0), ws(R1.u.l + 140), ws(y1 - y0));
+  for (let y = Math.floor(y0 / 14) * 14, n = 0; y < y1; y += 14, n++) { ctx.fillStyle = n % 2 ? 'rgba(255,255,215,.07)' : 'rgba(20,60,0,.055)'; ctx.fillRect(-ws(70), ws(y), ws(R1.u.l + 140), ws(14)); }
+  ctx.restore(); }
+function fieldDetail(f) { if (CAM.s < .2) return; const k = 1 - Math.min(1, wxK('sne') * 1.6); if (k < .1) return; const h = surfaceHash(f[0] | 0, f[1] | 0), x = ws(f[0]), y = ws(f[1]), w = ws(f[2]), hh = ws(f[3]);
+  ctx.save(); ctx.globalAlpha = k; ctx.beginPath(); ctx.rect(x, y, w, hh); ctx.clip(); ctx.strokeStyle = h < .5 ? 'rgba(0,0,0,.075)' : 'rgba(255,255,255,.08)'; ctx.lineWidth = Math.max(.5, ws(1.2)); ctx.beginPath(); const sp = ws(7 + (h * 40 % 5));
+  if ((h * 7) % 1 < .5) { for (let yy = y + sp; yy < y + hh; yy += sp) { ctx.moveTo(x, yy); ctx.lineTo(x + w, yy); } } else { for (let xx = x + sp; xx < x + w; xx += sp) { ctx.moveTo(xx, y); ctx.lineTo(xx, y + hh); } }
+  ctx.stroke(); ctx.restore();
+  if (h > .45) { ctx.save(); ctx.globalAlpha = k; ctx.strokeStyle = 'rgba(46,78,38,.8)'; ctx.lineWidth = Math.max(1, ws(3)); ctx.beginPath(); ctx.moveTo(x, y + hh); ctx.lineTo(x, y); ctx.lineTo(x + w, y); ctx.stroke();
+    if (CAM.s > .45) { for (let d = 4; d < f[2]; d += 13) { const q = surfaceHash((f[0] + d) | 0, f[1] | 0); if (q > .35) circ(x + ws(d), y, ws(2.6 + q * 1.6), 'rgba(52,96,44,.95)'); } for (let d = 4; d < f[3]; d += 13) { const q = surfaceHash(f[0] | 0, (f[1] + d) | 0); if (q > .35) circ(x, y + ws(d), ws(2.6 + q * 1.6), 'rgba(52,96,44,.95)'); } }
+    ctx.restore(); } }
 function airfieldGround() {
   poly(HULLF, snowC('#7fa154'));
   // klippet græs i baner langs landingsbanen
@@ -974,14 +989,21 @@ function drawProp(p, T, C, s) { const ex = T.L / 2 - T.le + 2.6, ey = s * T.eng,
 function drawPlane(p) { const T = p.T, C = LIV[p.liv], k = ws(1) * (1 + p.alt / 900); const X = wx(p.x), Y = wy(p.y);
   if (k * T.L < 7) { circ(X, Y, 3.5, C.fin); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.stroke(); return; }
   ctx.save(); ctx.translate(X, Y); ctx.rotate(p.ang); ctx.scale(k, k); const sh = Math.min(120, p.alt * .5);
-  const body = () => { const n = T.L / 2, t = -T.L / 2, f = T.fw / 2, nl = T.nl || 4.5, tf = T.tl || .22; ctx.beginPath(); ctx.moveTo(n, 0); ctx.bezierCurveTo(n, -f * .85, n - nl * .62, -f, n - nl, -f); ctx.lineTo(t + T.L * tf, -f); ctx.quadraticCurveTo(t + T.L * tf * .35, -f * .55, t, -f * .18); ctx.lineTo(t, f * .18); ctx.quadraticCurveTo(t + T.L * tf * .35, f * .55, t + T.L * tf, f); ctx.lineTo(n - nl, f); ctx.bezierCurveTo(n - nl * .62, f, n, f * .85, n, 0); ctx.closePath(); };
-  const wing = s => { const rle = T.L / 2 - T.le, half = T.S / 2, tle = rle - (half - T.fw / 2) * T.sw; ctx.beginPath(); ctx.moveTo(rle, s * T.fw / 2 * .9); ctx.lineTo(tle, s * half); ctx.lineTo(tle - T.tc, s * half); ctx.lineTo(rle - T.rc - (T.sw > .2 ? 1.2 : 0), s * (T.fw / 2 + (T.sw > .2 ? 4 : 0))); ctx.lineTo(rle - T.rc, s * T.fw / 2 * .9); ctx.closePath(); };
+  const body = () => { const n = T.L / 2, t = -T.L / 2, f = T.fw / 2, nl = T.nl || 4.5, tf = T.tl || .22; ctx.beginPath(); ctx.moveTo(n, 0); ctx.bezierCurveTo(n, -f * .85, n - nl * (T.nf || .62), -f, n - nl, -f); ctx.lineTo(t + T.L * tf, -f); ctx.quadraticCurveTo(t + T.L * tf * .35, -f * .55, t, -f * (T.tw || .18)); ctx.lineTo(t, f * (T.tw || .18)); ctx.quadraticCurveTo(t + T.L * tf * .35, f * .55, t + T.L * tf, f); ctx.lineTo(n - nl, f); ctx.bezierCurveTo(n - nl * (T.nf || .62), f, n, f * .85, n, 0); ctx.closePath(); };
+  const wing = s => { const rle = T.L / 2 - T.le, half = T.S / 2, tle = rle - (half - T.fw / 2) * T.sw; ctx.beginPath(); ctx.moveTo(rle, s * T.fw / 2 * .9); ctx.lineTo(tle, s * half); ctx.lineTo(tle - T.tc, s * half); ctx.lineTo(rle - T.rc - (T.ky || 0), s * (T.fw / 2 + (T.kx || 0))); ctx.lineTo(rle - T.rc, s * T.fw / 2 * .9); ctx.closePath(); };
   const stab = s => { const rle = T.L / 2 - T.hle, half = T.hs / 2, tle = rle - half * T.sw * 1.1; ctx.beginPath(); ctx.moveTo(rle, s * .4); ctx.lineTo(tle, s * half); ctx.lineTo(tle - T.hc * .45, s * half); ctx.lineTo(rle - T.hc, s * .4); ctx.closePath(); };
   // skygge (roteret tilbage så den falder mod sydøst)
-  const SUN = sunF(); if (SUN.day > .03) for (const [m, al0] of [[.7, .11], [1, .1], [1.35, .07]]) { const al = al0 * SUN.day; ctx.save(); const mag = (2.6 + sh * 1.17) * (.55 + SUN.len * .6) * m, sx = SUN.dx * mag, sy = SUN.dy * mag; const ca = Math.cos(-p.ang), sa = Math.sin(-p.ang); ctx.translate((sx * ca - sy * sa) / k * ws(1), (sx * sa + sy * ca) / k * ws(1)); ctx.fillStyle = `rgba(0,0,0,${p.alt > 3 ? al * .6 : al})`; body(); ctx.fill(); wing(1); ctx.fill(); wing(-1); ctx.fill(); stab(1); ctx.fill(); stab(-1); ctx.fill(); ctx.restore(); }
+  const SUN = sunF();
+  const shExtra = m => { if (T.prop) [1, -1].forEach(s => { const ex = T.L / 2 - T.le + 2.6; rr(ex - T.el, s * T.eng - T.ew / 2, T.el, T.ew, .5); ctx.fill(); });
+    else if (T.rear) [1, -1].forEach(s => { rr(-T.L / 2 + 5.2, s * (T.fw / 2 + .95) - T.ew / 2, T.el, T.ew, T.ew / 2); ctx.fill(); });
+    else [1, -1].forEach(s => { const ex = T.L / 2 - T.le + 2.2, ey = s * T.eng; rr(ex - T.el, ey - T.ew / 2, T.el, T.ew, T.ew / 2); ctx.fill(); });
+    const ca = Math.cos(-p.ang), sa = Math.sin(-p.ang), lx = SUN.dx * ca - SUN.dy * sa, ly = SUN.dx * sa + SUN.dy * ca, ll = Math.hypot(lx, ly) || 1, ux = lx / ll, uy = ly / ll;
+    const fh = T.prop ? 4.8 : T.rear ? 4.2 : T.fw * 1.5, H = fh * (.3 + .5 * SUN.len) * (1 + p.alt / 600) * m, r0 = -T.L / 2 + T.L * (T.prop ? .13 : .19) + T.L * .11, r1 = -T.L / 2 + .3;
+    ctx.beginPath(); ctx.moveTo(r0, -.2); ctx.lineTo(r1, -.2); ctx.lineTo(r1 + .3 + ux * H, uy * H - .2); ctx.lineTo(r0 - (r0 - r1) * .45 + ux * H, uy * H + .2); ctx.lineTo(r0, .2); ctx.closePath(); ctx.fill(); };
+  if (SUN.day > .03) for (const [m, al0] of [[.85, .1], [1, .1], [1.18, .08]]) { const al = al0 * SUN.day; ctx.save(); const mag = (2.6 + sh * 1.17) * (.55 + SUN.len * .6) * m, sx = SUN.dx * mag, sy = SUN.dy * mag; const ca = Math.cos(-p.ang), sa = Math.sin(-p.ang); ctx.translate((sx * ca - sy * sa) / k * ws(1), (sx * sa + sy * ca) / k * ws(1)); ctx.fillStyle = `rgba(0,0,0,${p.alt > 3 ? al * .6 : al})`; body(); ctx.fill(); wing(1); ctx.fill(); wing(-1); ctx.fill(); stab(1); ctx.fill(); stab(-1); ctx.fill(); shExtra(m); ctx.restore(); }
   const LX = Math.cos(p.ang) * -SUN.dx + Math.sin(p.ang) * -SUN.dy, LY = -Math.sin(p.ang) * -SUN.dx + Math.cos(p.ang) * -SUN.dy; // lysretning (nordvest) i flyets egne koordinater
   lightCones(p, T);
-  ctx.fillStyle = C.wing; wing(1); ctx.fill(); wing(-1); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = .12; wing(1); ctx.stroke(); wing(-1); ctx.stroke(); stab(1); ctx.fill(); stab(-1); ctx.fill();
+  ctx.fillStyle = C.wing; wing(1); ctx.fill(); wing(-1); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = .12; wing(1); ctx.stroke(); wing(-1); ctx.stroke(); if (!(T.rear || T.prop)) { stab(1); ctx.fill(); stab(-1); ctx.fill(); }
   for (const sd of [1, -1]) { ctx.save(); wing(sd); ctx.clip(); const g = ctx.createLinearGradient(0, sd * T.fw / 2, 0, sd * T.S / 2); g.addColorStop(0, 'rgba(255,255,255,.16)'); g.addColorStop(.55, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(10,30,60,.16)'); ctx.fillStyle = g; ctx.fillRect(-T.L, -T.S, T.L * 2, T.S * 2); const rle = T.L / 2 - T.le, tle = rle - (T.S / 2 - T.fw / 2) * T.sw; ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = .16; ctx.beginPath(); ctx.moveTo(rle, sd * T.fw / 2 * .9); ctx.lineTo(tle, sd * T.S / 2); ctx.stroke(); ctx.strokeStyle = 'rgba(0,0,0,.22)'; ctx.lineWidth = .1; ctx.beginPath(); ctx.moveTo(rle - T.rc * .22, sd * T.fw / 2 * .9); ctx.lineTo(tle - T.tc * .2, sd * T.S / 2); ctx.stroke(); ctx.restore(); }
   for (const sd of [1, -1]) { ctx.save(); wing(sd); ctx.clip(); const rle = T.L / 2 - T.le, rc0 = [rle - T.rc * .5, sd * T.fw / 2], g = ctx.createRadialGradient(rc0[0], rc0[1], 0, rc0[0], rc0[1], T.rc * 1.1); g.addColorStop(0, 'rgba(0,0,0,.42)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(-T.L, -T.S, T.L * 2, T.S * 2);
     if (!T.prop && !T.rear) { const ex = T.L / 2 - T.le + 2.2 - T.el * .35, ey = sd * (T.eng + .35), g2 = ctx.createRadialGradient(ex, ey, 0, ex, ey, T.ew * 1.5); g2.addColorStop(0, 'rgba(0,0,0,.32)'); g2.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g2; ctx.fillRect(-T.L, -T.S, T.L * 2, T.S * 2); } ctx.restore(); }
@@ -1001,6 +1023,7 @@ function drawPlane(p) { const T = p.T, C = LIV[p.liv], k = ws(1) * (1 + p.alt / 
   ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fillRect(-T.L / 2 + 3, -T.fw * .12, T.L - 7, T.fw * .18);
   ctx.fillStyle = 'rgba(29,39,51,.28)'; ctx.beginPath(); ctx.moveTo(T.L / 2 - 1.4, -.7); ctx.lineTo(T.L / 2 - 2.6, -T.fw * .36); ctx.lineTo(T.L / 2 - 3.1, -T.fw * .33); ctx.lineTo(T.L / 2 - 3.1, T.fw * .33); ctx.lineTo(T.L / 2 - 2.6, T.fw * .36); ctx.lineTo(T.L / 2 - 1.4, .7); ctx.closePath(); ctx.fill();
   { const fx = -T.L / 2 + T.L * (T.prop ? .13 : .19); ctx.fillStyle = C.fin; ctx.beginPath(); ctx.moveTo(fx + T.L * .11, 0); ctx.lineTo(fx, -.35); ctx.lineTo(-T.L / 2 + .3, -.28); ctx.lineTo(-T.L / 2 + .3, .28); ctx.lineTo(fx, .35); ctx.closePath(); ctx.fill(); }
+  if (T.rear || T.prop) { const g = finGeom(p, T), dx = g.P2[0] - g.P1[0] - .5, dy = g.P2[1] - g.P1[1]; ctx.save(); ctx.translate(dx, dy); ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.translate(.3, .4); stab(1); ctx.fill(); stab(-1); ctx.fill(); ctx.translate(-.3, -.4); ctx.fillStyle = C.wing; stab(1); ctx.fill(); stab(-1); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.28)'; ctx.lineWidth = .1; stab(1); ctx.stroke(); stab(-1); ctx.stroke(); ctx.restore(); }
   if (T.prop) { ctx.fillStyle = C.wing; const rle = T.L / 2 - T.hle; ctx.fillRect(rle - T.hc, -T.hs / 2, T.hc, T.hs); ctx.fillStyle = C.fin; ctx.fillRect(rle - T.hc * .6, -.35, T.hc * .6, .7); }
   if (T.wl && T.prop) { ctx.fillStyle = C.tip; [1, -1].forEach(s => { const rle = T.L / 2 - T.le, tle = rle - (T.S / 2 - T.fw / 2) * T.sw; ctx.fillRect(tle - T.tc - .2, s * T.S / 2 - (s > 0 ? .5 : 0), T.tc + .3, .5); }); }
   planeLights(p, T, C, k);

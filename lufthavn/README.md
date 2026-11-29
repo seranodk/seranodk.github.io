@@ -2,6 +2,11 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 6.7
+- Flyformer pr. type: mere forskellige næser, haler og vingeplaner (737 med kraftig vingeknæk og stump næse, A320/A321, E190, CRJ900 med spids næse, ATR 72 med lige vinge). ATR og CRJ har T-hale med vandret hale øverst på finnen.
+- Skygger: følger nu flyets rigtige form inkl. motorer og lodret hale, og falder efter solens retning og højde. Blødere kant.
+- Græs: slåede striber langs banerne, små pletter og tørre/friske felter i græsset, og markerne omkring lufthavnen har furer og levende hegn med træer.
+
 ## Version 6.6
 - Det røde blinklys midt på flyene er fjernet.
 
