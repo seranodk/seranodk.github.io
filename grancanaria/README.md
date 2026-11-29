@@ -2,6 +2,13 @@
 
 Flyveleder-spil på Gran Canaria Lufthavn. Forenklet kort efter Navtech-diagram og satellitbilleder: to parallelle baner (03L/21R spilles), terminal med 12 stande og fingre, taxiveje R-7/R-12, afkørsler, MIL-apron, hav mod øst og motorvej mod vest.
 
+## v0.14
+
+- Knappe køretøjer: 1 brændstofbil og 1 cateringbil, 2 rengøringsbiler og bagagevogne, 3 trappevogne. Fly venter i kø, og køen kan ses ved hver service ("næste i kø", "i kø nr. 2").
+- Ny knap "★ KØR FØRST": prioriterer et fly, så det får køretøjerne før de andre.
+- Hurtigere taxi på taxiveje og standveje, så fly kommer hurtigere ud til banen.
+- Rettet: "undefined" i passagertallet før boarding.
+
 ## v0.13
 
 - Rigtige afgange fra Gran Canaria (afgangstavler): Binter, Canaryfly, Vueling, Iberia Express, Norwegian, Ryanair, TUI, Condor, Jet2 m.fl., med rigtige flynumre og destinationer (La Palma, La Gomera, Madrid, Palma, Vigo, Paris, Santiago m.fl.). Ankomstnumre er afledt af selskabernes numrering.

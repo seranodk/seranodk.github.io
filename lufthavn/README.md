@@ -2,6 +2,13 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 6.12
+
+- Knappe køretøjer: 1 brændstofbil og 1 cateringbil, 2 rengøringsbiler og bagagevogne, 3 trappevogne. Fly venter i kø, og køen kan ses ved hver service ("næste i kø", "i kø nr. 2").
+- Ny knap "★ KØR FØRST": prioriterer et fly, så det får køretøjerne før de andre.
+- Hurtigere taxi på taxiveje og standveje, så fly kommer hurtigere ud til banen.
+- Rettet: "undefined" i passagertallet før boarding.
+
 ## Version 6.11
 
 - Ingen go-arounds mere: landingstilladelse gives automatisk, og afgående fly venter på banen, i stedet for at komme i vejen. Landende fly holder i venteområdet, mens et fly står klar på banen.
