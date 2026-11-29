@@ -2,6 +2,9 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 6.6
+- Det røde blinklys midt på flyene er fjernet.
+
 ## Version 6.5
 - De oplyste vinduer på flyene om aftenen (gule kabinestreger og lyse cockpit-ruder) er fjernet.
 
