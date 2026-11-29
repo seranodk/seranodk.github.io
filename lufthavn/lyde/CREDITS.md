@@ -20,3 +20,7 @@
 
 ## Version 6.1 – klik
 - click (kontaktklik) og ding ("fasten seatbelt"): click.wav og seatbelt.wav fra FlightGear 737-300-lydpakken (github.com/FGMEMBERS/737-300, Sounds/), GPL; klippet og konverteret til mp3, ikke syntetiseret
+
+## Version 6.2 – terminal
+- amb (snak i terminalen, sløjfet): restaurant_1, github.com/S3Electronics/anim-sounds, klippet til sømløs sløjfe
+- pa (højttalermelding): announce/gate.wav, FlightGear 737-800 (github.com/FGMEMBERS/737-800, Sounds/announce), GPL; filtreret i spillet, ikke syntetiseret

@@ -2,6 +2,11 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 6.2
+- Lyden følger skærmen: man hører kun fly, der er i billedet, og lyden bliver svagere, jo mere man zoomer ud. To fly tæt på hinanden kan høres samtidig.
+- Opstartslyden (pushback) følger nu flyet og forsvinder, hvis man kigger andetsteds. Springer man ud til banen, hører man take-off-lyden i stedet.
+- Tæt på terminalen høres en meget svag baggrundslyd af snak og af og til en højttalermelding.
+
 ## Version 6.1
 - Små rigtige klik-lyde på knapperne (klargøring, trappe, boarding; boarding har desuden et blødt "fasten seatbelt"-ding).
 - Motorlydene er jævnet ud, så alle flytyper er lige høje, og overgangen mellem tomgang, taxi og take-off går blødere over i hinanden. Start på take-off og pushback er uændret.
