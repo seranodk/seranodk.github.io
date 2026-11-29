@@ -2,6 +2,11 @@
 
 Flyveleder-spil på Gran Canaria Lufthavn. Forenklet kort efter Navtech-diagram og satellitbilleder: to parallelle baner (03L/21R spilles), terminal med 12 stande og fingre, taxiveje R-7/R-12, afkørsler, MIL-apron, hav mod øst og motorvej mod vest.
 
+## v0.12
+
+- Kliklyd kun på knapperne nede i bunden (klargør, boarding, trappe, pushback, take-off osv.), ikke på kamera, fly/bane m.fl.
+- Meget større variation i morgenafgange: flynumre, selskaber, typer, tider og antal skifter fra dag til dag, og destinationerne blandes (Málaga, Tenerife, London Gatwick, Oslo, Alicante m.fl.).
+
 ## v0.11
 
 - Varm aften- og morgenstemning (gyldent lys) og blødere skumring med lilla himmel; lysene tænder tidligere.

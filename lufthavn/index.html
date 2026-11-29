@@ -32,7 +32,7 @@ const OSM={"thisted":[[[2741.0,2441.5],[2768.5,2463.0]],[[2442.0,1032.0],[2440.0
 //  AALBORG LUFTHAVN – flyveleder i Aalborg Lufthavn (EKYT)
 //  Geometri: VATSIM Scandinavia jordkort (EKDK-sectorfiles, GRplugin/Ground Network)
 // ======================================================================
-const VERSION = '6.9';
+const VERSION = '6.10';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none'; document.body.appendChild(saEl);
 let DPR = 1, SW = 390, SH = 844, SA = { l: 0, r: 0, t: 0, b: 0 };
@@ -257,6 +257,19 @@ function makeSched(day) {
   T('KL1287', 'Amsterdam', '19:25', 'KL1288', 'Amsterdam', '19:55', 'E190', 'KLM');
   T('D83096', 'København', '20:15', 'D83097', 'København', '20:55', 'B738', 'NAX');
   T('SK1219', 'København', '20:35', 'SK1220', 'København', '21:15', pick(['CRJ9', 'A20N']), 'SAS');
+  { // stor variation i morgenafgange: ruter, typer, flynumre, tider og antal skifter fra dag til dag
+    const ND = { NAX: ['København', 'Oslo', 'London Gatwick', 'Málaga'], SAS: ['København', 'Oslo'], KLM: ['Amsterdam'], JTM: ['Gran Canaria', 'Tenerife', 'Fuerteventura'], SNC: ['Tenerife', 'Gran Canaria'], RYR: ['London Gatwick', 'Manchester', 'Dublin'], CFG: ['Düsseldorf', 'Frankfurt', 'München'], BIN: ['Tenerife', 'Fuerteventura', 'Gran Canaria'], VLG: ['Barcelona', 'Bilbao'], IBE: ['Madrid', 'Barcelona'], TUI: ['Frankfurt', 'Hannover', 'Düsseldorf'] };
+    const SMc = ['AT76', 'CRJ9', 'E190'], LGc = ['A20N', 'B738', 'A321'], used = new Set(out.map(e => e[3]).concat(out.map(e => e[1] ? e[0] : null).filter(Boolean)));
+    const MIXD = ['Málaga', 'Tenerife', 'London Gatwick', 'Oslo', 'Alicante', 'Gran Canaria', 'København']; const rn = n => { const lo = Math.pow(10, n - 1); return String(Math.floor(R() * (9 * lo) + lo)); };
+    let nights = out.filter(e => e[0] === null);
+    for (const e of nights) {
+      if ((e[7] === 'SAS' || e[7] === 'NAX') && e[8] >= 4 && e[8] <= 6 && typeof LIV !== 'undefined' && LIV.SAS && LIV.NAX && R() < .35) { e[7] = e[7] === 'SAS' ? 'NAX' : 'SAS'; e[3] = (e[7] === 'SAS' ? 'SK' : 'D8') + rn(4); e[6] = pick(e[7] === 'SAS' ? ['A20N', 'A20N', 'CRJ9'] : ['B738', 'A20N']); e[4] = SMc.includes(e[6]) ? pick(['København', 'Oslo']) : pick(MIXD); }
+      else { if (R() < .85) e[4] = SMc.includes(e[6]) ? pick((ND[e[7]] || [e[4]]).concat(['Oslo'])) : pick((ND[e[7]] || []).concat(MIXD, MIXD)); const cls = SMc.includes(e[6]) ? SMc : LGc; if (R() < .45 && e[7] !== 'KLM') e[6] = pick(cls); if (R() < .6) { const dg = e[3].match(/\d+$/)[0].length; let c; do c = e[3].replace(/\d+$/, rn(dg)); while (used.has(c)); used.add(c); e[3] = c; } }
+      e[5] = fmt(hm(e[5]) + pick([0, 0, 0, 5, 10, 15, 20, 30, 40]) * 60);
+    }
+    for (let i = nights.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [nights[i], nights[j]] = [nights[j], nights[i]]; }
+    let keep = nights.length; for (const e of nights) if (keep > 4 && R() < .35) { out.splice(out.indexOf(e), 1); keep--; }
+  }
   // tilfældig variation: nogle afgange udgår, tiderne forskydes i hele 5-minutters trin og nogle ruter byttes
   const res = [], sh = () => pick([-10, -5, 0, 0, 5, 5, 10, 15]) * 60;
   for (const e of out) {
@@ -1109,7 +1122,7 @@ function endPtr(e) { if (!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId
 cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
 cv.addEventListener('wheel', e => { e.preventDefault(); const w = sx2w(e.clientX, e.clientY); camAnim = null; CAM.s = clamp(CAM.s * Math.exp(-e.deltaY * .0015), minScale(), 7); { const l = s2l(e.clientX - SW / 2, e.clientY - mapCY()); CAM.x = w[0] - l[0] / CAM.s; CAM.y = w[1] - l[1] / CAM.s; } }, { passive: false });
 function inPanel(y) { return y > SH - panelDrawH() || y < SA.t + 70; }
-function tap(x, y) { for (let i = BTNS.length - 1; i >= 0; i--) { const b = BTNS[i]; if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) { b.fn(); snd('click', .3, 1); return; } } if (scene !== 'game' || inPanel(y)) return;
+function tap(x, y) { for (let i = BTNS.length - 1; i >= 0; i--) { const b = BTNS[i]; if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) { b.fn(); if (/^(stair|prep|board|push|land|ga|tk|na)/.test(b.id)) snd('click', .3, 1); return; } } if (scene !== 'game' || inPanel(y)) return;
   let best = null, bd = 1e9; for (const p of G.planes) { if (p.state === 'gone' || p.state === 'sched') continue; const sq = sp(p.x, p.y), d = hyp(sq[0] - x, sq[1] - y); const r = Math.max(24, ws(p.T.L) * .55); if (d < r && d < bd) { bd = d; best = p; } } G.sel = best; if (best) G.follow = false; }
 
 // ---------------- UI ----------------

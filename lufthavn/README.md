@@ -2,6 +2,11 @@
 
 Flyveleder-spil i Aalborg Lufthavn (EKYT), bygget efter lufthavnens rigtige plan og i rigtig målestok, med nord opad.
 
+## Version 6.10
+
+- Kliklyd kun på knapperne nede i bunden (klargør, boarding, trappe, pushback, take-off osv.), ikke på kamera, fly/bane m.fl.
+- Meget større variation i morgenafgange: flynumre, selskaber, typer, tider og antal skifter fra dag til dag, og destinationerne blandes (Málaga, Tenerife, London Gatwick, Oslo, Alicante m.fl.).
+
 ## Version 6.9
 
 - Varm aften- og morgenstemning (gyldent lys) og blødere skumring med lilla himmel; lysene tænder tidligere.
