@@ -111,7 +111,7 @@ const HULL = [[0, 0], [1, 0], [1, 1]];
 //  GRAN CANARIA – flyveleder i Gran Canaria Lufthavn (GCLP)
 //  Geometri: VATSIM Scandinavia jordkort (EKDK-sectorfiles, GRplugin/Ground Network)
 // ======================================================================
-const VERSION = '0.4';
+const VERSION = '0.5';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none'; document.body.appendChild(saEl);
 let DPR = 1, SW = 390, SH = 844, SA = { l: 0, r: 0, t: 0, b: 0 };
@@ -399,9 +399,9 @@ function stepPlane(p, dt) {
     case 'push': pushStep(p, dt); break;
     case 'turn': turnStep(p, dt); break;
     case 'start': p.t0 -= dt; if (p.t0 <= 0) { p.state = 'taxi'; } break;
-    case 'hold': p.v = 0; break;
+    case 'hold': p.v = 0; if (p.tkoReq) lineUp(p, true); break;
     case 'lineup': taxiStep(p, dt); break;
-    case 'lined': p.v = 0; break;
+    case 'lined': p.v = 0; if (p.tkoReq || p.takeoffNow) startTko(p); break;
     case 'tko': { p.v += (p.v < 30 ? 2.2 : 1.9) * dt; p.d += p.v * dt; if (p.alt > 120) p.free = true; if (p.free) { let da = destAng(p.to) - p.ang; while (da > PI) da -= TAU; while (da < -PI) da += TAU; p.ang += clamp(da, -.045 * dt, .045 * dt); p.x += Math.cos(p.ang) * p.v * dt; p.y += Math.sin(p.ang) * p.v * dt; } else { const P = rwPos(RWD, p.d); p.x = P.x; p.y = P.y; p.ang = P.ang; } const vr = T.vapp + 2; if (p.v > vr) { p.alt += (p.v - vr + 6) * .9 * dt; } if (p.alt > 35) p.onRwy = false; if (p.alt > 1400) p.alt = 1400; if (p.d > RWD.len + 4700) { p.state = 'gone'; releaseAll(p); G.done++; const late = (p.offT - p.std) / 60; G.delays.push(Math.max(0, late)); if (late <= 5) { G.onTime++; addScore(10, 'afgang til tiden'); } else addScore(4, 'afgang (' + Math.round(late) + ' min forsinket)'); } break; }
     case 'ga': { p.gaT += dt; p.d += p.v * dt; p.alt += 9 * dt; const P = rwPos(RW, p.d); p.x = P.x; p.y = P.y; p.ang = P.ang; if (p.gaT > 70) { p.state = 'app'; p.d = -APP_LEN; p.alt = 400; p.exit = null; msg(p.cs + ' tilbage på indflyvning efter omgang'); snd('chime', .3); } break; }
   }
@@ -543,9 +543,9 @@ function sendHome(v) { v.angT = undefined; if (!v.own && (v.queued || (v.hid && 
   v.wp = roundPath([[v.x, v.y]].concat(v.k === 'bag' ? vehRoute(v.p, v.k, v.home, true) : vehRoute(v.p, v.k, v.home).reverse().slice(1).concat([v.home])), 2.4); v.wp.shift(); v.wi = 0; if (v.k === 'stair' || v.k === 'stair2') v.docked = false; }
 function mkStairs(p) { if (p.T.prop) { p.stair = { own: true, ph: 'go', t: 0, docked: false, p }; return; } p.stair = vehSpawn(p, 'stair'); if (REAR2[p.type]) p.stair2 = vehSpawn(p, 'stair2'); }
 function anyDocked(p) { return !!((p.stair && p.stair.docked) || (p.stair2 && p.stair2.docked)); }
-function callStairs(p) { if (p.stair || p.phase !== 'arrived') return; mkStairs(p); p.phase = 'deboard'; snd('click', .6, .85); }
-function sendPrep(p) { if (p.phase !== 'svc' && p.phase !== 'deboard') return; if (p.phase === 'deboard') p.prepQueued = true; for (const k of ['fuel', 'cat', 'clean']) if (p.svc[k] === 0) { if ((k === 'cat' || k === 'clean') && p.phase === 'deboard') continue; p.svc[k] = 1; vehSpawn(p, k); } snd('click', .6, 1); }
-function startBoarding(p) { if (p.phase !== 'boardready') return; p.phase = 'board'; p.paxOut = paxFor(p); p.pax = 0; if (p.svc.bag === 0) { p.svc.bag = 1; vehSpawn(p, 'bag'); } if (!p.stair) mkStairs(p); snd('click', .6, 1.1); snd('ding', .22); msg(p.cs + ' boarder ' + p.paxOut + ' passagerer'); }
+function callStairs(p) { if (p.stair || p.phase !== 'arrived') return; mkStairs(p); p.phase = 'deboard'; snd('click', .33, .85); }
+function sendPrep(p) { if (p.phase !== 'svc' && p.phase !== 'deboard') return; if (p.phase === 'deboard') p.prepQueued = true; for (const k of ['fuel', 'cat', 'clean']) if (p.svc[k] === 0) { if ((k === 'cat' || k === 'clean') && p.phase === 'deboard') continue; p.svc[k] = 1; vehSpawn(p, k); } snd('click', .33, 1); }
+function startBoarding(p) { if (p.phase !== 'boardready') return; p.phase = 'board'; p.paxOut = paxFor(p); p.pax = 0; if (p.svc.bag === 0) { p.svc.bag = 1; vehSpawn(p, 'bag'); } if (!p.stair) mkStairs(p); snd('click', .33, 1.1); snd('ding', .12); msg(p.cs + ' boarder ' + p.paxOut + ' passagerer'); }
 function sendSvc(p, k) { if (k === 'bag') { if (p.svc.bag === 0) { p.svc.bag = 1; vehSpawn(p, 'bag'); } } else sendPrep(p); }
 const FLEET = { stair: 3, fuel: 2, cat: 2, clean: 2, bag: 2 };
 function fleetKey(k) { return k === 'stair2' ? 'stair' : k; }
@@ -610,8 +610,9 @@ function pushStep(p, dt) { const P = p.plan, T = p.T; p.pt = (p.pt || 0) + dt; c
   if (rem < .05 && p.endT === undefined) { p.endT = 0; p.v = 0; }
   if (rem < .05 && p.endT >= 3.4) { p.state = 'start'; p.t0 = 8; for (const e of p.pushEdges) release(p, e); const tp = p.tugP; { const fx = Math.cos(tp.ang), fy = Math.sin(tp.ang), side = (fx * -Math.sin(p.ang) + fy * Math.cos(p.ang)) >= 0 ? 1 : -1, off = T.S / 2 + 12, nose = rel(p, T.L / 2 + 10, side * off), aN = projA(nose); const wp = roundPath([[tp.x, tp.y], rel(p, T.L / 2 + 8, side * (T.S / 2 + 4)), nose, TP(aN, -5), TP(projA(DEPOT), -5), DEPOT], 2.4); wp.shift(); G.veh.push({ k: 'tug', p: null, x: tp.x, y: tp.y, ang: tp.ang, wp, wi: 0, ph: 'back', t: 0, hist: null, id: (window.__vid = (window.__vid || 0) + 1) }); } p.tugP = null;
     const ln = p.routeAfter[0] ? p.routeAfter[0].pts[0] : [p.x, p.y]; p.path = smoothPath([{ e: null, fwd: true, pts: [[p.x, p.y], ln], len: hyp(ln[0] - p.x, ln[1] - p.y) }].concat(p.routeAfter)); p.pi = 0; p.ps = 0; p.dest = 'rwy'; p.v = 0; } }
-function lineUp(p, now) { if (p.state === 'lined') { if (now) startTko(p); return; } if (p.state !== 'hold') return; const blk = rwyBlock(p, 45); if (blk) { msg(blk + ' – ' + p.cs + ' venter', 'warn'); snd('warn', .3); return; } const e = LINEUP[settings.rw]; p.path = [seg(e, false)]; p.pi = 0; p.ps = 0; p.dest = 'lineup'; p.state = 'lineup'; p.onRwy = true; p.takeoffNow = now; radio(); }
-function startTko(p) { const blk = rwyBlock(p, 13); if (blk) { msg(blk + ' – ' + p.cs + ' venter', 'warn'); snd('warn', .3); p.takeoffNow = false; return; } p.state = 'tko'; p.onRwy = true; p.v = 4; p.alt = 0; if (p.T.prop) snd('prop', .6, 1.05); radio(); msg(p.cs + ' starter fra ' + DEPRW[settings.rw] + ' mod ' + p.to); }
+function lineBlock(p) { const occ = G.planes.find(q => q !== p && q.onRwy && (q.state === 'lineup' || q.state === 'lined')); if (occ) return 'Bane ' + DEPRW[settings.rw] + ' er optaget af ' + occ.cs; const tk = G.planes.find(q => q !== p && q.state === 'tko' && q.alt < 5 && q.d < 600); if (tk) return tk.cs + ' er i gang med at lette'; return null; }
+function lineUp(p, now) { if (p.state === 'lined') { if (now) startTko(p); return; } if (p.state !== 'hold') return; const blk = lineBlock(p); if (blk) { if (now) { p.tkoReq = true; if (!p.tkoMsg) { p.tkoMsg = true; msg(p.cs + ' afventer ved holdested – ' + blk, 'radio'); radio(); } } else { msg(blk + ' – ' + p.cs + ' venter', 'warn'); snd('warn', .3); } return; } const e = LINEUP[settings.rw]; p.path = [seg(e, false)]; p.pi = 0; p.ps = 0; p.dest = 'lineup'; p.state = 'lineup'; p.onRwy = true; p.takeoffNow = now; if (now) p.tkoReq = true; radio(); }
+function startTko(p) { const blk = rwyBlock(p, 13); if (blk) { p.takeoffNow = true; p.tkoReq = true; if (!p.tkoMsg) { p.tkoMsg = true; msg(p.cs + ' holder på banen og afventer – ' + blk, 'radio'); radio(); } return; } p.tkoReq = false; p.tkoMsg = false; p.takeoffNow = false; p.state = 'tko'; p.onRwy = true; p.v = 4; p.alt = 0; if (p.T.prop) snd('prop', .6, 1.05); radio(); msg(p.cs + ' starter fra ' + DEPRW[settings.rw] + ' mod ' + p.to); }
 
 // ---------------- kamera og tegning ----------------
 let CAM = { x: 1000, y: 250, s: .35 };
@@ -1141,7 +1142,7 @@ function endPtr(e) { if (!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId
 cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
 cv.addEventListener('wheel', e => { e.preventDefault(); const w = sx2w(e.clientX, e.clientY); camAnim = null; CAM.s = clamp(CAM.s * Math.exp(-e.deltaY * .0015), minScale(), 7); { const l = s2l(e.clientX - SW / 2, e.clientY - mapCY()); CAM.x = w[0] - l[0] / CAM.s; CAM.y = w[1] - l[1] / CAM.s; } }, { passive: false });
 function inPanel(y) { return y > SH - panelDrawH() || y < SA.t + 70; }
-function tap(x, y) { for (let i = BTNS.length - 1; i >= 0; i--) { const b = BTNS[i]; if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) { b.fn(); snd('click', .55, 1); return; } } if (scene !== 'game' || inPanel(y)) return;
+function tap(x, y) { for (let i = BTNS.length - 1; i >= 0; i--) { const b = BTNS[i]; if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) { b.fn(); snd('click', .3, 1); return; } } if (scene !== 'game' || inPanel(y)) return;
   let best = null, bd = 1e9; for (const p of G.planes) { if (p.state === 'gone' || p.state === 'sched') continue; const sq = sp(p.x, p.y), d = hyp(sq[0] - x, sq[1] - y); const r = Math.max(24, ws(p.T.L) * .55); if (d < r && d < bd) { bd = d; best = p; } } G.sel = best; if (best) G.follow = false; }
 
 // ---------------- UI ----------------
@@ -1219,8 +1220,8 @@ function drawPanel() {
       rr(14, y0 + 36, SW - 28, 30, 9); ctx.fillStyle = blk ? 'rgba(255,107,107,.16)' : 'rgba(61,220,151,.14)'; ctx.fill(); T('Afgang ' + DEPRW[settings.rw] + '  ·  Landing ' + settings.rw, 24, y0 + 51, 14, '#fff', 'left', 700); T(blk ? '⚠ ' + blk : '✓ fri til afgang' + (arrs[0] ? '' : ''), SW - 24, y0 + 51, 12, blk ? '#ff9aa2' : '#9fe0b0', 'right', 700);
       if (!dep.length) T(arrs.length ? 'Indflyvning: ' + arrs.map(q => q.cs + ' ' + Math.round(-q.d / Math.max(30, q.v)) + ' s').slice(0, 2).join('  ·  ') : 'Ingen fly venter på afgang', SW / 2, y0 + 96, 12, '#9fb3d6', 'center', 600, FONT2);
       dep.slice(0, 2).forEach((q, i) => { const y = y0 + 70 + i * 42; rr(14, y, SW - 28, 38, 9); ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fill(); ctx.fillStyle = '#ffcf7a'; ctx.fillRect(14, y, 5, 38); T(q.cs, 26, y + 13, 15, '#fff', 'left', 700); T('→ ' + q.to + ' · ' + q.T.nm, 26, y + 28, 10.5, '#9fb3d6', 'left', 600, FONT2); button('sel' + q.id, 14, y, SW - 28, 38, () => { G.sel = q; G.follow = true; });
-        const lbl = q.state === 'hold' ? 'KLAR TIL START' : q.state === 'lined' ? 'START' : q.state === 'lineup' ? 'KØRER UD' : q.state === 'tko' ? 'STARTER' : 'TAXI TIL BANE'; const can = q.state === 'hold' || q.state === 'lined';
-        btn('tk' + q.id, SW - 26 - 124, y + 4, 124, 30, lbl, '#3ddc97', '#13895a', () => { if (q.state === 'hold') lineUp(q, true); else if (q.state === 'lined') startTko(q); }, 11.5, !can || !!rwyBlock(q, q.state === 'lined' ? 25 : 90)); });
+        const lbl = q.tkoReq && (q.state === 'hold' || q.state === 'lined') ? 'AFVENTER' : q.state === 'hold' ? 'KLAR TIL START' : q.state === 'lined' ? 'START' : q.state === 'lineup' ? 'KØRER UD' : q.state === 'tko' ? 'STARTER' : 'TAXI TIL BANE'; const can = q.state === 'hold' || q.state === 'lined';
+        btn('tk' + q.id, SW - 26 - 124, y + 4, 124, 30, lbl, '#3ddc97', '#13895a', () => { if (q.state === 'hold') lineUp(q, true); else if (q.state === 'lined') startTko(q); }, 11.5, !can || !!q.tkoReq); });
     }
     return; }
   // valgt fly
@@ -1248,7 +1249,7 @@ function drawPanel() {
     const busy = G.planes.find(q => q !== p && q.onRwy && (q.state === 'lineup' || q.state === 'lined')); const arr = G.planes.filter(q => q.state === 'app').sort((x, y) => y.d - x.d)[0];
     let info = busy ? '⚠ Banen er optaget af ' + busy.cs : '✓ Banen er fri'; if (arr) { const sec = Math.round(-arr.d / arr.v); info += '  ·  ' + arr.cs + ' lander om ' + sec + ' s'; }
     T(info, SW / 2, by + 8, 12, busy ? '#ff9aa2' : '#9fe0b0', 'center', 600, FONT2);
-    btn('tk', 14, by + 28, bw, 60, 'TAKEOFF', '#3ddc97', '#13895a', () => { if (p.state === 'hold') lineUp(p, true); else if (p.state === 'lined') startTko(p); else p.takeoffNow = true; }, 18, p.state === 'tko');
+    btn('tk', 14, by + 28, bw, 60, p.tkoReq && p.state !== 'tko' ? 'TAKEOFF – AFVENTER' : 'TAKEOFF', '#3ddc97', '#13895a', () => { if (p.state === 'hold') lineUp(p, true); else if (p.state === 'lined') startTko(p); else { p.takeoffNow = true; p.tkoReq = true; } }, 18, p.state === 'tko');
   } else { T(b || a, SW / 2, by + 40, 14, '#cfe0ff', 'center', 600, FONT2); }
 }
 
