@@ -98,6 +98,18 @@
       "navn": "Lufthavn",
       "genre": "Simulation",
       "beskrivelse": "Vær flyveleder i Aalborg Lufthavn, bygget efter den rigtige plan: landinger, passagerer, klargøring, pushback, taxi og start."
+    },
+    {
+      "repo": "lukoeje",
+      "navn": "Lukøje",
+      "genre": "Huskespil",
+      "beskrivelse": "Kig godt efter, luk øjnene, og find det, der er forsvundet. Et hyggeligt huskespil for børn fra 4 år med dyr, biler, frugt og meget mere."
+    },
+    {
+      "repo": "skyggeleg",
+      "navn": "Skyggeleg",
+      "genre": "Puslespil",
+      "beskrivelse": "Træk dyrene hen til deres skygger. 14 pakker og tre sværhedsgrader, der bliver gradvist sværere, lige til små hænder."
     }
   ],
   "skaermbilleder": {
