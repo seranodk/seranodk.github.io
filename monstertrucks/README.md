@@ -3,6 +3,13 @@ Monstertrucks set ovenfra, lige til små hænder: kør i fuld fart, hop over jor
 
 **Spil:** https://seranodk.github.io/monstertrucks/
 
+## Version 0.4
+- Dybde og skygger: lange bløde skygger fra solen, skyggen fra skyer der driver hen over banen og en ægte skygge under trucken
+- Levende bane: dybere hjulspor, sten, revner, mudder på dækkene, våde spor efter vandpytter og bølger i vandet
+- Mere liv: tribuner med jublende tilskuere, flagstænger og vimpler der blafrer, træer der svajer, fugle der letter og lys i start- og målportalen
+- Flottere effekter: støv der driver med vinden, gnister, konfetti og lysglimt ved flotte hop og fartstriber
+- Nye trucks: blank lak, spejlinger i ruden, synlige støddæmpere, lygter der lyser vejen op, bremselys og hver truck har sit eget design
+
 ## Version 0.3
 - Bilen kører nu i den retning den peger i, og drejer kun når man styrer med joysticken
 - Ny køre-fysik: bilen kan glide lidt i sving, forhjulene drejer med, og karrosseriet krænger i svingene
