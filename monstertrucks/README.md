@@ -3,6 +3,9 @@ Monstertrucks set ovenfra, lige til små hænder: kør i fuld fart, hop over jor
 
 **Spil:** https://seranodk.github.io/monstertrucks/
 
+## Version 0.5
+- Ingen tekster i selve spillet: hverken popups, skilte, hjælpetekster, fartangivelse eller tekst på pause- og målskærm. Der bruges kun billeder og ikoner
+
 ## Version 0.4
 - Dybde og skygger: lange bløde skygger fra solen, skyggen fra skyer der driver hen over banen og en ægte skygge under trucken
 - Levende bane: dybere hjulspor, sten, revner, mudder på dækkene, våde spor efter vandpytter og bølger i vandet
