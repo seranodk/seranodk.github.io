@@ -329,10 +329,13 @@
     "version": "0.16"
   },
   "monstertrucks": {
-    "version": "0.7"
+    "version": "0.8"
   },
   "skyggeleg": {
     "version": "0.2.0"
+  },
+  "speedbaad": {
+    "version": ""
   },
   "tarnforsvar": {
     "beskrivelse": "Et tårnforsvarsspil i anden verdenskrig til mobil og browser. Forsvar hovedkvarteret mod bølger af soldater, køretøjer, kampvogne og fly.",
