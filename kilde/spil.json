@@ -116,6 +116,12 @@
       "navn": "Monstertrucks",
       "genre": "Bilræs",
       "beskrivelse": "Kør kæmpe monstertrucks på tre baner med sving og hop, bl.a. i et stadion. Knus biler, fjedrende hjul og flotte hop, lige til små hænder."
+    },
+    {
+      "repo": "speedbaad",
+      "navn": "Speedbåd",
+      "genre": "Racerspil",
+      "beskrivelse": "Sejl en speedbåd i fuld fart gennem checkpoints på åbent hav. 10 baner med øer, færger, tåge og natsejlads, og en turbo, der dræner meteren."
     }
   ],
   "skaermbilleder": {

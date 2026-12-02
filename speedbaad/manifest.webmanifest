@@ -1,0 +1,16 @@
+{
+  "name": "Speedbåd",
+  "short_name": "Speedbåd",
+  "description": "Sejl en speedbåd i fuld fart gennem checkpoints på åbent hav. 10 baner med øer, færger, tåge og natsejlads.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#08375a",
+  "theme_color": "#08375a",
+  "lang": "da",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
