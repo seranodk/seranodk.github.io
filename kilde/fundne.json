@@ -294,6 +294,9 @@
   "lufthavn": {
     "version": "6.15"
   },
+  "lukoeje": {
+    "version": "0.1.0"
+  },
   "minigolf": {
     "beskrivelse": "Et minigolfspil til mobil og browser: 20 baner med 18 huller hver, set ovenfra, hvor man trækker bagud og slipper for at slå. v0.16. Plus en tilfældig bane med banekode.",
     "genre": "Nyt spil",
@@ -324,6 +327,9 @@
       "sha": "2a56d54a6243181539890112d68225d8c6dc7928"
     },
     "version": "0.16"
+  },
+  "skyggeleg": {
+    "version": "0.2.0"
   },
   "tarnforsvar": {
     "beskrivelse": "Et tårnforsvarsspil i anden verdenskrig til mobil og browser. Forsvar hovedkvarteret mod bølger af soldater, køretøjer, kampvogne og fly.",
