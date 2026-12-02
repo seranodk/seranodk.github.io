@@ -14,12 +14,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Monstertrucks v0.5</title><style>html,body{margin:0;height:100%;background:#1d1209;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);touch-action:none;display:block}</style>
+<title>Monstertrucks v0.6</title><style>html,body{margin:0;height:100%;background:#1d1209;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);touch-action:none;display:block}</style>
 </head>
 <body>
 </head><body><canvas id="c"></canvas><script>
 'use strict';
-const VERSION='v0.5';
+const VERSION='v0.6';
 const W=750,H=1334;
 const cv=document.getElementById('c');let c=cv.getContext('2d');let K=1;
 const Q=new URLSearchParams(location.search);
@@ -238,8 +238,8 @@ function truckBody(o){
   const col=o.col||'#e53935',col2=o.col2||'#a31515',acc=o.acc||'#ffd23f',wo=22,sp=clamp(o.sp||0,-1.3,1.3),roll=clamp(o.roll||0,-1,1),sqx=1-.045*sp,sqy=(1-.045*sp)*(1+(o.vib||0)),num=o.num||'7',flame=o.flame||0,ph=o.tread||0;
   c.save();
   const bw=104,wy=72,wcx=bw/2+wo+32;
-  for(const sy of [-1,1]){spring(-bw/2+4,-bw/2-wo,sy*wy,sp+roll);spring(bw/2-4,bw/2+wo,sy*wy,sp-roll)}
-  const shL=clamp(.1+.24*(sp+roll),0,.5),shR=clamp(.1+.24*(sp-roll),0,.5);for(const sy of [-1,1])for(const sx of [-1,1])wheel(sx*wcx,sy*wy,64,112,ph,sx<0?shL:shR,sy<0?(o.steer||0)*.38:0,o.mud||0);
+  const wc=o.wc||[sp+roll,sp-roll,sp+roll,sp-roll];for(const sy of [-1,1]){const r0=sy<0?0:2;spring(-bw/2+4,-bw/2-wo,sy*wy,wc[r0]);spring(bw/2-4,bw/2+wo,sy*wy,wc[r0+1])}
+  for(const sy of [-1,1])for(const sx of [-1,1])wheel(sx*wcx,sy*wy,64,112,ph,clamp(.1+.24*wc[(sy<0?0:2)+(sx<0?0:1)],0,.5),sy<0?(o.steer||0)*.38:0,o.mud||0);
   c.save();c.scale(sqx,sqy);c.translate(-roll*5,0);
   if(flame){for(const dx of [-30,30]){const g=c.createLinearGradient(0,118,0,118+flame*100);g.addColorStop(0,'#fff59d');g.addColorStop(.4,'#ff9800');g.addColorStop(1,'rgba(255,87,34,0)');c.fillStyle=g;c.beginPath();c.moveTo(dx-11,120);c.quadraticCurveTo(dx,118+flame*105,dx+11,120);c.closePath();c.fill()}}
   const so=clamp(5-9*sp,1,17);c.fillStyle=`rgba(0,0,0,${.3+.05*Math.max(0,-sp)})`;rr(-bw/2+so,-108+so,bw,232,26);c.fill();
@@ -298,12 +298,12 @@ function car(x,y,col,rot=0,crushed=0){c.save();c.translate(x,y);c.rotate(rot);co
 
 /* ================= TILSTAND ================= */
 let state='title',sel=1,tNow=0,shake=0;
-const G={x:0,y:START,z:0,vz:0,v:0,rel:0,sp:0,spv:0,grounded:true,airT:0,zMax:0,tread:0,hops:0,score:0,time:0,cd:0,finishT:0,steer:0,gas:false,gasHint:true,paused:false,wallCd:0,smoke:0,dustT:0,bestAir:0,pitch:0,pv:0,zp:0,fromRamp:false,h:0,vx:0,vy:0,acc:0,roll:0,lastSkid:null,pudT:0,mud:0,wet:0,cheer:0};
+const G={x:0,y:START,z:0,vz:0,v:0,rel:0,sp:0,spv:0,grounded:true,airT:0,zMax:0,tread:0,hops:0,score:0,time:0,cd:0,finishT:0,steer:0,gas:false,gasHint:true,paused:false,wallCd:0,smoke:0,dustT:0,bestAir:0,pitch:0,pv:0,zp:0,fromRamp:false,h:0,vx:0,vy:0,acc:0,roll:0,lastSkid:null,pudT:0,mud:0,wet:0,cheer:0,wc:[0,0,0,0],wv:[0,0,0,0],pg:[0,0,0,0],pf:[0,0,0,0],ra:0,rav:0};
 let skids=[];let rings=[];let birds=[],ripples=[],flashA=0;const flown=new Set();let parts=[],pops=[],confettiList=[];
 const input={joyId:null,gasId:null,steer:0,gas:false,keysL:false,keysR:false,keyGas:false};
 const JX=165,JY=1185,GX=590,GY=1185;
 let btns=[];
-function reset(){Object.assign(G,{x:cx(START),y:START,z:0,vz:0,v:0,rel:0,sp:0,spv:0,grounded:true,airT:0,zMax:0,tread:0,hops:0,score:0,time:0,cd:0,finishT:0,steer:0,gas:false,gasHint:true,paused:false,wallCd:0,smoke:0,dustT:0,bestAir:0,landFlash:0,pitch:0,pv:0,zp:0,fromRamp:false,h:0,vx:0,vy:0,acc:0,roll:0,lastSkid:null,pudT:0,mud:0,wet:0,cheer:0});rings=[];skids=[];STAR_LIST.forEach(s=>s.on=1);CARS.forEach(k=>k.crushed=0);parts=[];pops=[];confettiList=[];birds=[];ripples=[];flown.clear();flashA=0}
+function reset(){Object.assign(G,{x:cx(START),y:START,z:0,vz:0,v:0,rel:0,sp:0,spv:0,grounded:true,airT:0,zMax:0,tread:0,hops:0,score:0,time:0,cd:0,finishT:0,steer:0,gas:false,gasHint:true,paused:false,wallCd:0,smoke:0,dustT:0,bestAir:0,landFlash:0,pitch:0,pv:0,zp:0,fromRamp:false,h:0,vx:0,vy:0,acc:0,roll:0,lastSkid:null,pudT:0,mud:0,wet:0,cheer:0,wc:[0,0,0,0],wv:[0,0,0,0],pg:[0,0,0,0],pf:[0,0,0,0],ra:0,rav:0});rings=[];skids=[];STAR_LIST.forEach(s=>s.on=1);CARS.forEach(k=>k.crushed=0);parts=[];pops=[];confettiList=[];birds=[];ripples=[];flown.clear();flashA=0}
 function pop(){}
 function mud(x,y,n,spd){for(let i=0;i<n;i++){const an=Math.random()*6.28,s=spd*(.4+Math.random());parts.push({x,y,vx:Math.cos(an)*s,vy:Math.sin(an)*s,life:.45+Math.random()*.3,age:0,r:3+Math.random()*3.5,mud:1,a:1,col:''})}}
 function sparks(x,y,n){for(let i=0;i<n;i++){const a=Math.random()*6.28,sp=180+Math.random()*280;parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.3+Math.random()*.25,age:0,r:2,spark:1,a:1,col:''})}}
@@ -330,6 +330,7 @@ function update(dt){
   let vf=G.vx*fx+G.vy*fy,vl=G.vx*rx+G.vy*ry;const vfOld=vf;
   if(G.grounded){
     if(gas)vf=Math.min(maxV,vf+(vf<maxV*.5?620:420)*dt);else vf=Math.max(0,vf-230*dt);
+    {const sl=Math.max(0,(groundH(G.x,G.y-10)-groundH(G.x,G.y+10))/20);vf=Math.max(0,vf-sl*380*dt)}
     if(state==='finishing')vf=Math.max(0,vf-420*dt);
     vl*=Math.exp(-7*dt);vf=Math.max(0,vf);
     G.vx=fx*vf+rx*vl;G.vy=fy*vf+ry*vl;
@@ -345,12 +346,12 @@ function update(dt){
   if(G.grounded){
     const dg=g0-G.z;
     if(dg>=0){G.z=g0;G.vz=dg/Math.max(dt,1e-3)}
-    else{const zb=G.z+G.vz*dt-.5*GR*dt*dt;if(zb>g0+.5){G.grounded=false;G.vz=Math.max(0,G.vz)*jumpMul;G.z=zb;G.vz-=GR*dt;G.airT=0;G.zMax=G.z;G.fromRamp=RAMPS.some(r=>G.y<=r.lip+60&&G.y>=r.lip-60);if(G.fromRamp)pop(G.vz>330?'WOW!':'HOP!','#ffd23f',130)}else{G.z=g0;G.vz=dg/Math.max(dt,1e-3)}}
+    else{const zb=G.z+G.vz*dt-.5*GR*dt*dt;if(zb>g0+.5){G.grounded=false;G.vz=Math.max(0,G.vz)*jumpMul+Math.max(0,G.sp)*70;G.rav=(Math.random()-.5)*.5+G.steer*.4;G.ra=0;G.z=zb;G.vz-=GR*dt;G.airT=0;G.zMax=G.z;G.fromRamp=RAMPS.some(r=>G.y<=r.lip+60&&G.y>=r.lip-60);if(G.fromRamp)pop(G.vz>330?'WOW!':'HOP!','#ffd23f',130)}else{G.z=g0;G.vz=dg/Math.max(dt,1e-3)}}
   }else{
     G.z+=G.vz*dt;G.vz-=GR*dt;G.airT+=dt;G.zMax=Math.max(G.zMax,G.z);
     if(G.z<=g0&&G.vz<0){
       const imp=-G.vz;G.z=g0;G.vz=0;G.grounded=true;G.pv+=imp*.007;G.zp=1;rings.push({x:G.x,y:G.y,age:0});
-      G.spv=4+imp*.035;G.sp=0;shake=Math.max(shake,clamp(imp/60,3,12));
+      {const base=4+imp*.035,pw=clamp(G.pitch,-.8,.8),rw=clamp(G.ra,-.8,.8);for(let i=0;i<4;i++){const sx=i&1?1:-1,sy=i<2?-1:1,w=clamp((1+sy*pw)*(1-sx*rw),.15,2.2);G.wv[i]+=base*w;G.wc[i]=0}}shake=Math.max(shake,clamp(imp/60,3,12));
       dust(G.x,G.y,22,170);dust(G.x,G.y,10,110,'210,170,120',30,.5);mud(G.x,G.y,14,230);if(imp>260)sparks(G.x,G.y,Math.min(34,Math.round(imp/18)));G.cheer=Math.max(G.cheer,.6);
       if(G.fromRamp&&G.airT>.35&&G.zMax>45){
         G.hops++;G.score+=1;pop('BOING!','#69f0ae',130);burst(G.x,G.y,22);flashA=.22;G.cheer=1;
@@ -361,15 +362,21 @@ function update(dt){
     }
   }
   // krop: næse op/ned (stigning, acceleration, landing)
-  if(G.grounded){const tp=clamp(G.vz/520,0,.8)+clamp(G.acc/2200,-.12,.12);G.pv+=(150*(tp-G.pitch)-9*G.pv)*dt;G.pitch+=G.pv*dt}
-  else{const tp=clamp(G.vz/430,-1,1)*.95;G.pitch+=(tp-G.pitch)*Math.min(1,dt*5);G.pv=0}
+  if(G.grounded){const cF=(G.wc[0]+G.wc[1])/2,cR=(G.wc[2]+G.wc[3])/2,tp=clamp(G.vz/520,0,.8)-(cF-cR)*.17;G.pv+=(150*(tp-G.pitch)-9*G.pv)*dt;G.pitch+=G.pv*dt}
+  else{const tp=clamp(G.vz/430,-1,1)*.95*(.6+.4*clamp(G.v/maxV,0,1.2));G.pitch+=(tp-G.pitch)*Math.min(1,dt*5);G.pv=0}
   G.pitch=clamp(G.pitch,-1.1,1.1);G.zp*=Math.exp(-6*dt);
   // krængning i sving: ydersiden presses ned
-  const rt=G.grounded?clamp(G.steer*(G.v/maxV)-clamp(vl/260,-1,1)*.5,-1,1):0;G.roll+=(rt-G.roll)*Math.min(1,dt*7);
+  const rt=G.grounded?clamp(G.steer*(G.v/maxV)-clamp(vl/260,-1,1)*.5,-1,1):0;
   // fjedring
-  if(G.grounded){G.spv+=(-190*G.sp-9*G.spv)*dt;G.sp+=G.spv*dt;if(G.v>60)G.sp+=Math.sin(tNow*26)*.002*(G.v/maxV)}
-  else{G.sp+=(-.75-G.sp)*Math.min(1,dt*9);G.spv=0}
-  G.sp=clamp(G.sp,-1.3,1.3);
+  {const cs=Math.cos(G.h),sn=Math.sin(G.h),WX=[-74,74,-74,74],WY=[-50,-50,50,50],long=clamp(G.acc/1300,-.6,.6);
+   if(!G.grounded){G.rav+=G.steer*1.2*dt;G.ra+=G.rav*dt;G.ra*=Math.exp(-.35*dt)}else{G.ra=0;G.rav=0}
+   for(let i=0;i<4;i++){const sx=i&1?1:-1,sy=i<2?-1:1,gh=groundH(G.x+WX[i]*cs-WY[i]*sn,G.y+WX[i]*sn+WY[i]*cs);
+    if(G.grounded){const fh=(gh-G.pg[i])/Math.max(dt,1e-3),kick=clamp((fh-G.pf[i])*.0065,-3,3),tgt=sy*long-sx*rt*.8;
+      G.wv[i]+=(-190*(G.wc[i]-tgt)-9*G.wv[i])*dt+kick;G.wc[i]+=G.wv[i]*dt;if(G.v>60)G.wc[i]+=Math.sin(tNow*26+i*1.7)*.002*(G.v/maxV);G.pf[i]=fh}
+    else{G.wc[i]+=(-.75-G.wc[i])*Math.min(1,dt*9);G.wv[i]=0;G.pf[i]=0}
+    G.pg[i]=gh;G.wc[i]=clamp(G.wc[i],-1.3,1.3)}
+   G.sp=(G.wc[0]+G.wc[1]+G.wc[2]+G.wc[3])/4;G.roll=G.grounded?((G.wc[0]+G.wc[2])-(G.wc[1]+G.wc[3]))/4:G.ra*.8}
+  G.sp=clamp(G.sp,-1.3,1.3);G.roll=clamp(G.roll,-1,1);
   if(G.grounded&&G.z<30){for(const k of CARS){if(!k.crushed&&Math.abs(G.x-k.x)<85&&Math.abs(G.y-k.y)<100){k.crushed=1;G.score+=1;pop('KNUS!','#ff5252',140);dust(k.x,k.y,18,160,'160,150,140',26,.6)}}}
   for(const s of STAR_LIST){if(s.on&&Math.abs(s.y-G.y)<70){if(Math.hypot(s.x-G.x,s.y-G.y)<62){s.on=0;G.score++;dust(s.x,s.y,6,120,'255,235,120',14,.8)}}}
   // partikler, hjulspor og vandpytter
@@ -464,7 +471,7 @@ function drawTruckWorld(){
   const gz=groundH(G.x,G.y);
   shadow(G.x+7+(G.z-gz)*.32,G.y+9+(G.z-gz)*.5,air,hw,.7);beams(G.x,G.y-(G.z-gz)*.55,hw,sc);
   const vib=G.grounded&&G.v>40?Math.sin(tNow*45)*.006:0;
-  truck(G.x,G.y-(G.z-gz)*.55,{col:ts.col,col2:ts.col2,acc:ts.acc,num:ts.num,s:sc,rot:hw,sp:G.sp,vib,pitch:G.pitch,roll:G.roll,steer:G.steer,tread:G.tread,id:sel,mud:G.mud,brake:!G.gas&&G.v>25})}
+  truck(G.x,G.y-(G.z-gz)*.55,{col:ts.col,col2:ts.col2,acc:ts.acc,num:ts.num,s:sc,rot:hw,sp:G.sp,vib,pitch:G.pitch,roll:G.roll,wc:G.wc,steer:G.steer,tread:G.tread,id:sel,mud:G.mud,brake:!G.gas&&G.v>25})}
 function drawPlay(){
   const camY=G.y-0,anch=940;
   const sx=shake>.3?(Math.random()-.5)*shake:0,sy=shake>.3?(Math.random()-.5)*shake:0;

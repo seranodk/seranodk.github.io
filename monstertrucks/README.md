@@ -3,6 +3,11 @@ Monstertrucks set ovenfra, lige til små hænder: kør i fuld fart, hop over jor
 
 **Spil:** https://seranodk.github.io/monstertrucks/
 
+## Version 0.6
+- Hvert hjul har sin egen fjeder: landinger rammer hjulene forskelligt efter hvordan trucken hælder, og den vipper og fjedrer hjul for hjul
+- Vægtoverførsel: ved gas løfter næsen og bagenden trykkes ned, ved bremsning dykker næsen, og i sving presses ydersiden ned
+- Fart afgør hoppet: bakkerne bremser trucken, så lav fart giver et lille hop, mens høj fart giver et langt hop med mere drejning i luften. Fjedrene giver et ekstra skub ved afsæt
+
 ## Version 0.5
 - Ingen tekster i selve spillet: hverken popups, skilte, hjælpetekster, fartangivelse eller tekst på pause- og målskærm. Der bruges kun billeder og ikoner
 
