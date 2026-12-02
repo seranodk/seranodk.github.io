@@ -3,6 +3,13 @@ Monstertrucks set ovenfra, lige til små hænder: kør i fuld fart, hop over jor
 
 **Spil:** https://seranodk.github.io/monstertrucks/
 
+## Version 0.8
+- Banerne er bygget om til rigtige 2D-baner: U-sving, hårnåle, S-sving og lange snoede strækninger
+- Trucken kan nu dreje hele vejen rundt (360°) og vende om
+- Kameraet kigger frem i kørselsretningen, så man kan se næste sving
+- Tre nye, længere baner med hop, biler, bump og vandpytter
+- Rettet dækkene: ren, rund kant uden takker yderst
+
 ## Version 0.7
 - Tre baner med sving: Marken, en snoet bane i solnedgang og et stadion med tribuner, flodlys og betonvægge. Kameraet følger trucken fra side til side
 - Ny baneskærm, hvor man vælger bane ud fra små billeder af banen
