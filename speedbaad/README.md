@@ -3,6 +3,9 @@ Sejl en speedbåd i fuld fart gennem checkpoints på åbent hav. Havet og elemen
 
 **Spil:** https://seranodk.github.io/speedbaad/
 
+## Version 0.3
+- Ny gas: båden bygger fart op og sejler hurtigere, når den holder lige ud, og gassen går af, jo skarpere og længere man drejer
+
 ## Version 0.2
 - Styringen sidder nu nederst til venstre, og fartmåleren midt i bunden
 - 10 baner: Kronborg Sprint, Hven Rundt, Flinterenden, Tåge ved Saltholm, Kattegat Sprint, Anholt Rundt, Færgeruten, Skærgården, Natsejlads og Storm i Bælthavet

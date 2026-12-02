@@ -18,7 +18,7 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}
 <canvas id="c"></canvas>
 <script>
 "use strict";
-const VERSION="0.2";
+const VERSION="0.3";
 const cv=document.getElementById('c'),g=cv.getContext('2d');
 let W=390,H=844,DPR=1;
 function resize(){DPR=Math.min(window.devicePixelRatio||1,2.5);W=window.innerWidth;H=window.innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);g.setTransform(DPR,0,0,DPR,0,0)}
@@ -126,7 +126,7 @@ function buildCourse(def){
     const bx=gt.x-Math.cos(ang)*(L/2+260),by=gt.y-Math.sin(ang)*(L/2+260);
     ferries.push({ax,ay,bx,by,len:Math.hypot(bx-ax,by-ay),sp:95+r()*35,off:r()*1000,x:ax,y:ay,a:0});
   }
-  return{def,route:full,gates,start,len,par:len/285,islands,rocks,fish,ferries,bounds:{minx,miny,maxx,maxy}};
+  return{def,route:full,gates,start,len,par:len/335,islands,rocks,fish,ferries,bounds:{minx,miny,maxx,maxy}};
 }
 function mkIsland(x,y,R,r,big){
   const blobs=[{x,y,r:R}];
@@ -146,7 +146,7 @@ const AUTO=new URLSearchParams(location.search).get('auto')==='1';
 function startCourse(i){
   S.cIdx=i;S.course=buildCourse(COURSES[i]);
   const st=S.course.start;
-  S.boat={x:st.x,y:st.y,a:st.a,vx:0,vy:0,spd:0,turn:0};
+  S.boat={x:st.x,y:st.y,a:st.a,vx:0,vy:0,spd:0,turn:0,straight:0,load:0};
   S.gi=0;S.time=0;S.cd=3.4;S.mode='race';S.toast=null;S.particles=[];S.splits=[];S.turbo=100;S.result=null;S.shake=0;
   S.cam.x=st.x;S.cam.y=st.y;
 }
@@ -199,13 +199,18 @@ function update(dt){
   const useT=turbo&&S.turbo>(b.tb?0:8);
   b.tb=useT;
   if(useT)S.turbo=Math.max(0,S.turbo-32*dt);else S.turbo=Math.min(100,S.turbo+11*dt);
-  const target=(S.mode==='finish'?0:(racing?(useT?430:260):0));
+  // gas: fuld fart lige ud (bygger op), og den går af jo skarpere og længere man drejer
+  const at=Math.abs(b.turn);
+  b.straight=Math.max(0,Math.min(1,(b.straight||0)+(at<.2?dt*.45:-dt*1.8)));
+  b.load+=(Math.pow(at,1.4)-(b.load||0))*Math.min(1,dt*1.4);b.load=b.load||0;
+  const gasF=(1+.3*b.straight)*(1-.42*b.load);
+  const target=(S.mode==='finish'?0:(racing?(useT?430:260)*gasF:0));
   const fx=Math.sin(b.a),fy=-Math.cos(b.a);
   const sp=Math.hypot(b.vx,b.vy);
   b.turn+=(steer-b.turn)*Math.min(1,dt*7);
   b.a+=b.turn*2.3*(.35+.65*Math.min(1,sp/200))*dt;
   const nfx=Math.sin(b.a),nfy=-Math.cos(b.a);
-  const k=Math.min(1,dt*(target>0?1.6:.7));
+  const k=Math.min(1,dt*(target>0?(target<(b.vx*nfx+b.vy*nfy)?2.6:1.6):.7));
   const gr=Math.min(1,dt*(useT?2.6:3.4));
   // fremdrift + glidende sidegreb
   const along=b.vx*nfx+b.vy*nfy;
