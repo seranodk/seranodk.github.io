@@ -18,7 +18,7 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}
 <canvas id="c"></canvas>
 <script>
 "use strict";
-const VERSION="0.4.1";
+const VERSION="0.4.2";
 const cv=document.getElementById('c'),g=cv.getContext('2d');
 let W=390,H=844,DPR=1;
 function resize(){DPR=Math.min(window.devicePixelRatio||1,2.5);W=window.innerWidth;H=window.innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);g.setTransform(DPR,0,0,DPR,0,0)}
@@ -126,7 +126,7 @@ function buildCourse(def){
     const bx=gt.x-Math.cos(ang)*(L/2+260),by=gt.y-Math.sin(ang)*(L/2+260);
     ferries.push({ax,ay,bx,by,len:Math.hypot(bx-ax,by-ay),sp:95+r()*35,off:r()*1000,x:ax,y:ay,a:0});
   }
-  return{def,route:full,gates,start,len,par:len/335,islands,rocks,fish,ferries,bounds:{minx,miny,maxx,maxy}};
+  return{def,route:full,gates,start,len,par:len/405,islands,rocks,fish,ferries,bounds:{minx,miny,maxx,maxy}};
 }
 function mkIsland(x,y,R,r,big){
   const blobs=[{x,y,r:R}];
@@ -187,7 +187,7 @@ function update(dt){
   // input
   let steer=0,turbo=false;
   if(racing||S.mode==='finish'){
-    steer=input.slide;
+    {const v=input.slide,av=Math.abs(v);steer=av<.08?0:Math.sign(v)*Math.pow((av-.08)/.92,1.5)}
     if(keys.ArrowLeft||keys.a||keys.A)steer-=1;
     if(keys.ArrowRight||keys.d||keys.D)steer+=1;
     steer=Math.max(-1,Math.min(1,steer));
@@ -199,16 +199,17 @@ function update(dt){
   const useT=turbo&&S.turbo>(b.tb?0:8);
   b.tb=useT;
   if(useT)S.turbo=Math.max(0,S.turbo-32*dt);else S.turbo=Math.min(100,S.turbo+11*dt);
-  // gas: fuld fart lige ud (bygger op), og den går af jo skarpere og længere man drejer
-  const at=Math.abs(b.turn);
-  // gas: jævn, lineær opbygning lige ud; små rettelser (under 30% rat) koster intet; skarpt rat tager fart af
-  const DZ=.3;
+  // gas: jævn, lineær opbygning lige ud helt op til høj topfart. Tabet afhænger af hvor hårdt båden faktisk drejer (drejehastighed),
+  // så små rettelser og rystende fingre ikke koster fart. Kun længere, skarpe sving tager fart af.
+  const spNow=Math.hypot(b.vx,b.vy);
+  const yaw=Math.abs(b.turn)*(.35+.65*Math.min(1,spNow/200));
+  const DZ=.5;
   if(b.gas===undefined)b.gas=.3;
-  if(at<=DZ)b.gas=Math.min(1,b.gas+dt/7);
-  else b.gas=Math.max(0,b.gas-dt*.75*(at-DZ)/(1-DZ));
-  b.load=Math.max(0,(at-DZ)/(1-DZ));
-  const gasF=.76+.55*b.gas;
-  const target=(S.mode==='finish'?0:(racing?(useT?430:260)*gasF:0));
+  if(yaw<=DZ)b.gas=Math.min(1,b.gas+dt/9);
+  else b.gas=Math.max(0,b.gas-dt*.55*(yaw-DZ)/(1-DZ));
+  b.load=Math.max(0,(yaw-DZ)/(1-DZ));
+  const gasF=.7+.95*b.gas;
+  const target=(S.mode==='finish'?0:(racing?260*gasF*(useT?1.3:1):0));
   const fx=Math.sin(b.a),fy=-Math.cos(b.a);
   const sp=Math.hypot(b.vx,b.vy);
   b.turn+=(steer-b.turn)*Math.min(1,dt*7);
@@ -728,7 +729,7 @@ function drawHUD(){
   g.fillStyle='rgba(4,22,40,.62)';g.beginPath();g.arc(cx,cy,r+8,0,TAU);g.fill();
   g.lineWidth=8;g.lineCap='round';
   g.strokeStyle='rgba(255,255,255,.18)';g.beginPath();g.arc(cx,cy,r-3,Math.PI*.75,Math.PI*2.25);g.stroke();
-  const f=Math.min(1,kn/110);
+  const f=Math.min(1,kn/140);
   const gr=g.createLinearGradient(cx-r,cy,cx+r,cy);gr.addColorStop(0,'#4dd6ff');gr.addColorStop(1,f>.8?'#ff5a3a':'#ffd23a');
   g.strokeStyle=gr;g.beginPath();g.arc(cx,cy,r-3,Math.PI*.75,Math.PI*.75+Math.PI*1.5*Math.max(.001,f));g.stroke();
   txt(String(kn),cx,cy+6,22,'#fff','center','800');txt('KNOP',cx,cy+22,8,'#9cd3f2','center');

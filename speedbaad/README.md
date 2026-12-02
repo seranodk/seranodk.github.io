@@ -3,6 +3,12 @@ Sejl en speedbåd i fuld fart gennem checkpoints på åbent hav. Havet og elemen
 
 **Spil:** https://seranodk.github.io/speedbaad/
 
+## Version 0.4.2
+- Farten sad fast omkring 65–80 knob: loftet uden turbo var for lavt, og små fingerudslag på slideren kostede gas. Nu stiger farten jævnt og lineært op til ca. 105 knob uden turbo (turbo oven i)
+- Gassen tabes nu efter hvor hårdt båden faktisk drejer, ikke efter hvor meget man rører ved rattet. Små rettelser koster ingenting
+- Slideren har dødzone og er blødere ved små udslag
+- Fartmåleren går nu til 140 knob, og stjernegrænserne passer til de nye tider
+
 ## Version 0.4.1
 - Gassen er rettet: farten stiger jævnt og lineært, så længe man sejler lige ud, og små rettelser af kursen koster ingen fart. Først ved skarpt rat går farten af
 
