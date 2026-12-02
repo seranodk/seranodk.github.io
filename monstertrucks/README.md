@@ -3,6 +3,12 @@ Monstertrucks set ovenfra, lige til små hænder: kør i fuld fart, hop over jor
 
 **Spil:** https://seranodk.github.io/monstertrucks/
 
+## Version 0.7
+- Tre baner med sving: Marken, en snoet bane i solnedgang og et stadion med tribuner, flodlys og betonvægge. Kameraet følger trucken fra side til side
+- Ny baneskærm, hvor man vælger bane ud fra små billeder af banen
+- Nye dæk med dybe v-formede klodser, skuldre, mudder og skygger
+- Mere realistisk truck: synlige aksler, differentialer, trækstænger og navkapsler, kompressor på motorhjelmen, rullebøjle, udstødningsrør, nitter og bugserkroge
+
 ## Version 0.6
 - Hvert hjul har sin egen fjeder: landinger rammer hjulene forskelligt efter hvordan trucken hælder, og den vipper og fjedrer hjul for hjul
 - Vægtoverførsel: ved gas løfter næsen og bagenden trykkes ned, ved bremsning dykker næsen, og i sving presses ydersiden ned
