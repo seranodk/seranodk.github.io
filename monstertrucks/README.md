@@ -9,6 +9,7 @@ Monstertrucks set ovenfra, lige til små hænder: kør i fuld fart, hop over jor
 - Kameraet kigger frem i kørselsretningen, så man kan se næste sving
 - 10 baner i stigende sværhedsgrad (mark, solnedgang og stadion) med hop, biler, bump og vandpytter
 - Baneskærmen viser alle 10 baner som små kort
+- Flere sving på bane 4, 5, 6, 8, 9 og 10; trucks har højere topfart og accelererer hurtigere
 - Rettet dækkene: ren, rund kant uden takker yderst
 
 ## Version 0.7
