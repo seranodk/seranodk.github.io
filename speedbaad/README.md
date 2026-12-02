@@ -3,6 +3,9 @@ Sejl en speedbåd i fuld fart gennem checkpoints på åbent hav. Havet og elemen
 
 **Spil:** https://seranodk.github.io/speedbaad/
 
+## Version 0.4.1
+- Gassen er rettet: farten stiger jævnt og lineært, så længe man sejler lige ud, og små rettelser af kursen koster ingen fart. Først ved skarpt rat går farten af
+
 ## Version 0.4
 - Fire pæne både set ovenfra: Racer, Offshore, Gummibåd og Klassiker, med fører, vindrude, motorer og blanke detaljer, og seks farver. Vælg båd med knappen BÅD
 - Nyt hav med bølgekamme, solglimt og drivende skyggeskyer
