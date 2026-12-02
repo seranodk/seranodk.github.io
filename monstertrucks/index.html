@@ -424,6 +424,10 @@ function update(dt){
    const sa0=Math.sin(PA[0]),ca0=Math.cos(PA[0]),al=(G.x-PX[0])*sa0-(G.y-PY[0])*ca0;if(G.pi<60&&al<40){G.x+=sa0*(40-al);G.y-=ca0*(40-al);const vb=G.vx*sa0-G.vy*ca0;if(vb<0){G.vx-=vb*sa0;G.vy+=vb*ca0}}
    const e=NP-1,se=Math.sin(PA[e]),ce=Math.cos(PA[e]),ae=(G.x-PX[e])*se-(G.y-PY[e])*ce;if(G.pi>NP-60&&ae>-30){G.x-=se*(ae+30);G.y+=ce*(ae+30);const vb=G.vx*se-G.vy*ce;if(vb>0){G.vx-=vb*se;G.vy+=vb*ce}}}
   G.tread+=G.v*dt*1.1;
+  G.fxT=(G.fxT||0)-dt;
+  if(G.fxT<=0&&(state==='play'||state==='finishing')){G.fxT=.05;const ch=Math.cos(G.h),sn=Math.sin(G.h),rw=(lx,ly)=>[G.x+(lx*ch-ly*sn)*.7,G.y+(lx*sn+ly*ch)*.7];
+    for(const lx of [-30,30]){const [ex,ey]=rw(lx,104);if(gas&&G.grounded){G.v<170?dust(ex,ey,2,70,'35,35,35',12,.5):dust(ex,ey,1,30,'110,110,110',8,.32)}else if(!gas&&G.v>320&&Math.random()<.2)sparks(ex,ey,2)}
+    if(G.grounded&&G.v>220)for(const lx of [-106,106]){const [wx,wy]=rw(lx,72);mud(wx,wy,1,90+G.v*.25)}}
   // lodret
   const g0=groundH(G.x,G.y),GR=820;
   if(G.grounded){
@@ -547,14 +551,23 @@ function drawControls(){
   c.restore()}
 function vignette(a){const g=c.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.78);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(10,5,0,${a})`);c.fillStyle=g;c.fillRect(0,0,W,H)}
 function drawPops(){for(const p of pops){const t=p.age/p.life,s=t<.15?t/.15*1.25:1.25-.25*Math.min(1,(t-.15)*5);c.save();c.globalAlpha=t>.7?1-(t-.7)/.3:1;c.translate(375,420-t*60);c.rotate(p.rot);c.scale(s,s);txt(p.t,0,0,p.size,p.col,'#7a2d00',16);c.restore()}}
+function truckFx(sc,hw,x,y,ts){const t=tNow,vn=clamp(G.v/700,0,1.2);c.save();c.translate(x,y);c.rotate(hw);c.scale(sc,sc);
+  // antenne med vimpel
+  const lean=-G.steer*vn*34-clamp(G.roll,-1,1)*6,wob=Math.sin(t*9)*2.5*(.3+vn),bx=46,by=78,tx=bx+lean+wob,ty=by+80+vn*34;
+  c.strokeStyle='#222';c.lineWidth=3.4;c.lineCap='round';c.beginPath();c.moveTo(bx,by);c.quadraticCurveTo(bx+lean*.3,by+22,tx,ty);c.stroke();
+  c.fillStyle='#455a64';c.beginPath();c.arc(bx,by,4.5,0,7);c.fill();
+  {const fl=Math.sin(t*24)*5*(.4+vn),L=30+vn*18;c.fillStyle=ts.acc==='#ffffff'?'#ff7043':ts.acc;c.beginPath();c.moveTo(tx,ty);c.quadraticCurveTo(tx+fl*.5+lean*.2,ty+L*.5,tx+fl,ty+L);c.lineTo(tx+15+fl*.6,ty+L*.5);c.closePath();c.fill();c.strokeStyle='rgba(0,0,0,.45)';c.lineWidth=1.2;c.stroke()}
+  // blinkende lygter på rullebøjlen
+  if(state==='play'||state==='ready'||state==='finishing'){const on=Math.floor(t*6)%2;c.save();c.globalCompositeOperation='lighter';for(let i=0;i<2;i++){const lx=i?34:-34,lit=(i===on);c.fillStyle=lit?'rgba(255,170,0,.95)':'rgba(120,60,0,.5)';c.beginPath();c.arc(lx,58,6,0,7);c.fill();if(lit){const g=c.createRadialGradient(lx,58,1,lx,58,40);g.addColorStop(0,'rgba(255,170,0,.6)');g.addColorStop(1,'rgba(255,170,0,0)');c.fillStyle=g;c.beginPath();c.arc(lx,58,40,0,7);c.fill()}}c.restore()}
+  c.restore()}
 function drawTruckWorld(){
   const hw=G.h,ts=stat();
   const air=clamp(G.z/110,0,1.4),sc=.7*(1+.28*Math.min(1,air));
   // skygge på jorden
   const gz=groundH(G.x,G.y);
   shadow(G.x+7+(G.z-gz)*.32,G.y+9+(G.z-gz)*.5,air,hw,.7);beams(G.x,G.y-(G.z-gz)*.55,hw,sc);
-  const vib=G.grounded&&G.v>40?Math.sin(tNow*45)*.006:0;
-  truck(G.x,G.y-(G.z-gz)*.55,{col:ts.col,col2:ts.col2,acc:ts.acc,num:ts.num,s:sc,rot:hw,sp:G.sp,vib,pitch:G.pitch,roll:G.roll,wc:G.wc,steer:G.steer,tread:G.tread,id:sel,mud:G.mud,brake:!G.gas&&G.v>25})}
+  const vib=G.grounded?(G.v>40?Math.sin(tNow*45)*.006:Math.sin(tNow*31)*.0028):0;
+  truck(G.x,G.y-(G.z-gz)*.55,{col:ts.col,col2:ts.col2,acc:ts.acc,num:ts.num,s:sc,rot:hw,sp:G.sp,vib,pitch:G.pitch,roll:G.roll,wc:G.wc,steer:G.steer,tread:G.tread,id:sel,mud:G.mud,brake:!G.gas&&G.v>25});truckFx(sc,hw,G.x,G.y-(G.z-gz)*.55,ts)}
 function drawPlay(){
   const anch=700;
   const sx=shake>.3?(Math.random()-.5)*shake:0,sy=shake>.3?(Math.random()-.5)*shake:0;
