@@ -1,0 +1,26 @@
+{
+  "name": "Monstertrucks",
+  "short_name": "Monstertrucks",
+  "description": "K\u00f8r k\u00e6mpe monstertrucks i fuld fart, hop over bakker og knus biler. Fjedrende hjul og flotte hop, lige til sm\u00e5 h\u00e6nder.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#2b1a0c",
+  "theme_color": "#2b1a0c",
+  "lang": "da",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
