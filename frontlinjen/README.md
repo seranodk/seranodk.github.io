@@ -1,0 +1,11 @@
+# Frontlinjen
+Taktisk action fra Anden Verdenskrig i skråperspektiv, inspireret af Desert Strike. Led riflere, MG, bazooka, snigskytte, mørtér og Sherman-kampvogne.
+
+**Spil:** https://seranodk.github.io/frontlinjen/
+
+## Version 1.0
+- Tre baner: Normandiet 1944, El Alamein 1942 (ørken og minefelt) og Ardennerne 1944 (sne og skov)
+- Tre sværhedsgrader: Nem, Middel og Svær, med egne rekorder pr. bane og grad
+- Startmenu, pause-menu og slutskærm med næste bane
+- Markering af egne enheder rammer nu meget bedre og vinder over flytteordre
+- Ingen lyd
