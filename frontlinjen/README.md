@@ -3,6 +3,9 @@ Taktisk action fra Anden Verdenskrig i skråperspektiv, inspireret af Desert Str
 
 **Spil:** https://seranodk.github.io/frontlinjen/
 
+## Version 2.0
+- Test af mere åbne baner: Stalingrad og El Alamein er bygget om med tre ruter og tre stillinger, der kan tages i valgfri rækkefølge. Hver stilling giver en belønning (Sherman, heling eller rifler), og fjenden sender forstærkning, når du nærmer dig en stilling
+
 ## Version 1.9
 - Rettet en fejl i v1.8, hvor kampvogne kunne blive forsinket i at skyde
 

@@ -2,13 +2,13 @@
 <meta name="spil:navn" content="Frontlinjen"><meta name="spil:genre" content="Strategi">
 <meta name="description" content="Taktisk WWII-action ovenfra i skråperspektiv. Led riflere, MG, bazooka, snigskytte, mørtér og Sherman-kampvogne gennem ti baner fra Anden Verdenskrig. Tre sværhedsgrader.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Frontlinjen v1.9</title><style>
+<title>Frontlinjen v2.0</title><style>
 *{margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}html,body{width:100%;height:100%;overflow:hidden;background:#000;touch-action:none}
 #w{position:absolute;width:390px;height:844px;touch-action:none}
 canvas#c{position:absolute;left:0;top:0;width:390px;height:843px;image-rendering:pixelated}
 </style></head><body><div id="w"><canvas id="c" width="390" height="843"></canvas></div>
 <script>
-const VERSION='v1.9';
+const VERSION='v2.0';
 let TIME=+(new URLSearchParams(location.search).get('t')||0);
 const SW=260,SH=562,K=1.5,DW=390,DH=843;
 const cv=document.getElementById('c');const ctx=cv.getContext('2d');const idt=ctx.createImageData(DW,DH);const buf=new Uint32Array(idt.data.buffer);
@@ -837,8 +837,11 @@ function structure(kind,i,j,dir=1){const r=SQ[kind];const u=mk(kind,'E',i+r[0],j
 function addBoats(groups,xs){groups.forEach((g,k)=>{const bi=xs[k];const b={i:bi,j:45.5+k*.6,tj:38.7,state:'in',units:[],dropT:0,deployed:0};g.forEach(kind=>{const u=mk(kind,'A',bi,b.j,{state:'boat',boat:b});b.units.push(u)});BOATS.push(b)})}
 function addGroundUnit(kind,i,j,ang){const u=mk(kind,'A',i,j,{});if(ang!==undefined){u.ang=ang;u.ta=ang}u.home=[i,j];return u}
 function reinforce(kind,from,to){const u=mk(kind,'A',from[0],from[1],{});u.ang=-Math.PI/2;u.ta=-Math.PI/2;u.path=AS(u,from,to)}
-function counterAttack(spawns,home){const n=Math.min(DIFF.counter,spawns.length*3);for(let k=0;k<n;k++){const sp=spawns[k%spawns.length];const x=mk('erifle','E',sp[0]+(k>>1)*.9,sp[1]-(k>>1)*.5,{aggro:30,tag:'ctr'});x.home=[home[0]+(k%3-1)*1.5,home[1]]}if(n)setTimeout(()=>{if(!G.over)toast('MODANGREB!',3)},4600)}
-function loadLevel(idx,di,army){ARMY=army||null;LV=LEVELS[idx];DIFFI=di;DIFF=DIFFS[di];LVI=idx;
+function bonusTank(){reinforce('tank',[10.6,44.6],[10.2,37.2])}
+function bonusHeal(){U.forEach(u=>{if(u.side==='A'&&!u.dead){u.hp=Math.min(u.max,u.hp+u.max*.6);FX.push({k:'ping',i:u.i,j:u.j,col:'#40ff80',t0:G.t,dur:.7})}})}
+function bonusRifles(){for(let k=0;k<3;k++){const u=mk('rifle','A',8+k*3,44.6,{});u.path=AS(u,[u.i,u.j],[8+k*3,40.4]);u.home=[8+k*3,40.4]}}
+function counterAttack(spawns,home,extra=0){const n=Math.min(DIFF.counter+extra,spawns.length*3);for(let k=0;k<n;k++){const sp=spawns[k%spawns.length];const x=mk('erifle','E',sp[0]+(k>>1)*.9,sp[1]-(k>>1)*.5,{aggro:30,tag:'ctr'});x.home=[home[0]+(k%3-1)*1.5,home[1]]}if(n)setTimeout(()=>{if(!G.over)toast('MODANGREB!',3)},4600)}
+function loadLevel(idx,di,army){ARMY=army||null;LV=LEVELS[idx];DIFFI=di;DIFF=DIFFS[di];LVI=idx;LV.stages.forEach(t=>{t.rc=0});
  U=[];TRACKS=[];DECALS=[];FX=[];PR=[];CORPSES=[];WRECKS=[];SCORCH=[];BOATS=[];nid=1;freshG();
  HEDGES=(LV.hedges||[]).slice();WALLS=(LV.walls||[]).slice();TREES=(LV.trees||[]).slice();HOUSES=(LV.houses||[]).map(h=>({...h,burn:false,ruined:false,dmg:0,stage:0}));HHOG=(LV.hhog||[]).slice();WIRES=(LV.wires||[]).slice();CRATERS=LV.craters||[];TRENCH=LV.trench||[];SBAGS=LV.sbags||[];TENTS=(LV.tents||[]).slice();ROCKSL=LV.rocksL||[];SBUSH=LV.snowbush||[];
  groundAt=LV.ground;G.obj=LV.stages.map(()=>0).concat([0]);
@@ -944,6 +947,7 @@ function updBoats(dt){for(const b of BOATS){
    if(b.deployed>=b.units.length&&G.t-b.dropT>b.units.length*(b.tank?.9:.28)+1.2)b.state='out'}
   else if(b.state==='out'){b.j+=3.0*dt;if(b.j>49)b.state='gone'}}}
 function checkObjectives(){const E=U.filter(u=>u.side==='E');
+ if(LV.hqSpawn)LV.stages.forEach((st,k)=>{if(st.pt&&!G.obj[k]&&!st.rc&&G.prep<=0&&U.some(u=>u.side==='A'&&!u.dead&&u.state!=='boat'&&Math.hypot(u.i-st.pt[0],u.j-st.pt[1])<9.5)){st.rc=1;toast('FJENDEN SENDER FORSTÆRKNING TIL '+st.name+'!',3.5);counterAttack(LV.hqSpawn,[st.pt[0],st.pt[1]+1.5],1)}});
  LV.stages.forEach((st,k)=>{if(G.obj[k])return;const set=E.filter(st.pred);if(set.length&&set.every(u=>u.dead)){G.obj[k]=1;G.score+=Math.round((k===0?500:k===1?600:800)*DIFF.sm);st.then()}});
  const hq=U.find(u=>u.kind==='hq');if(!G.hqMsg&&hq.dead){G.hqMsg=1;toast('HQ ØDELAGT! SEND ENHEDER TIL FLAGET OG HOLD DET',4.5)}
  const fl=LV.flag;const mine=hq.dead&&U.some(u=>u.side==='A'&&!u.dead&&u.state!=='boat'&&Math.hypot(u.i-fl[0],u.j-fl[1])<3.2);const foes=U.some(u=>u.side==='E'&&!u.dead&&u.cls==='inf'&&Math.hypot(u.i-fl[0],u.j-fl[1])<3.2);
@@ -958,6 +962,8 @@ function applyArmy(){if(!ARMY)return;const hadBoats=BOATS.length>0;
  const tc=[11,9,13,7,15,5,17];for(let t=0;t<ARMY.tank;t++){const p=nearestFree(tc[t%7],t<7?38.2:36.8);addGroundUnit('tank',p[0],p[1],-Math.PI/2)}}
 function spawnTankBoat(){const b={i:11.2,j:46,tj:38.2,state:'in',units:[],dropT:0,deployed:0,tank:1};const nT=G.tankN===undefined?2:G.tankN;if(!nT)return;for(let q=0;q<nT;q++)b.units.push(mk('tank','A',9.8+q*2.8/Math.max(1,nT-1)*(nT>1?1:0),b.j,{state:'boat',boat:b,ang:-Math.PI/2,ta:-Math.PI/2}));BOATS.push(b);G.tankPhase=1}
 function goal(){const E=U.filter(u=>u.side==='E'&&!u.dead),o=G.obj;const N=LV.stages.length+1;const n=(a)=>a.length+(a.length===1?' FJENDE':' FJENDER')+' TILBAGE';
+ if(LV.free){const left=LV.stages.map((st,k)=>k).filter(k=>!o[k]);if(left.length){const t=[];left.forEach(k=>E.filter(LV.stages[k].pred).forEach(u=>t.push(u)));
+  return{k:(LV.stages.length-left.length+1)+'/'+N,txt:'TAG '+left.length+' STILLING'+(left.length>1?'ER':'')+' I VALGFRI ORDEN',sub:left.map(k=>LV.stages[k].short+' '+E.filter(LV.stages[k].pred).length).join(' · ')+' FJENDER TILBAGE',t}}}
  for(let k=0;k<LV.stages.length;k++){if(!o[k]){const st=LV.stages[k];const t=E.filter(st.pred);return{k:(k+1)+'/'+N,txt:st.txt,sub:st.sub(n(t)),t}}}
  const hq=U.find(u=>u.kind==='hq');if(!hq.dead)return{k:N+'/'+N,txt:'ØDELÆG FJENDENS HQ',sub:'HQ-BUNKEREN I NORD – BRUG BAZOOKA, MØRTER OG TANKS',t:[hq]};
  return{k:N+'/'+N,txt:'INDTAG FLAGET',sub:'HOLD ENHEDER VED DET RØDE FLAG I CIRKLEN',t:[],pt:LV.flag}}
@@ -1001,6 +1007,7 @@ function drawStatic(){
  HHOG.forEach(h=>hedgehog(...h));WIRES.forEach(w=>wire(...w));CRATERS.forEach(c=>crater(...c));
  TRENCH.forEach(t=>trench(...t));SBAGS.forEach(s=>sandbags(...s));LV.extra&&LV.extra();
  for(const s of SCORCH)if(onScreen(s.i,s.j)){const[x,y]=P(s.i,s.j);add(s.i+s.j-3.9,()=>{ellA(x,y,Math.round(s.r*.9)+3,Math.round(s.r*.45)+1,'#2a1e10',.45)})}
+ if(LV.free)LV.stages.forEach((st,k)=>{if(st.pt)flag(st.pt[0],st.pt[1],G.obj[k]?'A':'E',34,1)});
  flag(LV.flag[0],LV.flag[1],G.obj[G.obj.length-1]?'A':'E',40,1)}
 function drawUnit(u){if(u.state==='boat')return;const i=u.i,j=u.j,side=u.side,dx=u.face;const firing=G.t-u.fireT<.28;const k=u.kind;
  if(u.dead){return}
@@ -1301,6 +1308,84 @@ LEVELS.sort((a,b)=>a.sortKey-b.sortKey);
 const GR={1:[['#c0ccd8',.30],['#c0ccd8',.06],1.2],2:[['#ffd070',.12],['#ff9040',.20],1],3:[['#6078b0',.26],['#8898c0',.14],1.2],4:[['#ffd8a0',.14],['#fff0d0',.04],.8],5:[['#b8c8d8',.14],['#fff0d8',.05],1],6:[['#8a8a84',.22],['#a08868',.16],1.4],7:[['#90a8d8',.22],['#e8c0b0',.12],1.2],8:[['#706050',.28],['#302830',.38],1.4],9:[['#ffb050',.14],['#ff7030',.22],1],10:[['#352838',.36],['#201418',.44],1.5]};
 LEVELS.forEach(L=>{L.grade=GR[L.id]});
 
+// ===== baner med flere ruter og valgfri rækkefølge =====
+function armyStd(pT){const tl=[[9.4,38.2],[12.6,38.2],[11,36.6],[7.6,39],[14.4,39]].slice(0,pT);
+ [['rifle',5.0,41],['rifle',9.0,42.2],['rifle',13.4,41.4],['mg',3.4,40],['mg',16.6,40],['bazooka',7.2,39.8],['bazooka',14.6,39.8],['sniper',11,41],['mortar',11,43]].forEach(a=>addGroundUnit(a[0],a[1],a[2]));
+ tl.forEach(t=>addGroundUnit('tank',t[0],t[1],-Math.PI/2))}
+function tg(u,t){u.tag=t;return u}
+const FS=(n,k)=>[...Array(n)].map((_,q)=>q);
+// ---------- Stalingrad (ny version) ----------
+(function(){
+ const WL=[[1.2,12.4,3.6,12.8,6],[17.6,13,21,13.4,6],[7.4,10.2,9,10.6,6],[14.2,9.4,16,9.8,6],[0.4,28.4,.8,31.2,6],[23,28.4,23.4,31.2,6],[3,34.4,5,34.8,6],[19,35,21,35.4,6]];
+ const HU=(i0,j0,w,d,h,o)=>({i0,j0,w,d,h,opt:o||HO.ru});
+ const L={id:8,sortKey:1942.5,free:true,name:'STALINGRAD',year:'1942',sub:'Byen i ruiner · november',blurb:'Tre veje og tre stillinger i valgfri rækkefølge. Fabrik = +Sherman, torv = heling, banegård = +3 rifler.',
+  ground:(i,j,fi,fj)=>{if(fi===10||fi===11)return'road';if(fj===13||fj===14)return'road';if(fi===3||fi===20)return(hash(fi,fj,2)>.4?'road':'rock');return hash(fi,fj,5)>.55?'sand':'rock'},
+  camStart:[11,37],hedges:[],walls:WL,trees:[],
+  houses:[HU(6.0,25.4,2.2,2.2,13),HU(6.2,29.2,2.0,2.2,12,HO.ru2),HU(15.6,26.6,2.2,2.2,13),HU(15.4,30.4,2.2,2.0,12,HO.ru2),HU(1.4,15.6,2.4,2.2,12),HU(12.8,10.6,2.4,2.2,12),HU(4.2,5.4,2.2,2,12),HU(15.0,4.6,2.2,2,12),HU(8.4,22.2,2,1.8,11,HO.ru2),HU(19.8,13.2,2.2,2,12)],
+  hhog:[[8.8,33.2],[9.9,33.5],[13.2,33.2],[14.3,33.5],[2,22.8],[5.6,23.4],[18,24.4],[21.6,25],[10.2,24.4],[12.6,24.2]],tents:[],wires:[],
+  craters:[[10.6,29,2],[7,34,1],[16,30,1],[4,26,1],[19,29,1],[11,19,2],[3,19,1],[19,18,1],[6,8,1],[16,10,1]],
+  trench:[[1.5,22.2,5,22.8],[17.4,22.4,21.6,23],[8.4,19.2,13.6,19.8],[5.5,7.4,9.6,8.0],[12.4,7.4,17,8.0]],
+  sbags:[[2.2,23.4,3,0,2],[19.4,23.6,3,0,2],[9,20.4,3,0,2],[12,20.4,3,0,2],[8.4,6.8,4],[12.4,6.8,4]],
+  flag:[11,4.6],blockG:(g)=>false,slow:()=>false,water:()=>false,extra:()=>{},radarCol:PAL,hqSpawn:[[10,8.4],[12.4,8.4]],
+  intro:'STALINGRAD 1942! TRE VEJE GENNEM RUINERNE. TAG DE TRE STILLINGER I DEN RÆKKEFØLGE DU VIL.',
+  setup(){
+   // vest: fabrikken
+   tg(structure('bunker',2.8,19.0),'W');tg(structure('gun',4.6,21.0),'W');tg(structure('nest',2.2,23.0),'W');tg(structure('nest',5.2,18.2),'W');
+   [[2.4,21.2],[4.2,19.2],[3.4,24.4],[5.4,24.0]].forEach(b=>tg(mk('erifle','E',b[0],b[1],{aggro:7.5}),'W'));
+   // midt: torvet
+   tg(structure('gun',10.8,19.6),'C');tg(structure('gun',8.8,17.8),'C');tg(structure('gun',13.4,17.6),'C');tg(structure('nest',8.6,21.4),'C');tg(structure('nest',13.8,21.6),'C');tg(structure('nest',11.2,15.4),'C');
+   tg(mk('tiger','E',11.2,16.6,{ang:Math.PI/2,ta:Math.PI/2}),'C');
+   [[9.4,20.8],[12.8,20.6],[10.6,22.6],[11.8,17.6]].forEach(b=>tg(mk('erifle','E',b[0],b[1],{aggro:7.5}),'C'));
+   // øst: banegården
+   tg(structure('bunker',20.4,19.6),'E');tg(structure('nest',17.4,22.0),'E');tg(structure('nest',21.4,22.4),'E');tg(structure('gun',19.0,18.4),'E');
+   tg(mk('tiger','E',20.2,16.6,{ang:Math.PI/2,ta:Math.PI/2}),'E');
+   [[18.6,20.8],[21.2,20.4],[19.4,23.2]].forEach(b=>tg(mk('erifle','E',b[0],b[1],{aggro:7.5}),'E'));
+   // HQ
+   [[7.4,6.0],[13.8,6.0],[11,2.6],[10.2,9.6]].forEach(b=>mk('erifle','E',b[0],b[1],{aggro:6}));
+   structure('nest',9.0,7.6);structure('nest',12.6,7.6);structure('bunker',6.5,2.8);structure('bunker',14.6,2.8);structure('hq',9.9,.6);structure('gun',3.6,4.2);structure('gun',18.6,5.2);
+   armyStd(4)},
+  stages:[
+   {short:'FABRIK',name:'FABRIKKEN',bonus:'→ +1 SHERMAN',pt:[3.6,21],txt:'',sub:()=>'',pred:u=>u.tag==='W',then(){toast('FABRIKKEN ER TAGET! EN SHERMAN KOMMER SOM FORSTÆRKNING',4);bonusTank()}},
+   {short:'TORV',name:'TORVET',bonus:'→ FELTHOSPITAL',pt:[11.2,18.6],txt:'',sub:()=>'',pred:u=>u.tag==='C',then(){toast('TORVET ER TAGET! FELTHOSPITAL HELER DINE ENHEDER',4);bonusHeal()}},
+   {short:'BANEGÅRD',name:'BANEGÅRDEN',bonus:'→ +3 RIFLER',pt:[19.6,20.2],txt:'',sub:()=>'',pred:u=>u.tag==='E',then(){toast('BANEGÅRDEN ER TAGET! TRE RIFLER KOMMER SOM FORSTÆRKNING',4);bonusRifles()}}]};
+ L.ground=((g)=>(i,j)=>g(i,j,Math.floor(i),Math.floor(j)))(L.ground);const oi=LEVELS.findIndex(l=>l.id===8);LEVELS[oi]=L})();
+// ---------- El Alamein (ny version) ----------
+(function(){
+ const AD={wall:'#e8d4a0',wallR:'#c4aa78',roof:'#c8a870',roofD:'#9a7e50',roofL:'#dcc08a',rh:5};
+ const ridge=(x,j0,j1)=>{const r=[];for(let j=j0;j<=j1;j+=1.15)r.push([x+(hash(j,x,1)-.5)*.5,j]);return r};
+ const L={id:2,sortKey:1942,free:true,name:'EL ALAMEIN',year:'1942',sub:'Ørkenkrig · oktober',blurb:'Tre veje gennem minerne til tre stillinger i valgfri rækkefølge. Vest = +Sherman, midt = heling, øst = +3 rifler.',
+  ground:(i,j,fi,fj)=>{if(j>=25&&j<31){if(fi===4||fi===5||fi===10||fi===11||fi===17||fi===18)return'track';return'mines'}if(fi===10||fi===11)return'track';if(fi===4||fi===5||fi===17||fi===18)return fj<25?'track':'desert';if(fi<=2&&fj>=33)return'rock';if(fi>=20&&fj>=28&&fj<=34)return'rock';return'desert'},
+  camStart:[11,37],hedges:[],walls:[[1.6,12.2,3.6,12.6,6],[18.4,12.6,21,13,6]],
+  trees:[[2.5,40,'p'],[20.5,40.5,'p'],[7,38,'b'],[15.5,36,'b'],[1,30,'b'],[22.5,24,'b'],[5.5,11,'p'],[17.5,5.5,'p'],[21.5,16,'b'],[3,26,'b'],[9,34,'b'],[14.5,33,'b']],
+  rocksL:[...ridge(7.7,15.5,24),...ridge(14.3,15.5,24),[2,36],[1.2,34.5],[20.6,30],[20.2,31.4]],
+  houses:[{i0:2.6,j0:5.4,w:2.2,d:2,h:11,opt:AD},{i0:6.8,j0:7.6,w:2,d:1.8,h:11,opt:AD},{i0:15.0,j0:7.0,w:2.4,d:2,h:12,opt:AD},{i0:19.4,j0:5.2,w:2.2,d:2,h:11,opt:{...AD,ruin:1}}],
+  hhog:[],tents:[[2.0,10.8],[18.2,22.6],[4.0,2.4]],
+  wires:[[0.2,25,3.8,25,5],[5.2,25,9.8,25,5],[12,25,16.8,25,5],[19,25,23.8,25,5],[0.2,31,3.8,31,5],[6.2,31,9.8,31,5],[12,31,16.8,31,5],[19,31,23.8,31,5]],
+  craters:[[10.5,34,2],[6,36,1],[16,38,1],[9,22,1],[13,13,1],[4.8,20,1],[17.8,21,1]],
+  trench:[[2,21.6,6.4,22.2],[15,21.4,20,22],[8.4,18.2,13.6,18.8],[5.5,5.6,9.6,6.2],[12.4,5.6,17,6.2]],
+  sbags:[[3.4,22.4,3,0,2],[16.6,22.2,3,0,2],[9.6,19.4,3,0,2],[8.4,5.2,4],[12.4,5.2,4]],
+  flag:[11,4.4],blockG:(g)=>g==='mines',slow:()=>false,water:()=>false,extra:()=>{},radarCol:PAL,hqSpawn:[[10,9.4],[12.4,9.4]],
+  intro:'EL ALAMEIN 1942! TRE VEJE GENNEM MINERNE. VÆLG SELV, HVILKEN STILLING DU TAGER FØRST.',
+  setup(){
+   tg(structure('bunker',2.6,18.6),'W');tg(structure('gun',5.0,20.6),'W');tg(structure('nest',3.0,22.0),'W');tg(structure('nest',5.4,17.4),'W');
+   [[2.4,20.2],[4.2,18.6],[3.4,23.4],[5.6,22.2]].forEach(b=>tg(mk('erifle','E',b[0],b[1],{aggro:7.5}),'W'));
+   tg(mk('tiger','E',11.2,14.6,{ang:Math.PI/2,ta:Math.PI/2}),'C');
+   tg(structure('gun',10.4,19.6),'C');tg(structure('gun',8.8,16.4),'C');tg(structure('gun',13.2,16.6),'C');tg(structure('nest',8.8,18.4),'C');tg(structure('nest',13.2,18.6),'C');tg(structure('nest',11,16.0),'C');
+   [[9.6,19.4],[12.6,19.2],[10.6,21.2],[11.8,17.2]].forEach(b=>tg(mk('erifle','E',b[0],b[1],{aggro:7.5}),'C'));
+   tg(structure('bunker',18.4,20.4),'E');tg(structure('nest',16.4,22.4),'E');tg(structure('nest',20.6,22.0),'E');tg(structure('gun',19.8,18.8),'E');
+   tg(mk('tiger','E',19.6,16.4,{ang:Math.PI/2,ta:Math.PI/2}),'E');
+   [[17.6,20.8],[20.4,20.2],[18.8,23.2]].forEach(b=>tg(mk('erifle','E',b[0],b[1],{aggro:7.5}),'E'));
+   [[7.6,4.2],[13.8,4.2],[11,2.4],[11,9.8]].forEach(b=>mk('erifle','E',b[0],b[1],{aggro:6}));
+   structure('nest',9.0,6.8);structure('nest',12.6,6.8);structure('bunker',6.5,2.4);structure('bunker',14.6,2.4);structure('hq',9.9,.4);structure('gun',3.4,3.4);structure('gun',18.6,4.4);
+   armyStd(4)},
+  stages:[
+   {short:'VEST',name:'VESTRYGGEN',bonus:'→ +1 SHERMAN',pt:[3.8,20.2],txt:'',sub:()=>'',pred:u=>u.tag==='W',then(){toast('VESTRYGGEN ER TAGET! EN SHERMAN KOMMER SOM FORSTÆRKNING',4);bonusTank()}},
+   {short:'MIDT',name:'MIDTSTILLINGEN',bonus:'→ FELTHOSPITAL',pt:[11,17.6],txt:'',sub:()=>'',pred:u=>u.tag==='C',then(){toast('MIDTSTILLINGEN ER TAGET! FELTHOSPITAL HELER DINE ENHEDER',4);bonusHeal()}},
+   {short:'ØST',name:'ØSTRYGGEN',bonus:'→ +3 RIFLER',pt:[19,20.2],txt:'',sub:()=>'',pred:u=>u.tag==='E',then(){toast('ØSTRYGGEN ER TAGET! TRE RIFLER KOMMER SOM FORSTÆRKNING',4);bonusRifles()}}]};
+ L.ground=((g)=>(i,j)=>g(i,j,Math.floor(i),Math.floor(j)))(L.ground);const oi=LEVELS.findIndex(l=>l.id===2);LEVELS[oi]=L})();
+LEVELS.forEach(L=>{L.grade=GR[L.id]});
+LEVELS.sort((a,b)=>a.sortKey-b.sortKey);
+
 // ---------- HUD, input og løkke ----------
 const W_=document.getElementById('w');
 const FONT="font-family:'Courier New',Courier,monospace;font-weight:700;";
@@ -1356,6 +1441,7 @@ function updHud(){
  const R=(i,j)=>[3+Math.round(i/24*40),3+Math.round(j/45*27)];
  const c1=R(CAM.i-5,CAM.j-9),c2=R(CAM.i+5,CAM.j+9);g.strokeStyle='#2ada5a';g.lineWidth=1;g.strokeRect(c1[0]+.5,c1[1]+.5,c2[0]-c1[0],c2[1]-c1[1]);
  for(const u of U){if(u.dead||u.state==='boat')continue;const p=R(u.i,u.j);g.fillStyle=u.side==='A'?'#40a0ff':'#ff3030';g.fillRect(p[0],p[1],2,2)}
+ if(LV.free)LV.stages.forEach((st,k)=>{if(st.pt&&!G.obj[k]){const q=R(st.pt[0],st.pt[1]);g.fillStyle='#ff9020';g.fillRect(q[0]-1,q[1]-1,3,3)}});
  const f=R(LV.flag[0],LV.flag[1]);g.fillStyle='#ffe040';g.fillRect(f[0],f[1],2,2)}
 function miniMap(cv,w,h){const g=cv.getContext('2d');const col=Object.assign({deep:'#1f5390',water:'#2c68ac',grass:'#2a6a24'},LV.radarCol);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(x-3)/40*24,j=(y-3)/27*45;const t=groundAt(Math.max(0,Math.min(23.9,i)),Math.max(0,Math.min(44,j)));g.fillStyle=col[t]||'#2a6a24';g.fillRect(x,y,1,1)}
  g.fillStyle='rgba(0,0,0,.18)';g.fillRect(0,0,w,2)}
