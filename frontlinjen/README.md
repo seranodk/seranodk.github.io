@@ -3,6 +3,10 @@ Taktisk action fra Anden Verdenskrig i skråperspektiv, inspireret af Desert Str
 
 **Spil:** https://seranodk.github.io/frontlinjen/
 
+## Version 1.3
+- Hver bane starter med en regrupperingstid (20-30 sek.) uden kamp, hvor du kan flytte dine enheder. Tryk START KAMP for at springe den over
+- Ny indstilling i menuen: VÆLG SELV HOLD. Du får lige så mange point som standardholdet er værd og fordeler dem selv på riflere, MG, bazooka, snigskytter, mørtere og Shermans
+
 ## Version 1.2
 - 7 nye baner: Warszawa 1939, Frankrig 1940, Dunkerque 1940, Moskva 1941, Stalingrad 1942, Kursk 1943 og Berlin 1945 (nu 10 baner i tidsorden)
 - Banelisten i menuen kan rulles op og ned

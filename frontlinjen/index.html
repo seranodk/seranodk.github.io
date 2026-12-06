@@ -2,13 +2,13 @@
 <meta name="spil:navn" content="Frontlinjen"><meta name="spil:genre" content="Strategi">
 <meta name="description" content="Taktisk WWII-action ovenfra i skråperspektiv. Led riflere, MG, bazooka, snigskytte, mørtér og Sherman-kampvogne gennem ti baner fra Anden Verdenskrig. Tre sværhedsgrader.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Frontlinjen v1.2</title><style>
+<title>Frontlinjen v1.3</title><style>
 *{margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}html,body{width:100%;height:100%;overflow:hidden;background:#000;touch-action:none}
 #w{position:absolute;width:390px;height:844px;touch-action:none}
 canvas#c{position:absolute;left:0;top:0;width:390px;height:843px;image-rendering:pixelated}
 </style></head><body><div id="w"><canvas id="c" width="390" height="843"></canvas></div>
 <script>
-const VERSION='v1.2';
+const VERSION='v1.3';
 let TIME=+(new URLSearchParams(location.search).get('t')||0);
 const SW=260,SH=562,K=1.5,DW=390,DH=843;
 const cv=document.getElementById('c');const ctx=cv.getContext('2d');const idt=ctx.createImageData(DW,DH);const buf=new Uint32Array(idt.data.buffer);
@@ -835,11 +835,11 @@ function addBoats(groups,xs){groups.forEach((g,k)=>{const bi=xs[k];const b={i:bi
 function addGroundUnit(kind,i,j,ang){const u=mk(kind,'A',i,j,{});if(ang!==undefined){u.ang=ang;u.ta=ang}u.home=[i,j];return u}
 function reinforce(kind,from,to){const u=mk(kind,'A',from[0],from[1],{});u.ang=-Math.PI/2;u.ta=-Math.PI/2;u.path=astar(from,to);G.score+=0}
 function counterAttack(spawns,home){const n=Math.min(DIFF.counter,spawns.length*3);for(let k=0;k<n;k++){const sp=spawns[k%spawns.length];const x=mk('erifle','E',sp[0]+(k>>1)*.9,sp[1]-(k>>1)*.5,{aggro:30,tag:'ctr'});x.home=[home[0]+(k%3-1)*1.5,home[1]]}if(n)setTimeout(()=>{if(!G.over)toast('MODANGREB!',3)},4600)}
-function loadLevel(idx,di){LV=LEVELS[idx];DIFFI=di;DIFF=DIFFS[di];LVI=idx;
+function loadLevel(idx,di,army){ARMY=army||null;LV=LEVELS[idx];DIFFI=di;DIFF=DIFFS[di];LVI=idx;
  U=[];FX=[];PR=[];CORPSES=[];WRECKS=[];SCORCH=[];BOATS=[];nid=1;freshG();
  HEDGES=LV.hedges||[];WALLS=LV.walls||[];TREES=LV.trees||[];HOUSES=(LV.houses||[]).map(h=>({...h,burn:false}));HHOG=LV.hhog||[];WIRES=LV.wires||[];CRATERS=LV.craters||[];TRENCH=LV.trench||[];SBAGS=LV.sbags||[];TENTS=LV.tents||[];ROCKSL=LV.rocksL||[];SBUSH=LV.snowbush||[];
  groundAt=LV.ground;G.obj=LV.stages.map(()=>0).concat([0]);
- LV.setup();buildNav();CAM={i:LV.camStart[0],j:LV.camStart[1]};clampCam&&clampCam()}
+ LV.setup();buildNav();applyArmy();G.prep=LV.prep||20;CAM={i:LV.camStart[0],j:LV.camStart[1]};clampCam&&clampCam()}
 let LVI=0;
 const alive=(side)=>U.filter(u=>u.side===side&&!u.dead&&u.state!=='boat');
 const dist=(a,b)=>Math.hypot(a.i-b.i,a.j-b.j);
@@ -889,9 +889,9 @@ function moveStep(u,dt){if(!u.path.length){u.moving=false;return}
   const dx=p[0]-u.i,dy=p[1]-u.j;if(Math.abs(dx-dy)>.05)u.face=(dx-dy)>0?1:-1}}
 function updUnit(u,dt){if(u.dead||u.state==='boat')return;if(u.side==='A'&&u.hp<u.max&&G.t-u.hurtT>5)u.hp=Math.min(u.max,u.hp+u.max*.03*DIFF.heal*dt);
  const bad=u.cls==='arm';u.angDiff=0;
- for(const w of u.w){w.cd=Math.max(0,w.cd-dt);if(w.max&&u.side==='A'&&G.t-w.lastFire>6&&w.ammo<w.max){w.reg+=dt*DIFF.regen;if(w.reg>8){w.reg=0;w.ammo++}}}
+ for(const w of u.w){w.cd=Math.max(0,w.cd-dt);if(G.prep>0)w.cd=Math.max(w.cd,.5);if(w.max&&u.side==='A'&&G.t-w.lastFire>6&&w.ammo<w.max){w.reg+=dt*DIFF.regen;if(w.reg>8){w.reg=0;w.ammo++}}}
  // fjende-AI
- if(u.side==='E'&&!u.st){const tg=u.order&&u.order.t;if(!tg||tg.dead){u.order=null;let n=null,nd=u.aggro;for(const t of U)if(t.side==='A'&&!t.dead&&t.state!=='boat'){const d=dist(u,t);if(d<nd&&Math.hypot(t.i-u.home[0],t.j-u.home[1])<u.aggro+4){nd=d;n=t}}if(n)u.order={type:'attack',t:n,ai:1};else if(Math.hypot(u.i-u.home[0],u.j-u.home[1])>1.2&&!u.path.length&&!u.rt){u.path=astar([u.i,u.j],u.home)}}
+ if(u.side==='E'&&!u.st&&!(G.prep>0)){const tg=u.order&&u.order.t;if(!tg||tg.dead){u.order=null;let n=null,nd=u.aggro;for(const t of U)if(t.side==='A'&&!t.dead&&t.state!=='boat'){const d=dist(u,t);if(d<nd&&Math.hypot(t.i-u.home[0],t.j-u.home[1])<u.aggro+4){nd=d;n=t}}if(n)u.order={type:'attack',t:n,ai:1};else if(Math.hypot(u.i-u.home[0],u.j-u.home[1])>1.2&&!u.path.length&&!u.rt){u.path=astar([u.i,u.j],u.home)}}
   }
  // attack order
  if(u.order&&u.order.type==='attack'){const t=u.order.t;if(t.dead){u.order=null}else{const R=bestRange(u),d=dist(u,t);u.rt-=dt;
@@ -912,7 +912,7 @@ function updBoats(dt){for(const b of BOATS){
   if(b.state==='in'){b.j-=3.8*dt;if(b.j<=b.tj){b.j=b.tj;b.state='drop';b.dropT=G.t}}
   else if(b.state==='drop'){const gap=b.tank?.9:.28;const n=Math.floor((G.t-b.dropT)/gap)+1;
    while(b.deployed<Math.min(n,b.units.length)){const k=b.deployed,u=b.units[k];u.state='ready';
-    if(b.tank){u.i=b.i+(k?1.1:-1.1);u.j=b.j-2.4;u.ang=-Math.PI/2;u.ta=-Math.PI/2;u.path=astar([u.i,u.j],[u.i+(k?.9:-.9),33.0])}
+    if(b.tank){const nn=b.units.length,off=(k-(nn-1)/2)*1.9;u.i=b.i+off;u.j=b.j-2.4;u.ang=-Math.PI/2;u.ta=-Math.PI/2;u.path=astar([u.i,u.j],[u.i+off*.4,33.0])}
     else{u.i=b.i+(k-1)*.6;u.j=b.j-2.2;u.path=astar([u.i,u.j],[u.i,34.0])}
     u.home=[u.i,u.j];b.deployed++}
    if(b.deployed>=b.units.length&&G.t-b.dropT>b.units.length*(b.tank?.9:.28)+1.2)b.state='out'}
@@ -922,14 +922,22 @@ function checkObjectives(){const E=U.filter(u=>u.side==='E');
  const hq=U.find(u=>u.kind==='hq');if(!G.hqMsg&&hq.dead){G.hqMsg=1;toast('HQ ØDELAGT! SEND ENHEDER TIL FLAGET OG HOLD DET',4.5)}
  const fl=LV.flag;const mine=hq.dead&&U.some(u=>u.side==='A'&&!u.dead&&u.state!=='boat'&&Math.hypot(u.i-fl[0],u.j-fl[1])<3.2);const foes=U.some(u=>u.side==='E'&&!u.dead&&u.cls==='inf'&&Math.hypot(u.i-fl[0],u.j-fl[1])<3.2);
  return{mine,foes}}
-function spawnTankBoat(){const b={i:11.2,j:46,tj:38.2,state:'in',units:[],dropT:0,deployed:0,tank:1};const t1=mk('tank','A',9.8,b.j,{state:'boat',boat:b,ang:-Math.PI/2,ta:-Math.PI/2}),t2=mk('tank','A',12.6,b.j,{state:'boat',boat:b,ang:-Math.PI/2,ta:-Math.PI/2});b.units=[t1,t2];BOATS.push(b);G.tankPhase=1}
+let ARMY=null;
+function armyCount(){const c={};UNK.forEach(k=>c[k]=0);U.forEach(u=>{if(u.side==='A'&&c[u.kind]!==undefined)c[u.kind]++});if(LV.boatLevel)c.tank+=2;return c}
+const COST={rifle:1,mg:2,bazooka:2,sniper:2,mortar:3,tank:5},MAXN={rifle:8,mg:5,bazooka:5,sniper:3,mortar:3,tank:7};
+function applyArmy(){if(!ARMY)return;const hadBoats=BOATS.length>0;
+ U=U.filter(u=>u.side==='E');BOATS=[];const inf=[];UNK.forEach(k=>{if(k!=='tank')for(let n=0;n<ARMY[k];n++)inf.push(k)});
+ if(LV.boatLevel){const g=[[],[],[],[]];inf.forEach((k,n)=>g[n%4].push(k));addBoats(g.filter(a=>a.length),[4.8,9.4,14.0,18.6].slice(0,g.filter(a=>a.length).length));G.tankN=ARMY.tank;return}
+ const cols=[11,9.6,12.4,8.2,13.8,6.8,15.2,5.4,16.6,4,18,2.8];let n=0;inf.forEach(k=>{const r=Math.floor(n/12),c=cols[n%12];n++;const p=nearestFree(c,40.4+r*1.5);addGroundUnit(k,p[0],p[1],-Math.PI/2)});
+ const tc=[11,9,13,7,15,5,17];for(let t=0;t<ARMY.tank;t++){const p=nearestFree(tc[t%7],t<7?38.2:36.8);addGroundUnit('tank',p[0],p[1],-Math.PI/2)}}
+function spawnTankBoat(){const b={i:11.2,j:46,tj:38.2,state:'in',units:[],dropT:0,deployed:0,tank:1};const nT=G.tankN===undefined?2:G.tankN;if(!nT)return;for(let q=0;q<nT;q++)b.units.push(mk('tank','A',9.8+q*2.8/Math.max(1,nT-1)*(nT>1?1:0),b.j,{state:'boat',boat:b,ang:-Math.PI/2,ta:-Math.PI/2}));BOATS.push(b);G.tankPhase=1}
 function goal(){const E=U.filter(u=>u.side==='E'&&!u.dead),o=G.obj;const N=LV.stages.length+1;const n=(a)=>a.length+(a.length===1?' FJENDE':' FJENDER')+' TILBAGE';
  for(let k=0;k<LV.stages.length;k++){if(!o[k]){const st=LV.stages[k];const t=E.filter(st.pred);return{k:(k+1)+'/'+N,txt:st.txt,sub:st.sub(n(t)),t}}}
  const hq=U.find(u=>u.kind==='hq');if(!hq.dead)return{k:N+'/'+N,txt:'ØDELÆG FJENDENS HQ',sub:'HQ-BUNKEREN I NORD – BRUG BAZOOKA, MØRTER OG TANKS',t:[hq]};
  return{k:N+'/'+N,txt:'INDTAG FLAGET',sub:'HOLD ENHEDER VED DET RØDE FLAG I CIRKLEN',t:[],pt:LV.flag}}
 function toast(t,s=3){G.toast={t,until:G.t+s};const e=document.getElementById('toast');if(e){e.textContent=t;e.style.opacity=1;clearTimeout(toast._h);toast._h=setTimeout(()=>{e.style.opacity=0},s*1000)}}
 function update(dt){
- G.t+=dt;TIME=G.t;
+ G.t+=dt;TIME=G.t;if(G.prep>0){G.prep-=dt;if(G.prep<=0){G.prep=0;toast('KAMPEN BEGYNDER!',2.5)}}
  updBoats(dt);
  for(const u of U)updUnit(u,dt);
  updProj(dt);
@@ -1040,7 +1048,7 @@ function sandHaze(){}
 function ngroup(a,b){return Math.min(a,b)}
 // ---------- bane 1: Normandiet ----------
 const LEVELS=[];
-LEVELS.push({id:1,name:'NORMANDIET',year:'1944',sub:'D-Day · 6. juni',blurb:'Landgang på Omaha. Tropper først, kampvogne når stranden er taget.',
+LEVELS.push({id:1,boatLevel:1,prep:30,name:'NORMANDIET',year:'1944',sub:'D-Day · 6. juni',blurb:'Landgang på Omaha. Tropper først, kampvogne når stranden er taget.',
  ground:GROUND1,camStart:[11,35],
  hedges:[[0.2,6.6,0.6,15.6],[23.2,6.6,23.6,15.6],[0,15.0,6.6,15.4],[14.2,15.0,24,15.4]],
  trees:[[3,14.6],[8.4,8.6],[12.4,10],[22,15],[1.5,8],[19,5],[3.5,5],[8,6.5],[15.5,6.5],[22,3],[1,2],[23,9],[7.6,11.4],[10,14.2],[2,20],[21,22],[5,25],[19,26],[22,28],[1.5,27]].map(t=>[t[0],t[1],hash(t[0]*7,t[1]*5)>.72?1:0]),
@@ -1254,6 +1262,7 @@ function buildHud(){
  H.arrow=el('left:0;top:0;width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:22px solid #ffd830;display:none;z-index:6;pointer-events:none;filter:drop-shadow(0 0 2px #000)');
  H.ord=el(`left:20px;top:114px;width:350px;text-align:center;${FONT}font-size:13px;line-height:16px;color:#ff6a50;text-shadow:2px 2px 0 #000;z-index:6;pointer-events:none;display:none`);
  H.toast=el(`left:20px;top:140px;width:350px;text-align:center;${FONT}font-size:14px;line-height:18px;color:#ffe060;text-shadow:2px 2px 0 #000;opacity:0;transition:opacity .4s;z-index:6;pointer-events:none;`,'','toast');
+ H.prepB=el(`left:70px;top:186px;width:250px;height:28px;line-height:24px;text-align:center;background:#2a4a1c;border:2px solid #80c060;color:#fff;${FONT}font-size:12px;box-sizing:border-box;z-index:7;cursor:pointer;display:none`);
  H.cap=el('left:95px;top:236px;width:200px;height:18px;background:#05070a;border:2px solid #3a424c;display:none;z-index:6;pointer-events:none');H.capIn=el('left:2px;top:2px;width:0;height:10px;background:#4090e0;box-shadow:inset 0 2px 0 rgba(255,255,255,.45)','',0,H.cap);
  H.capT=el(`left:95px;top:218px;width:200px;text-align:center;${FONT}font-size:13px;color:#8cc8ff;text-shadow:2px 2px 0 #000;display:none;z-index:6;pointer-events:none`,'INDTAGER HQ');
  H.slots=[];UN.forEach((u,k)=>{const x=(5+k*42)*1.5;
@@ -1273,6 +1282,7 @@ function updHud(){
  else{H.name.textContent='INGEN VALGT';bar(H.hp,0);bar(H.am,0)}
  H.score.textContent=String(G.score).padStart(6,'0');const tot=U.filter(u=>u.side==='A').length;H.units.textContent='ENH '+A.length+'/'+tot;
  const cnt=UNK.map(k=>U.filter(u=>u.side==='A'&&u.kind===k&&!u.dead).length);H.slots.forEach((e,k)=>{e.textContent='x'+cnt[k];e.style.color=cnt[k]?'#fff':'#666'});
+ if(G.prep>0&&!G.over){H.prepB.style.display='block';H.prepB.textContent='REGRUPPÉR '+Math.ceil(G.prep)+'s · TRYK: START KAMP'}else H.prepB.style.display='none';
  const gl=goal();H.g1.textContent='MÅL '+gl.k+':  '+gl.txt;H.g2.textContent=gl.sub+'\nVIND: ØDELÆG HQ I NORD OG INDTAG FLAGET'.slice(0,0);H.g2.textContent=gl.sub;
  if(G.lastOrder&&G.t<G.lastOrder.until){H.ord.style.display='block';H.ord.textContent='▶ ANGRIB: '+G.lastOrder.t}else H.ord.style.display='none';
  // pil mod maal
@@ -1310,6 +1320,7 @@ function slotTap(k){const kind=UNK[k];const list=U.filter(u=>u.side==='A'&&u.kin
  else{const cur=list.findIndex(u=>u.sel);const nx=list[(cur+1)%list.length];select([nx]);G.camGo={i:nx.i,j:nx.j+1.5}}
  G.lastSlot=k;G.lastSlotT=now}
 function tap(x,y){
+ if(G.prep>0&&x>=70&&x<=320&&y>=186&&y<=214){G.prep=.01;return}
  if(y>=700&&y<790){const k=Math.floor((x/1.5-5)/42);if(k>=0&&k<6&&((x/1.5-5)%42)<40)slotTap(k);return}
  if(y>=790&&y<=822){if(x>=194&&x<256){if(!G.over)showMenu();return}if(x>=260&&x<=322){select(alive('A').filter(u=>u.state==='ready'))}else if(x>=326){selected().forEach(u=>{u.order=null;u.path=[]})}return}
  if(y<74){if(x>=290&&x<=384&&y<72){const rx=(x-292)/94*47,ry=(y-7)/66*33;const i=(rx-3)/40*24,j=(ry-3)/27*45;G.camGo={i:Math.max(3,Math.min(21,i)),j:Math.max(3,Math.min(39,j))}}return}
@@ -1338,7 +1349,7 @@ function showEnd(){const win=G.over==='win';const m=Math.floor(G.t/60),s=Math.fl
  mkb('SPIL IGEN',()=>startGame(LVI,DIFFI));mkb('MENU',showMenu);
  box.addEventListener('pointerdown',e=>e.stopPropagation())}
 // ---------- menu ----------
-let menuEl=null,selDiff=1,selLvl=0;
+let menuEl=null,selDiff=1,selLvl=0,custom=false;try{custom=localStorage.getItem('frontlinjen_custom')==='1'}catch(_){}
 function showMenu(){G.paused=true;G.started=false;if(menuEl)menuEl.remove();
  const m=menuEl=el(`left:0;top:0;width:390px;height:844px;background:#0e1218;z-index:30;overflow:hidden;${FONT}color:#e8e8e0`);
  m.addEventListener('pointerdown',e=>e.stopPropagation());
@@ -1349,6 +1360,7 @@ function showMenu(){G.paused=true;G.started=false;if(menuEl)menuEl.remove();
  const dd=[];DIFFS.forEach((d,k)=>{const b=el(`left:${20+k*118}px;top:142px;width:112px;height:34px;line-height:30px;text-align:center;font-size:14px;cursor:pointer;box-sizing:border-box;border:2px solid #5a6a7c;background:#1a2028;color:#c8d0d8`,d.n,0,m);b.onpointerdown=()=>{selDiff=k;upd()};dd.push(b)});
  const dt=el(`left:20px;top:182px;width:350px;font-size:11px;line-height:14px;color:#a8b4c0;white-space:normal;height:30px`,'',0,m);
  el(`left:20px;top:216px;font-size:12px;color:#8cc8ff`,'VÆLG BANE',0,m);
+ const tg=el(`left:196px;top:208px;width:176px;height:24px;line-height:20px;text-align:center;font-size:11px;box-sizing:border-box;border:2px solid #5a6a7c;cursor:pointer`,'',0,m);const updT=()=>{tg.textContent='VÆLG SELV HOLD: '+(custom?'TIL':'FRA');tg.style.background=custom?'#2a4a1c':'#1a2028';tg.style.color=custom?'#fff':'#c8d0d8'};tg.onpointerdown=()=>{custom=!custom;try{localStorage.setItem('frontlinjen_custom',custom?'1':'0')}catch(_){}updT()};updT();
  const lst=el(`left:0;top:236px;width:390px;height:552px;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;-webkit-overflow-scrolling:touch`,'',0,m);
  const cards=[];LEVELS.forEach((L,k)=>{const y=k*104+4;const c=el(`left:14px;top:${y}px;width:362px;height:98px;box-sizing:border-box;border:3px solid #3a424c;background:#161c24;cursor:pointer`,'',0,lst);
   const sv=LV,sg=groundAt;LV=L;groundAt=L.ground;const cv=document.createElement('canvas');cv.width=47;cv.height=33;cv.style.cssText='position:absolute;left:6px;top:6px;width:94px;height:66px;image-rendering:pixelated;border:2px solid #3a9a50;box-sizing:border-box';miniMap(cv,47,33);LV=sv;groundAt=sg;c.appendChild(cv);
@@ -1358,12 +1370,31 @@ function showMenu(){G.paused=true;G.started=false;if(menuEl)menuEl.remove();
   c.onclick=()=>{selLvl=k;upd()};cards.push([c,bs])});
  lst.appendChild(el(`left:0;top:${LEVELS.length*104+4}px;width:1px;height:8px`));
  const go=el(`left:20px;top:796px;width:350px;height:40px;line-height:36px;text-align:center;font-size:18px;background:#2a4a1c;border:3px solid #80c060;color:#fff;cursor:pointer;box-sizing:border-box`,'START ▶',0,m);
- go.onpointerdown=()=>{m.remove();menuEl=null;startGame(selLvl,selDiff)};
+ go.onpointerdown=()=>{if(custom){showArmy(selLvl,selDiff)}else{m.remove();menuEl=null;startGame(selLvl,selDiff)}};
  function upd(){dd.forEach((b,k)=>{const on=k===selDiff;b.style.background=on?DIFFS[k].col:'#1a2028';b.style.color=on?'#0a0e12':'#c8d0d8'});dt.textContent=DIFFS[selDiff].tx;
   cards.forEach(([c,bs],k)=>{c.style.borderColor=k===selLvl?'#ffe060':'#3a424c';const b=getBest(k,selDiff);bs.textContent='REKORD ('+DIFFS[selDiff].n+'): '+(b?String(b).padStart(6,'0'):'—')})}
  upd()}
-function startGame(l,d){loadLevel(l,d);buildRadarBg();G.started=true;G.paused=false;toast(LV.intro,6);H.bMenu&&(H.bMenu.style.display='block');
+function startGame(l,d,army){loadLevel(l,d,army);buildRadarBg();G.started=true;G.paused=false;toast(LV.intro,6);H.bMenu&&(H.bMenu.style.display='block');
  document.querySelectorAll('.endbox').forEach(e=>e.remove())}
+function showArmy(l,d){loadLevel(l,d);const def=armyCount();const budget=UNK.reduce((a,k)=>a+def[k]*COST[k],0);const cnt=Object.assign({},def);
+ const m=el(`left:0;top:0;width:390px;height:844px;background:#0e1218;z-index:40;${FONT}color:#e8e8e0`);m.addEventListener('pointerdown',e=>e.stopPropagation());
+ el('left:0;top:30px;width:390px;text-align:center;font-size:20px;color:#ffe060','VÆLG DIT HOLD',0,m);
+ el('left:0;top:62px;width:390px;text-align:center;font-size:12px;color:#8898a8',LEVELS[l].name+' '+LEVELS[l].year+' · '+DIFFS[d].n,0,m);
+ const pt=el('left:0;top:92px;width:390px;text-align:center;font-size:16px;color:#8cc8ff','',0,m);
+ const NAMES={rifle:'RIFLER',mg:'MG',bazooka:'BAZOOKA',sniper:'SNIGSKYTTE',mortar:'MØRTER',tank:'SHERMAN'};
+ const rows={};UNK.forEach((k,n)=>{const y=140+n*76;el(`left:14px;top:${y}px;width:362px;height:68px;box-sizing:border-box;border:2px solid #3a424c;background:#161c24`,'',0,m);
+  el(`left:24px;top:${y+10}px;font-size:15px;color:#ffe060`,NAMES[k],0,m);el(`left:24px;top:${y+34}px;font-size:11px;color:#a8b4c0`,COST[k]+' point pr. enhed',0,m);
+  const mb=el(`left:210px;top:${y+10}px;width:46px;height:46px;line-height:42px;text-align:center;font-size:26px;background:#26301c;border:2px solid #5a6a7c;box-sizing:border-box;cursor:pointer`,'−',0,m);
+  const c=el(`left:262px;top:${y+10}px;width:40px;line-height:46px;text-align:center;font-size:20px`,'',0,m);
+  const pb=el(`left:308px;top:${y+10}px;width:46px;height:46px;line-height:42px;text-align:center;font-size:26px;background:#26301c;border:2px solid #5a6a7c;box-sizing:border-box;cursor:pointer`,'+',0,m);
+  mb.onpointerdown=()=>{if(cnt[k]>0){cnt[k]--;ud()}};pb.onpointerdown=()=>{if(left()>=COST[k]&&cnt[k]<MAXN[k]){cnt[k]++;ud()}};rows[k]=c});
+ const left=()=>budget-UNK.reduce((a,k)=>a+cnt[k]*COST[k],0);
+ const go=el('left:20px;top:660px;width:350px;height:44px;line-height:40px;text-align:center;font-size:18px;background:#2a4a1c;border:3px solid #80c060;color:#fff;cursor:pointer;box-sizing:border-box','TIL KAMP ▶',0,m);
+ const bk=el('left:20px;top:714px;width:170px;height:34px;line-height:30px;text-align:center;font-size:13px;background:#1a2028;border:2px solid #5a6a7c;box-sizing:border-box;cursor:pointer','‹ TILBAGE',0,m);
+ const rs=el('left:200px;top:714px;width:170px;height:34px;line-height:30px;text-align:center;font-size:13px;background:#1a2028;border:2px solid #5a6a7c;box-sizing:border-box;cursor:pointer','STANDARD HOLD',0,m);
+ function ud(){pt.textContent='POINT TILBAGE: '+left()+' / '+budget;UNK.forEach(k=>{rows[k].textContent=cnt[k]});const tot=UNK.reduce((a,k)=>a+cnt[k],0);go.style.opacity=tot?1:.4}
+ go.onpointerdown=()=>{if(!UNK.reduce((a,k)=>a+cnt[k],0))return;m.remove();if(menuEl){menuEl.remove();menuEl=null}startGame(l,d,Object.assign({},cnt))};
+ bk.onpointerdown=()=>{m.remove()};rs.onpointerdown=()=>{UNK.forEach(k=>cnt[k]=def[k]);ud()};ud()}
 function buildRadarBg(){const cv=document.createElement('canvas');cv.width=47;cv.height=33;const g=cv.getContext('2d');g.fillStyle='#0a2410';g.fillRect(0,0,47,33);miniMap(cv,47,33);H.rbg=cv}
 // ---------- opstart og løkke ----------
 function fit(){const s=Math.min(innerWidth/390,innerHeight/844);W_.style.transform=`scale(${s})`;W_.style.transformOrigin='0 0';W_.style.left=Math.max(0,(innerWidth-390*s)/2)+'px';W_.style.top=Math.max(0,(innerHeight-844*s)/2)+'px'}
