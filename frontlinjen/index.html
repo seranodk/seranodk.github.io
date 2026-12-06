@@ -1,14 +1,14 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#0e1218"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Frontlinjen">
 <meta name="spil:navn" content="Frontlinjen"><meta name="spil:genre" content="Strategi">
-<meta name="description" content="Taktisk WWII-action ovenfra i skråperspektiv. Led riflere, MG, bazooka, snigskytte, mørtér og Sherman-kampvogne gennem Normandiet 1944, El Alamein 1942 og Ardennerne 1944. Tre sværhedsgrader.">
+<meta name="description" content="Taktisk WWII-action ovenfra i skråperspektiv. Led riflere, MG, bazooka, snigskytte, mørtér og Sherman-kampvogne gennem ti baner fra Anden Verdenskrig. Tre sværhedsgrader.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Frontlinjen v1.1</title><style>
+<title>Frontlinjen v1.2</title><style>
 *{margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}html,body{width:100%;height:100%;overflow:hidden;background:#000;touch-action:none}
 #w{position:absolute;width:390px;height:844px;touch-action:none}
 canvas#c{position:absolute;left:0;top:0;width:390px;height:843px;image-rendering:pixelated}
 </style></head><body><div id="w"><canvas id="c" width="390" height="843"></canvas></div>
 <script>
-const VERSION='v1.1';
+const VERSION='v1.2';
 let TIME=+(new URLSearchParams(location.search).get('t')||0);
 const SW=260,SH=562,K=1.5,DW=390,DH=843;
 const cv=document.getElementById('c');const ctx=cv.getContext('2d');const idt=ctx.createImageData(DW,DH);const buf=new Uint32Array(idt.data.buffer);
@@ -794,7 +794,7 @@ let LV=null,DIFF=null,DIFFI=1;
 const DIFFS=[
  {n:'NEM',col:'#40c060',php:1.4,ehp:.85,edmg:.65,eacc:.85,heal:1.6,agg:.85,counter:1,regen:1.3,sm:.6,tx:'Flere liv til dig, svagere fjende, kun ét modangreb'},
  {n:'MIDDEL',col:'#ffd040',php:1,ehp:1,edmg:1,eacc:1,heal:1,agg:1,counter:2,regen:1,sm:1,tx:'Balanceret kamp og to modangreb'},
- {n:'SVÆR',col:'#ff5040',php:1,ehp:1.1,edmg:1.12,eacc:1.05,heal:.7,agg:1.15,counter:3,regen:.7,sm:1.6,tx:'Hårdere fjende, langsom heling og stort modangreb'}];
+ {n:'SVÆR',col:'#ff5040',php:1.05,ehp:1.1,edmg:1.05,eacc:1,heal:.8,agg:1.1,counter:2,regen:.7,sm:1.6,tx:'Hårdere fjende, langsom heling og stort modangreb'}];
 // ---------- navigation ----------
 const NR=2,NW=24*NR,NH=45*NR;let nav=new Uint8Array(NW*NH);
 function structRect(u){const d=u.rect;return[u.i-d[0],u.j-d[1],u.i+d[0],u.j+d[1]]}
@@ -1146,6 +1146,97 @@ LEVELS.push({id:3,name:'ARDENNERNE',year:'1944',sub:'Bulge · december',blurb:'D
   {short:'TIGER',txt:'ØDELÆG TIGERNE',sub:n=>'TO TIGER-KAMPVOGNE FORSVARER BASTOGNE',pred:u=>u.kind==='tiger',then(){toast('MÅL 2 NÅET: TIGERNE ER ØDELAGT',3.5)}},
   {short:'BYEN',txt:'INDTAG BASTOGNE',sub:n=>n+' I BYEN',pred:u=>u.home[1]>=9&&u.home[1]<21.5&&u.tag!=='ctr',then(){toast('MÅL 3 NÅET: BASTOGNE ER BEFRIET – MOD HQ!',3.5)}}]});
 
+// ===== generator til flere baner =====
+const PAL={grass:'#2a6a24',road:'#aa9060',wheat:'#c4ac48',plow:'#7c5a34',sand:'#dfc784',wet:'#bba66a',desert:'#d9b676',rock:'#a49a86',mines:'#8a6a40',track:'#b8935f',snow:'#e4ecf4',snowroad:'#aeb4be',ice:'#9cc8e4'};
+const HO={ru:{wall:'#8a7e6a',wallR:'#6a604e',roof:'#6a4a3a',roofD:'#4a3226',roofL:'#8a6a52',ruin:1},
+ ru2:{wall:'#a89a84',wallR:'#7a6e5c',roof:'#5a5048',roofD:'#3a342e',roofL:'#7a7064',ruin:1,burn:0},
+ sn:{wall:'#cdb594',wallR:'#a89476',roof:'#f2f6fa',roofD:'#a8b8cc',roofL:'#ffffff',rh:10},
+ fr:{roof:'#5a7aa8',roofD:'#34507a',roofL:'#7a9ac8',shut:'#8a3a30'},
+ pl:{wall:'#d8c8a0',wallR:'#b0a078',roof:'#a8442e',roofD:'#7a2e20',roofL:'#c8644a'},
+ ru_:{}};
+function sideTrees(kind,dens,x0,x1,seed){const r=[];for(let j=2;j<42;j+=dens){for(const side of [0,1]){const i=side?x1+hash(j,seed,side)*2.2:x0-hash(j,seed,side+3)*2.2;if(i<0.3||i>23.4)continue;if(hash(j,side,seed+9)<.25)continue;r.push([+i.toFixed(2),+(j+hash(j,seed,7)).toFixed(2),kind])}}return r}
+function cityWalls(seed,n){const r=[];for(let k=0;k<n;k++){const j=7+k*(34/n)+hash(k,seed,1)*2,left=k%2===0;const i0=left?.4+hash(k,seed,2)*1.6:19.2+hash(k,seed,3)*2;const horiz=hash(k,seed,4)>.4;r.push(horiz?[+i0.toFixed(2),+j.toFixed(2),+(i0+2.2).toFixed(2),+(j+.4).toFixed(2),6]:[+i0.toFixed(2),+j.toFixed(2),+(i0+.4).toFixed(2),+(j+2.6).toFixed(2),6])}return r}
+function gen(o){
+ const k=o.k,mir=!!o.mirror;const X=(x)=>mir?+(23.6-x).toFixed(2):x;
+ const nT=o.tigers,nG=o.guns,ext=o.extra||0,pT=o.ptanks;
+ const HS=[[4.2,12.4,2.2,2,12],[6.6,16.8,2,2,12,1],[13.8,10.6,2.4,2.2,13],[16.4,16.4,2.2,2,12],[13.0,19.8,2,1.8,12,1],[5.4,5.4,2.2,2,12],[15.0,4.6,2.2,2,12]];
+ const houses=HS.map(h=>({i0:mir?+(24-(h[0]+h[2])).toFixed(2):h[0],j0:h[1],w:h[2],d:h[3],h:h[4],opt:Object.assign({},o.house,h[5]&&o.house&&o.house.ruin===undefined?{ruin:1}:{})}));
+ const mines=!!o.mines;
+ const gnd=(i,j)=>{const fi=Math.floor(i),fj=Math.floor(j);
+  if(mines&&j>=31&&j<35.5){if(fi===4||fi===5||fi===10||fi===11||fi===17||fi===18)return o.lane||'track';return'mines'}
+  return o.ground(i,j,fi,fj)};
+ const wires=[[1.4,24.4,7.4,24.4,6],[14,24.4,22,24.4,6]];if(mines){[31.2,35.2].forEach(y=>[[0.2,3.8],[6.2,9.8],[12,16.8],[19,23.8]].forEach(a=>wires.push([a[0],y,a[1],y,5])))}
+ const L={id:o.id,sortKey:o.sortKey,name:o.name,year:o.year,sub:o.sub,blurb:o.blurb,ground:gnd,camStart:[11,37],
+  hedges:o.hedges||[],walls:o.walls||[],trees:o.trees||[],houses,hhog:o.hhog||[],tents:[],wires:o.nowires?[]:wires,
+  craters:[[10.6,29,2],[7,34,1],[16,30,1],[9.4,14.6,1],[12,16.4,1],[10.4,8.4,1],[6,21,1],[17,22,1]],
+  trench:[[5.6,24.8,9.4,25.4],[13.6,24.6,17.4,25.2],[5.5,7.4,9.6,8.0],[12.4,7.4,17,8.0]],
+  sbags:[[5.8,25.8,3,0,2],[14,25.6,3,0,2],[8.4,6.8,4],[12.4,6.8,4]],
+  flag:[11,4.6],blockG:(g)=>g==='mines',slow:()=>false,water:()=>false,extra:()=>{},post:o.post,
+  radarCol:PAL,intro:o.intro,
+  setup(){
+   structure('nest',X(6.8),28.8);structure('nest',X(16.2),28.4);structure('gun',X(9.2),27.6);structure('gun',X(13.2),27.8);
+   const r1=[[7.6,31.6],[15.4,31.0],[8.4,26.2],[14.8,26.0],[11,23.4],[5,28],[18,27.4]].slice(0,5+ext);
+   r1.forEach(b=>mk('erifle','E',X(b[0]),b[1],{aggro:7.5}));
+   structure('nest',X(9.0),24.0);structure('nest',X(12.6),24.2);
+   const tp=[[8.4,14.6],[13.0,14.8],[10.7,12.4]];for(let t=0;t<nT;t++)mk('tiger','E',X(tp[t][0]),tp[t][1],{ang:Math.PI/2,ta:Math.PI/2});
+   structure('nest',X(11),18.2);if(nG>=2){structure('gun',X(5.4),15.0);structure('gun',X(17.8),14.2)}if(nG>=3){structure('gun',X(9.8),20.4);structure('gun',X(13.2),20.4)}
+   [[9.0,11.0],[12.6,10.4],[15.6,14.0],[10.6,19.8],[6.4,10.2],[17,11]].slice(0,4+ext).forEach(b=>mk('erifle','E',X(b[0]),b[1]));
+   [[7.4,6.0],[13.8,6.0],[11,2.6]].forEach(b=>mk('erifle','E',X(b[0]),b[1],{aggro:6}));
+   structure('nest',X(9.0),7.6);structure('nest',X(12.6),7.6);structure('bunker',X(6.5),2.8);structure('bunker',X(14.6),2.8);structure('hq',X(9.9),.6);structure('gun',X(3.6),4.2);structure('gun',X(18.6),5.2);
+   const tl=[[9.4,38.2],[12.6,38.2],[11,36.6],[7.6,39],[14.4,39]].slice(0,pT);
+   [['rifle',5.0,41],['rifle',9.0,42.2],['rifle',13.4,41.4],['mg',3.4,40],['mg',16.6,40],['bazooka',7.2,39.8],['bazooka',14.6,39.8],['sniper',11,41],['mortar',11,43]].forEach(a=>addGroundUnit(a[0],a[1],a[2]));
+   tl.forEach(t=>addGroundUnit('tank',t[0],t[1],-Math.PI/2))},
+  stages:[
+   {short:o.st[0][0],txt:o.st[0][1],sub:n=>o.st[0][2]+' ('+n+')',pred:u=>u.home[1]>=21.5,then(){toast('MÅL 1 NÅET! FORSTÆRKNING: EN EKSTRA SHERMAN',4.5);reinforce('tank',[10.6,44.6],[10.2,37.2]);counterAttack([[10,9.4],[12.4,9.4]],[11,24])}},
+   {short:o.st[1][0],txt:o.st[1][1],sub:n=>o.st[1][2],pred:u=>u.kind==='tiger',then(){toast('MÅL 2 NÅET: PANSERNE ER ØDELAGT',3.5)}},
+   {short:o.st[2][0],txt:o.st[2][1],sub:n=>n+' '+o.st[2][2],pred:u=>u.home[1]>=9&&u.home[1]<21.5&&u.tag!=='ctr',then(){toast('MÅL 3 NÅET – MOD HQ I NORD!',3.5)}}]};
+ LEVELS.push(L)}
+const rnd=(a,b,s)=>hash(a,b,s);
+// Warszawa 1939
+gen({id:4,sortKey:1939,k:0,name:'WARSZAWA',year:'1939',sub:'Polen · september',blurb:'Markerne foran hovedstaden. Rydd forsvaret og stød ind i byen.',
+ ground:(i,j,fi,fj)=>{if(fi===10||fi===11)return'road';if(fi<=4&&fj>=26&&fj<=34)return'wheat';if(fi>=18&&fj>=14&&fj<=20)return'plow';if(fi>=17&&fj>=33&&fj<=39)return'wheat';if(fi<=3&&fj>=8&&fj<=14)return'plow';return'grass'},
+ house:HO.pl,trees:sideTrees(0,2.6,3,19,4),tigers:1,guns:1,extra:0,ptanks:2,
+ st:[['FORSVAR','GENNEMBRYD FORSVARET','ØDELÆG BUNKERE OG REDER'],['PANSER','KNUS PANSERVOGNEN','ØDELÆG DEN FJENDTLIGE KAMPVOGN'],['BYEN','INDTAG BYEN','FJENDER']],
+ intro:'WARSZAWA 1939! BRYD FORSVARET OG STØD IND I BYEN. VÆLG ENHED OG TRYK PÅ KORTET.'});
+// Frankrig 1940
+gen({id:5,sortKey:1940.1,k:1,mirror:true,name:'FRANKRIG',year:'1940',sub:'Sedan · maj',blurb:'Panserstød gennem franske marker og hække. Pas på bagholdene.',
+ ground:(i,j,fi,fj)=>{if(fi===10||fi===11)return'road';if(fi>=17&&fj>=26&&fj<=33)return'wheat';if(fi<=4&&fj>=14&&fj<=21)return'wheat';if(fi<=5&&fj>=34&&fj<=39)return'plow';if(fi>=15&&fj>=6&&fj<=10)return'plow';return'grass'},
+ house:HO.fr,hedges:[[0.2,22.6,6.6,23],[14.2,22.6,23.6,23],[0.2,12,0.6,20],[23,12,23.4,20]],trees:sideTrees(1,2.2,3.4,19.6,8),tigers:1,guns:2,extra:0,ptanks:2,
+ st:[['LINJE','BRYD DEN FØRSTE LINJE','ØDELÆG FORSVARET'],['PANSER','KNUS KAMPVOGNEN','ØDELÆG DEN FJENDTLIGE KAMPVOGN'],['LANDSBY','INDTAG LANDSBYEN','FJENDER']],
+ intro:'FRANKRIG 1940! BRYD IGENNEM LINJEN. VÆLG ENHED OG TRYK PÅ KORTET.'});
+// Dunkerque 1940
+gen({id:6,sortKey:1940.2,k:2,name:'DUNKERQUE',year:'1940',sub:'Strandhoved · maj–juni',blurb:'Sand og klitter ved Kanalen. Hold linjen og slå den tyske kile tilbage.',
+ ground:(i,j,fi,fj)=>{if(fj>=33)return j>=40?'wet':'sand';if(fi===10||fi===11)return'road';if(fj>=22)return hash(fi,fj,2)>.35?'sand':'grass';return'grass'},
+ house:HO.ru2,trees:sideTrees(1,3.4,3,19.6,12),hhog:[[7,36],[10,36.6],[13.4,36.2]],tigers:1,guns:2,extra:0,ptanks:3,
+ st:[['KLITTER','RYD KLITTERNE','ØDELÆG REDER OG BUNKERE'],['PANSER','KNUS PANSERNE','ØDELÆG BEGGE KAMPVOGNE'],['BYEN','RYD HAVNEBYEN','FJENDER']],
+ intro:'DUNKERQUE 1940! DET ER OS ELLER DEM. VÆLG ENHED OG TRYK PÅ KORTET.'});
+// Moskva 1941
+gen({id:7,sortKey:1941,k:3,mirror:true,name:'MOSKVA',year:'1941',sub:'Vinteroffensiv · december',blurb:'Bidende kulde foran Moskva. Skoven gemmer baghold, og tyske panser holder byen.',
+ ground:(i,j,fi,fj)=>{if(fi===10||fi===11)return'snowroad';return'snow'},post:snowFall,
+ house:HO.sn,trees:FOR.map(t=>[t[0],t[1],'f']),tigers:2,guns:1,extra:0,ptanks:4,
+ st:[['SKOV','RYD SKOVEN','ØDELÆG FJENDEN I SKOVBRYNET'],['PANSER','KNUS PANSERNE','ØDELÆG BEGGE KAMPVOGNE'],['BYEN','BEFRI LANDSBYEN','FJENDER']],
+ intro:'MOSKVA 1941! SNESTORM OG BAGHOLD I SKOVEN. VÆLG ENHED OG TRYK PÅ KORTET.'});
+// Stalingrad 1942
+gen({id:8,sortKey:1942.5,k:4,name:'STALINGRAD',year:'1942',sub:'Byen i ruiner · november',blurb:'Hus for hus i en smadret by. Mange skyttereder og tre panser.',
+ ground:(i,j,fi,fj)=>{if(fi===10||fi===11)return'road';if(fj>=20&&fj<=21)return'road';return hash(fi,fj,5)>.55?'sand':'rock'},
+ house:HO.ru,walls:cityWalls(6,12),tigers:2,guns:2,extra:1,ptanks:4,
+ st:[['KVARTER','RYD KVARTERET','ØDELÆG FORSVARERNE I RUINERNE'],['PANSER','KNUS PANSERNE','ØDELÆG BEGGE KAMPVOGNE'],['BYEN','INDTAG BYCENTRUM','FJENDER']],hhog:[[9,34],[12.4,34.4],[11,31]],
+ intro:'STALINGRAD 1942! KAMP FRA HUS TIL HUS. VÆLG ENHED OG TRYK PÅ KORTET.'});
+// Kursk 1943
+gen({id:9,sortKey:1943,k:5,mirror:true,name:'KURSK',year:'1943',sub:'Panserslag · juli',blurb:'Minefelter og panserstillinger på stepperne. Tre Tigere venter bag minerne.',
+ ground:(i,j,fi,fj)=>{if(fi===10||fi===11)return'road';if(fi<=5&&fj>=14&&fj<=24)return'wheat';if(fi>=16&&fj>=10&&fj<=20)return'wheat';return hash(fi,fj,9)>.8?'plow':'grass'},
+ mines:true,lane:'road',house:HO.pl,trees:sideTrees(0,3,3.2,19.6,16),tigers:2,guns:2,extra:0,ptanks:4,
+ st:[['STILLING','BRYD DEN FORSTE STILLING','ØDELÆG FORSVARET BAG MINERNE'],['PANSER','KNUS TIGERNE','ØDELÆG BEGGE TIGER-KAMPVOGNE'],['BYEN','INDTAG LANDSBYEN','FJENDER']],
+ intro:'KURSK 1943! MINEFELT FORAN, TIGERE BAG. KØR GENNEM DE TRE VEJE.'});
+// Berlin 1945
+gen({id:10,sortKey:1945,k:6,name:'BERLIN',year:'1945',sub:'Rigsdagen · april–maj',blurb:'Sidste slag i den brændende by. Barrikader, panser og et stærkt forsvar om Rigsdagen.',
+ ground:(i,j,fi,fj)=>{if(fi===10||fi===11)return'road';if(fj===20||fj===21||fj===30)return'road';return hash(fi,fj,3)>.5?'rock':'sand'},
+ house:HO.ru2,walls:cityWalls(9,14),tigers:3,guns:2,extra:1,ptanks:5,hhog:[[8,34],[13,34.4],[10.6,29.8],[7,22],[15,22]],
+ st:[['BARRIKADER','BRYD BARRIKADERNE','ØDELÆG FORSVARET I GADERNE'],['PANSER','KNUS TIGERNE','ØDELÆG ALLE TRE KAMPVOGNE'],['KVARTER','RYD REGERINGSKVARTERET','FJENDER']],
+ intro:'BERLIN 1945! SIDSTE SLAG. VÆLG ENHED OG TRYK PÅ KORTET.'});
+LEVELS[0].sortKey=1944.4;LEVELS[1].sortKey=1942;LEVELS[2].sortKey=1944.9;
+LEVELS.sort((a,b)=>a.sortKey-b.sortKey);
+
 // ---------- HUD, input og løkke ----------
 const W_=document.getElementById('w');
 const FONT="font-family:'Courier New',Courier,monospace;font-weight:700;";
@@ -1231,8 +1322,8 @@ W_.addEventListener('pointerdown',onDown);W_.addEventListener('pointermove',onMo
 W_.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{const k=+e.key;if(k>=1&&k<=6)slotTap(k-1);if(e.key==='a')tap(270,800);if(e.key==='s')tap(340,800)});
 // ---------- slutskærm ----------
-function bestKey(){return 'frontlinjen_best_'+LVI+'_'+DIFFI}
-function getBest(l,d){try{return +localStorage.getItem('frontlinjen_best_'+l+'_'+d)||0}catch(_){return 0}}
+function bestKey(){return 'frontlinjen_best_'+LV.id+'_'+DIFFI}
+function getBest(l,d){try{return +localStorage.getItem('frontlinjen_best_'+LEVELS[l].id+'_'+d)||0}catch(_){return 0}}
 function setBest(v){try{if(v>getBest(LVI,DIFFI))localStorage.setItem(bestKey(),v)}catch(_){}}
 function showEnd(){const win=G.over==='win';const m=Math.floor(G.t/60),s=Math.floor(G.t%60);const timeB=Math.max(0,Math.round(3000-G.t*3*(1/DIFF.sm)));
  if(win)G.score+=Math.round((timeB+Math.max(0,(9-G.lost))*100)*DIFF.sm);
@@ -1257,15 +1348,16 @@ function showMenu(){G.paused=true;G.started=false;if(menuEl)menuEl.remove();
  el(`left:20px;top:122px;font-size:12px;color:#8cc8ff`,'VÆLG SVÆRHEDSGRAD',0,m);
  const dd=[];DIFFS.forEach((d,k)=>{const b=el(`left:${20+k*118}px;top:142px;width:112px;height:34px;line-height:30px;text-align:center;font-size:14px;cursor:pointer;box-sizing:border-box;border:2px solid #5a6a7c;background:#1a2028;color:#c8d0d8`,d.n,0,m);b.onpointerdown=()=>{selDiff=k;upd()};dd.push(b)});
  const dt=el(`left:20px;top:182px;width:350px;font-size:11px;line-height:14px;color:#a8b4c0;white-space:normal;height:30px`,'',0,m);
- el(`left:20px;top:222px;font-size:12px;color:#8cc8ff`,'VÆLG BANE',0,m);
- const cards=[];LEVELS.forEach((L,k)=>{const y=244+k*176;const c=el(`left:20px;top:${y}px;width:350px;height:168px;box-sizing:border-box;border:3px solid #3a424c;background:#161c24;cursor:pointer`,'',0,m);
-  const sv=LV,sg=groundAt;LV=L;groundAt=L.ground;const cv=document.createElement('canvas');cv.width=47;cv.height=33;cv.style.cssText='position:absolute;left:8px;top:8px;width:141px;height:99px;image-rendering:pixelated;border:2px solid #3a9a50;box-sizing:border-box';miniMap(cv,47,33);LV=sv;groundAt=sg;c.appendChild(cv);
-  el(`left:160px;top:8px;font-size:16px;color:#ffe060;line-height:20px`,L.name+'<br><span style="font-size:12px;color:#c8d0d8">'+L.year+'</span>',0,c);
-  el(`left:160px;top:50px;width:180px;font-size:10.5px;line-height:13px;color:#a8b4c0;white-space:normal`,L.sub,0,c);
-  el(`left:10px;top:112px;width:326px;font-size:10.5px;line-height:14px;color:#c8d0d8;white-space:normal`,L.blurb,0,c);
-  const bs=el(`left:10px;top:150px;font-size:10px;color:#7a8a9a`,'',0,c);
-  c.onpointerdown=()=>{selLvl=k;upd()};cards.push([c,bs])});
- const go=el(`left:20px;top:${244+LEVELS.length*176+2}px;width:350px;height:44px;line-height:40px;text-align:center;font-size:18px;background:#2a4a1c;border:3px solid #80c060;color:#fff;cursor:pointer;box-sizing:border-box`,'START ▶',0,m);
+ el(`left:20px;top:216px;font-size:12px;color:#8cc8ff`,'VÆLG BANE',0,m);
+ const lst=el(`left:0;top:236px;width:390px;height:552px;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;-webkit-overflow-scrolling:touch`,'',0,m);
+ const cards=[];LEVELS.forEach((L,k)=>{const y=k*104+4;const c=el(`left:14px;top:${y}px;width:362px;height:98px;box-sizing:border-box;border:3px solid #3a424c;background:#161c24;cursor:pointer`,'',0,lst);
+  const sv=LV,sg=groundAt;LV=L;groundAt=L.ground;const cv=document.createElement('canvas');cv.width=47;cv.height=33;cv.style.cssText='position:absolute;left:6px;top:6px;width:94px;height:66px;image-rendering:pixelated;border:2px solid #3a9a50;box-sizing:border-box';miniMap(cv,47,33);LV=sv;groundAt=sg;c.appendChild(cv);
+  el(`left:108px;top:4px;font-size:14px;color:#ffe060;line-height:17px`,L.name+' <span style="font-size:11px;color:#c8d0d8">'+L.year+'</span>',0,c);
+  el(`left:108px;top:24px;width:240px;font-size:10px;line-height:12px;color:#a8b4c0;white-space:normal;height:48px;overflow:hidden`,L.blurb,0,c);
+  const bs=el(`left:8px;top:74px;font-size:10px;color:#7a8a9a`,'',0,c);
+  c.onclick=()=>{selLvl=k;upd()};cards.push([c,bs])});
+ lst.appendChild(el(`left:0;top:${LEVELS.length*104+4}px;width:1px;height:8px`));
+ const go=el(`left:20px;top:796px;width:350px;height:40px;line-height:36px;text-align:center;font-size:18px;background:#2a4a1c;border:3px solid #80c060;color:#fff;cursor:pointer;box-sizing:border-box`,'START ▶',0,m);
  go.onpointerdown=()=>{m.remove();menuEl=null;startGame(selLvl,selDiff)};
  function upd(){dd.forEach((b,k)=>{const on=k===selDiff;b.style.background=on?DIFFS[k].col:'#1a2028';b.style.color=on?'#0a0e12':'#c8d0d8'});dt.textContent=DIFFS[selDiff].tx;
   cards.forEach(([c,bs],k)=>{c.style.borderColor=k===selLvl?'#ffe060':'#3a424c';const b=getBest(k,selDiff);bs.textContent='REKORD ('+DIFFS[selDiff].n+'): '+(b?String(b).padStart(6,'0'):'—')})}

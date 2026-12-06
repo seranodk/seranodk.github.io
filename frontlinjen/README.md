@@ -3,6 +3,11 @@ Taktisk action fra Anden Verdenskrig i skråperspektiv, inspireret af Desert Str
 
 **Spil:** https://seranodk.github.io/frontlinjen/
 
+## Version 1.2
+- 7 nye baner: Warszawa 1939, Frankrig 1940, Dunkerque 1940, Moskva 1941, Stalingrad 1942, Kursk 1943 og Berlin 1945 (nu 10 baner i tidsorden)
+- Banelisten i menuen kan rulles op og ned
+- Svær er justeret
+
 ## Version 1.1
 - Alle enheder, også kampvogne, kan nu indtage flaget og vinde banen
 
