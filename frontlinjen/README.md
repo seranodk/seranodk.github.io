@@ -3,6 +3,10 @@ Taktisk action fra Anden Verdenskrig i skråperspektiv, inspireret af Desert Str
 
 **Spil:** https://seranodk.github.io/frontlinjen/
 
+## Version 1.8
+- Lys og stemning pr. bane (morgentåge i Normandiet, ørkensol i El Alamein, skumring i Ardennerne osv.), som skifter blødt, mens banen skrider frem. Brande og eksplosioner kaster varmt lys
+- Kampvogne: tårnet drejer blødt mod målet, mundingsflammen lyser op omgivelserne, og ødelagte kampvogne eksploderer i flere trin, mens tårnet flyver af og lander ved siden af vraget
+
 ## Version 1.7
 - Kampvogne kører nu kun et hul (ca. to felter) i hegn, mure og pigtråd i stedet for at fjerne hele stykket
 
