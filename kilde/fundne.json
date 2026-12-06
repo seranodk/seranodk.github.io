@@ -345,12 +345,12 @@
       "filer": [
         [
           "index.html",
-          77265
+          110713
         ]
       ],
-      "sha": "aa77abe97a4c937b6059a8f049d81fac874bfe1c"
+      "sha": "fc0fb458d56b96e52be39fff6d1ad1421648691a"
     },
-    "version": "0.7"
+    "version": "1.10.1"
   },
   "tetris": {
     "beskrivelse": "Komplet Tetris-klon til browser og mobil – optimeret til iPhone 15 (portræt, safe-area, ingen zoom/scroll).",
