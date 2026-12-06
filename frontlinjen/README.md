@@ -3,6 +3,9 @@ Taktisk action fra Anden Verdenskrig i skråperspektiv, inspireret af Desert Str
 
 **Spil:** https://seranodk.github.io/frontlinjen/
 
+## Version 2.1
+- El Alamein er nu helt åben ørken uden veje, miner eller korridorer: fire stillinger spredt ud over banen (sydvest, øst, nordvest, nordøst), som kan tages i valgfri rækkefølge
+
 ## Version 2.0
 - Test af mere åbne baner: Stalingrad og El Alamein er bygget om med tre ruter og tre stillinger, der kan tages i valgfri rækkefølge. Hver stilling giver en belønning (Sherman, heling eller rifler), og fjenden sender forstærkning, når du nærmer dig en stilling
 
