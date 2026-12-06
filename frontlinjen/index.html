@@ -2,13 +2,13 @@
 <meta name="spil:navn" content="Frontlinjen"><meta name="spil:genre" content="Strategi">
 <meta name="description" content="Taktisk WWII-action ovenfra i skråperspektiv. Led riflere, MG, bazooka, snigskytte, mørtér og Sherman-kampvogne gennem Normandiet 1944, El Alamein 1942 og Ardennerne 1944. Tre sværhedsgrader.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Frontlinjen v1.0</title><style>
+<title>Frontlinjen v1.1</title><style>
 *{margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}html,body{width:100%;height:100%;overflow:hidden;background:#000;touch-action:none}
 #w{position:absolute;width:390px;height:844px;touch-action:none}
 canvas#c{position:absolute;left:0;top:0;width:390px;height:843px;image-rendering:pixelated}
 </style></head><body><div id="w"><canvas id="c" width="390" height="843"></canvas></div>
 <script>
-const VERSION='v1.0';
+const VERSION='v1.1';
 let TIME=+(new URLSearchParams(location.search).get('t')||0);
 const SW=260,SH=562,K=1.5,DW=390,DH=843;
 const cv=document.getElementById('c');const ctx=cv.getContext('2d');const idt=ctx.createImageData(DW,DH);const buf=new Uint32Array(idt.data.buffer);
@@ -919,14 +919,14 @@ function updBoats(dt){for(const b of BOATS){
   else if(b.state==='out'){b.j+=3.0*dt;if(b.j>49)b.state='gone'}}}
 function checkObjectives(){const E=U.filter(u=>u.side==='E');
  LV.stages.forEach((st,k)=>{if(G.obj[k])return;const set=E.filter(st.pred);if(set.length&&set.every(u=>u.dead)){G.obj[k]=1;G.score+=Math.round((k===0?500:k===1?600:800)*DIFF.sm);st.then()}});
- const hq=U.find(u=>u.kind==='hq');if(!G.hqMsg&&hq.dead){G.hqMsg=1;toast('HQ ØDELAGT! SEND FODFOLK TIL FLAGET OG HOLD DET',4.5)}
- const fl=LV.flag;const mine=hq.dead&&U.some(u=>u.side==='A'&&!u.dead&&u.cls==='inf'&&Math.hypot(u.i-fl[0],u.j-fl[1])<3.2);const foes=U.some(u=>u.side==='E'&&!u.dead&&u.cls==='inf'&&Math.hypot(u.i-fl[0],u.j-fl[1])<3.2);
+ const hq=U.find(u=>u.kind==='hq');if(!G.hqMsg&&hq.dead){G.hqMsg=1;toast('HQ ØDELAGT! SEND ENHEDER TIL FLAGET OG HOLD DET',4.5)}
+ const fl=LV.flag;const mine=hq.dead&&U.some(u=>u.side==='A'&&!u.dead&&u.state!=='boat'&&Math.hypot(u.i-fl[0],u.j-fl[1])<3.2);const foes=U.some(u=>u.side==='E'&&!u.dead&&u.cls==='inf'&&Math.hypot(u.i-fl[0],u.j-fl[1])<3.2);
  return{mine,foes}}
 function spawnTankBoat(){const b={i:11.2,j:46,tj:38.2,state:'in',units:[],dropT:0,deployed:0,tank:1};const t1=mk('tank','A',9.8,b.j,{state:'boat',boat:b,ang:-Math.PI/2,ta:-Math.PI/2}),t2=mk('tank','A',12.6,b.j,{state:'boat',boat:b,ang:-Math.PI/2,ta:-Math.PI/2});b.units=[t1,t2];BOATS.push(b);G.tankPhase=1}
 function goal(){const E=U.filter(u=>u.side==='E'&&!u.dead),o=G.obj;const N=LV.stages.length+1;const n=(a)=>a.length+(a.length===1?' FJENDE':' FJENDER')+' TILBAGE';
  for(let k=0;k<LV.stages.length;k++){if(!o[k]){const st=LV.stages[k];const t=E.filter(st.pred);return{k:(k+1)+'/'+N,txt:st.txt,sub:st.sub(n(t)),t}}}
  const hq=U.find(u=>u.kind==='hq');if(!hq.dead)return{k:N+'/'+N,txt:'ØDELÆG FJENDENS HQ',sub:'HQ-BUNKEREN I NORD – BRUG BAZOOKA, MØRTER OG TANKS',t:[hq]};
- return{k:N+'/'+N,txt:'INDTAG FLAGET',sub:'HOLD FODFOLK VED DET RØDE FLAG I CIRKLEN',t:[],pt:LV.flag}}
+ return{k:N+'/'+N,txt:'INDTAG FLAGET',sub:'HOLD ENHEDER VED DET RØDE FLAG I CIRKLEN',t:[],pt:LV.flag}}
 function toast(t,s=3){G.toast={t,until:G.t+s};const e=document.getElementById('toast');if(e){e.textContent=t;e.style.opacity=1;clearTimeout(toast._h);toast._h=setTimeout(()=>{e.style.opacity=0},s*1000)}}
 function update(dt){
  G.t+=dt;TIME=G.t;

@@ -3,6 +3,9 @@ Taktisk action fra Anden Verdenskrig i skråperspektiv, inspireret af Desert Str
 
 **Spil:** https://seranodk.github.io/frontlinjen/
 
+## Version 1.1
+- Alle enheder, også kampvogne, kan nu indtage flaget og vinde banen
+
 ## Version 1.0
 - Tre baner: Normandiet 1944, El Alamein 1942 (ørken og minefelt) og Ardennerne 1944 (sne og skov)
 - Tre sværhedsgrader: Nem, Middel og Svær, med egne rekorder pr. bane og grad
