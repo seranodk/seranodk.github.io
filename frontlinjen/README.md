@@ -3,6 +3,10 @@ Taktisk action fra Anden Verdenskrig i skråperspektiv, inspireret af Desert Str
 
 **Spil:** https://seranodk.github.io/frontlinjen/
 
+## Version 1.4
+- Ingen automatisk nedtælling: banen starter først, når du selv trykker START KAMP. Indtil da er der fred, og du kan stille enhederne op
+- Kampvogne kører ikke ind i bygninger, men kører hen over hegn, mure, pigtråd og telte og ødelægger dem
+
 ## Version 1.3
 - Hver bane starter med en regrupperingstid (20-30 sek.) uden kamp, hvor du kan flytte dine enheder. Tryk START KAMP for at springe den over
 - Ny indstilling i menuen: VÆLG SELV HOLD. Du får lige så mange point som standardholdet er værd og fordeler dem selv på riflere, MG, bazooka, snigskytter, mørtere og Shermans
