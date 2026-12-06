@@ -2,13 +2,13 @@
 <meta name="spil:navn" content="Frontlinjen"><meta name="spil:genre" content="Strategi">
 <meta name="description" content="Taktisk WWII-action ovenfra i skråperspektiv. Led riflere, MG, bazooka, snigskytte, mørtér og Sherman-kampvogne gennem ti baner fra Anden Verdenskrig. Tre sværhedsgrader.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Frontlinjen v1.8</title><style>
+<title>Frontlinjen v1.9</title><style>
 *{margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}html,body{width:100%;height:100%;overflow:hidden;background:#000;touch-action:none}
 #w{position:absolute;width:390px;height:844px;touch-action:none}
 canvas#c{position:absolute;left:0;top:0;width:390px;height:843px;image-rendering:pixelated}
 </style></head><body><div id="w"><canvas id="c" width="390" height="843"></canvas></div>
 <script>
-const VERSION='v1.8';
+const VERSION='v1.9';
 let TIME=+(new URLSearchParams(location.search).get('t')||0);
 const SW=260,SH=562,K=1.5,DW=390,DH=843;
 const cv=document.getElementById('c');const ctx=cv.getContext('2d');const idt=ctx.createImageData(DW,DH);const buf=new Uint32Array(idt.data.buffer);
@@ -871,7 +871,7 @@ function kill(u){u.dead=true;u.hp=0;u.path=[];u.order=null;u.sel=false;
  else expl(u.i,u.j,7,4)}
 function splashDmg(i,j,w,sp,side,direct){for(const t of U){if(t.dead||t.state==='boat')continue;const d=Math.hypot(t.i-i,t.j-j);if(d>sp+(t.rect?.8:0))continue;let f=d<.6||t===direct?1:Math.max(.25,1-d/(sp+.8)*.7);let dm=(w.dmg[t.cls]||0)*f*(side==='E'?DIFF.edmg:1);if(t.side===side)dm*=.4;if(t.cls==='inf'&&!t.st)dm*=1;hurt(t,dm)}}
 function shoot(u,w,t){w.cd=w.cd0*(.9+Math.random()*.2);w.lastFire=G.t;if(w.max)w.ammo--;u.fireT=G.t;if(w.main||w.t==='shell'||w.t==='rocket'||w.t==='mortar')u.mainT=G.t;
- const dx=t.i-u.i,dy=t.j-u.j;if(Math.abs(dx-dy)>.01)u.face=(dx-dy)>0?1:-1;if(u.cls==='arm'){u.taT=Math.atan2(dy,dx);if(u.taT0===undefined)u.ta=u.taT}else u.ta=Math.atan2(dy,dx);if(u.cls==='arm'&&w.main){const c=Math.cos(u.taT),sn=Math.sin(u.taT);FX.push({k:'glow',i:u.i+c*.9,j:u.j+sn*.9,t0:G.t,dur:.18})}
+ const dx=t.i-u.i,dy=t.j-u.j;if(Math.abs(dx-dy)>.01)u.face=(dx-dy)>0?1:-1;u.ta=Math.atan2(dy,dx);if(u.cls==='arm'&&w.main){const c=Math.cos(u.ta),sn=Math.sin(u.ta);FX.push({k:'glow',i:u.i+c*.9,j:u.j+sn*.9,t0:G.t,dur:.18})}
  const d=Math.hypot(dx,dy)||.01;const zu=ZH[u.cls]||9,zt=ZH[t.cls]||9;
  if(w.t==='bullet'){const acc=w.acc*(u.side==='E'?DIFF.eacc:1)*(1-.45*d/w.r);const hit=Math.random()<acc;const sx=hit?0:(Math.random()-.5)*1.2,sy=hit?0:(Math.random()-.5)*1.2;
   tracerFx([u.i+dx/d*.4,u.j+dy/d*.4,zu],[t.i+sx,t.j+sy,zt],w.snipe?'#fff6c0':'#ffe860',w.snipe?.16:.1);
@@ -911,7 +911,7 @@ function crush(u){let hit=0;const cx=u.i,cy=u.j,R=.8,G=.9;
    WIRES.splice(k,1,...out);hit=1}}
  if(hit){hitFx(cx,cy,8);buildNav()}}
 function trackMark(u,dt){u.trD=(u.trD||0)+u.spd*dt;if(u.trD>.32){u.trD=0;const c=Math.cos(u.ang),sn=Math.sin(u.ang);for(const sg of [-1,1])TRACKS.push({i:u.i-c*.5-sn*.24*sg,j:u.j-sn*.5+c*.24*sg,t0:G.t});if(TRACKS.length>420)TRACKS.splice(0,40)}}
-function updUnit(u,dt){if(u.dead||u.state==='boat')return;if(u.cls==='arm'&&u.taT!==undefined&&!u.st){u.taT0=1;let df=u.taT-u.ta;while(df>Math.PI)df-=2*Math.PI;while(df<-Math.PI)df+=2*Math.PI;u.ta+=Math.max(-3.4*dt,Math.min(3.4*dt,df))}if(u.cls==='arm'&&u.moving&&!u.st){crush(u);if(LV.id!==undefined)trackMark(u,dt)}if(u.side==='A'&&u.hp<u.max&&G.t-u.hurtT>5)u.hp=Math.min(u.max,u.hp+u.max*.03*DIFF.heal*dt);
+function updUnit(u,dt){if(u.dead||u.state==='boat')return;if(u.cls==='arm'&&u.moving&&!u.st){crush(u);if(LV.id!==undefined)trackMark(u,dt)}if(u.side==='A'&&u.hp<u.max&&G.t-u.hurtT>5)u.hp=Math.min(u.max,u.hp+u.max*.03*DIFF.heal*dt);
  const bad=u.cls==='arm';u.angDiff=0;
  for(const w of u.w){w.cd=Math.max(0,w.cd-dt);if(G.prep>0)w.cd=Math.max(w.cd,.5);if(w.max&&u.side==='A'&&G.t-w.lastFire>6&&w.ammo<w.max){w.reg+=dt*DIFF.regen;if(w.reg>8){w.reg=0;w.ammo++}}}
  // fjende-AI
