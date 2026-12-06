@@ -2,13 +2,13 @@
 <meta name="spil:navn" content="Frontlinjen"><meta name="spil:genre" content="Strategi">
 <meta name="description" content="Taktisk WWII-action ovenfra i skråperspektiv. Led riflere, MG, bazooka, snigskytte, mørtér og Sherman-kampvogne gennem ti baner fra Anden Verdenskrig. Tre sværhedsgrader.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Frontlinjen v1.4</title><style>
+<title>Frontlinjen v1.5</title><style>
 *{margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}html,body{width:100%;height:100%;overflow:hidden;background:#000;touch-action:none}
 #w{position:absolute;width:390px;height:844px;touch-action:none}
 canvas#c{position:absolute;left:0;top:0;width:390px;height:843px;image-rendering:pixelated}
 </style></head><body><div id="w"><canvas id="c" width="390" height="843"></canvas></div>
 <script>
-const VERSION='v1.4';
+const VERSION='v1.5';
 let TIME=+(new URLSearchParams(location.search).get('t')||0);
 const SW=260,SH=562,K=1.5,DW=390,DH=843;
 const cv=document.getElementById('c');const ctx=cv.getContext('2d');const idt=ctx.createImageData(DW,DH);const buf=new Uint32Array(idt.data.buffer);
@@ -878,9 +878,10 @@ function shoot(u,w,t){w.cd=w.cd0*(.9+Math.random()*.2);w.lastFire=G.t;if(w.max)w
   if(w.t==='shell')puff(u.i+dx/d*1.6,u.j+dy/d*1.6,14,u.face,5,.9)}}
 // ---------- ordrer ----------
 function ping(i,j,col){FX.push({k:'ping',i,j,col,t0:G.t,dur:.7})}
-function orderMove(list,ti,tj){ping(ti,tj,'#60b8ff');const offs=[[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1],[2,0],[-2,0]];
+function startBattle(){if(G.prep>0){G.prep=0;toast('KAMPEN BEGYNDER!',2.5)}}
+function orderMove(list,ti,tj){startBattle();ping(ti,tj,'#60b8ff');const offs=[[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1],[2,0],[-2,0]];
  list.forEach((u,k)=>{const o=offs[k%offs.length];const g=NF(u,ti+o[0]*.9,tj+o[1]*.9);u.order={type:'move'};u.path=AS(u,[u.i,u.j],g);u.goal=g;u.rt=0})}
-function orderAttack(list,t){ping(t.i,t.j,'#ff3030');G.lastOrder={t:DEF[t.kind].n,until:G.t+2.2};list.forEach(u=>{u.order={type:'attack',t};u.path=[];u.rt=0})}
+function orderAttack(list,t){startBattle();ping(t.i,t.j,'#ff3030');G.lastOrder={t:DEF[t.kind].n,until:G.t+2.2};list.forEach(u=>{u.order={type:'attack',t};u.path=[];u.rt=0})}
 function selected(){return U.filter(u=>u.sel&&!u.dead)}
 function select(list,add=false){if(!add)U.forEach(u=>u.sel=false);list.forEach(u=>u.sel=true)}
 // ---------- opdatering ----------
@@ -1270,7 +1271,7 @@ function buildHud(){
  H.arrow=el('left:0;top:0;width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:22px solid #ffd830;display:none;z-index:6;pointer-events:none;filter:drop-shadow(0 0 2px #000)');
  H.ord=el(`left:20px;top:114px;width:350px;text-align:center;${FONT}font-size:13px;line-height:16px;color:#ff6a50;text-shadow:2px 2px 0 #000;z-index:6;pointer-events:none;display:none`);
  H.toast=el(`left:20px;top:140px;width:350px;text-align:center;${FONT}font-size:14px;line-height:18px;color:#ffe060;text-shadow:2px 2px 0 #000;opacity:0;transition:opacity .4s;z-index:6;pointer-events:none;`,'','toast');
- H.prepB=el(`left:50px;top:186px;width:290px;height:28px;line-height:24px;text-align:center;background:#2a4a1c;border:2px solid #80c060;color:#fff;${FONT}font-size:12px;box-sizing:border-box;z-index:7;cursor:pointer;display:none`);
+ H.prepB=el(`left:20px;top:186px;width:350px;height:26px;line-height:22px;text-align:center;background:rgba(10,14,20,.78);border:2px solid #5a6a7c;color:#fff;${FONT}font-size:12px;box-sizing:border-box;z-index:7;pointer-events:none;display:none`);
  H.cap=el('left:95px;top:236px;width:200px;height:18px;background:#05070a;border:2px solid #3a424c;display:none;z-index:6;pointer-events:none');H.capIn=el('left:2px;top:2px;width:0;height:10px;background:#4090e0;box-shadow:inset 0 2px 0 rgba(255,255,255,.45)','',0,H.cap);
  H.capT=el(`left:95px;top:218px;width:200px;text-align:center;${FONT}font-size:13px;color:#8cc8ff;text-shadow:2px 2px 0 #000;display:none;z-index:6;pointer-events:none`,'INDTAGER HQ');
  H.slots=[];UN.forEach((u,k)=>{const x=(5+k*42)*1.5;
@@ -1290,7 +1291,7 @@ function updHud(){
  else{H.name.textContent='INGEN VALGT';bar(H.hp,0);bar(H.am,0)}
  H.score.textContent=String(G.score).padStart(6,'0');const tot=U.filter(u=>u.side==='A').length;H.units.textContent='ENH '+A.length+'/'+tot;
  const cnt=UNK.map(k=>U.filter(u=>u.side==='A'&&u.kind===k&&!u.dead).length);H.slots.forEach((e,k)=>{e.textContent='x'+cnt[k];e.style.color=cnt[k]?'#fff':'#666'});
- if(G.prep>0&&!G.over){H.prepB.style.display='block';H.prepB.textContent='TRYK HER NÅR DU ER KLAR: START KAMP'}else H.prepB.style.display='none';
+ if(G.prep>0&&!G.over){H.prepB.style.display='block';H.prepB.textContent='FRED · FLYT ENHEDERNE FREM FOR AT STARTE KAMPEN'}else H.prepB.style.display='none';
  const gl=goal();H.g1.textContent='MÅL '+gl.k+':  '+gl.txt;H.g2.textContent=gl.sub+'\nVIND: ØDELÆG HQ I NORD OG INDTAG FLAGET'.slice(0,0);H.g2.textContent=gl.sub;
  if(G.lastOrder&&G.t<G.lastOrder.until){H.ord.style.display='block';H.ord.textContent='▶ ANGRIB: '+G.lastOrder.t}else H.ord.style.display='none';
  // pil mod maal
@@ -1328,7 +1329,6 @@ function slotTap(k){const kind=UNK[k];const list=U.filter(u=>u.side==='A'&&u.kin
  else{const cur=list.findIndex(u=>u.sel);const nx=list[(cur+1)%list.length];select([nx]);G.camGo={i:nx.i,j:nx.j+1.5}}
  G.lastSlot=k;G.lastSlotT=now}
 function tap(x,y){
- if(G.prep>0&&x>=50&&x<=340&&y>=186&&y<=214){G.prep=.01;return}
  if(y>=700&&y<790){const k=Math.floor((x/1.5-5)/42);if(k>=0&&k<6&&((x/1.5-5)%42)<40)slotTap(k);return}
  if(y>=790&&y<=822){if(x>=194&&x<256){if(!G.over)showMenu();return}if(x>=260&&x<=322){select(alive('A').filter(u=>u.state==='ready'))}else if(x>=326){selected().forEach(u=>{u.order=null;u.path=[]})}return}
  if(y<74){if(x>=290&&x<=384&&y<72){const rx=(x-292)/94*47,ry=(y-7)/66*33;const i=(rx-3)/40*24,j=(ry-3)/27*45;G.camGo={i:Math.max(3,Math.min(21,i)),j:Math.max(3,Math.min(39,j))}}return}

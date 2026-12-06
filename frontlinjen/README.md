@@ -3,6 +3,9 @@ Taktisk action fra Anden Verdenskrig i skråperspektiv, inspireret af Desert Str
 
 **Spil:** https://seranodk.github.io/frontlinjen/
 
+## Version 1.5
+- Ingen knap til at starte kampen: der er fred, indtil du selv flytter enhederne frem eller giver en angrebsordre
+
 ## Version 1.4
 - Ingen automatisk nedtælling: banen starter først, når du selv trykker START KAMP. Indtil da er der fred, og du kan stille enhederne op
 - Kampvogne kører ikke ind i bygninger, men kører hen over hegn, mure, pigtråd og telte og ødelægger dem
