@@ -3,6 +3,11 @@ Taktisk action fra Anden Verdenskrig i skråperspektiv, inspireret af Desert Str
 
 **Spil:** https://seranodk.github.io/frontlinjen/
 
+## Version 1.6
+- Kampvogne knuser hegn, mure, pigtråd og telte med flyvende splinter og efterlader sporstriber og rester i jorden
+- Soldater reagerer: de hopper ved træf, går på knæ og i mave under beskydning, kravler mod dækning når de er såret, og falder dramatisk. Bazooka giver blus og røgfane bagud
+- Huse tager skade i trin: huller, brand og til sidst sammenstyrtet ruin med murbrokker
+
 ## Version 1.5
 - Ingen knap til at starte kampen: der er fred, indtil du selv flytter enhederne frem eller giver en angrebsordre
 
