@@ -3,6 +3,9 @@ Taktisk action fra Anden Verdenskrig i skråperspektiv, inspireret af Desert Str
 
 **Spil:** https://seranodk.github.io/frontlinjen/
 
+## Version 1.7
+- Kampvogne kører nu kun et hul (ca. to felter) i hegn, mure og pigtråd i stedet for at fjerne hele stykket
+
 ## Version 1.6
 - Kampvogne knuser hegn, mure, pigtråd og telte med flyvende splinter og efterlader sporstriber og rester i jorden
 - Soldater reagerer: de hopper ved træf, går på knæ og i mave under beskydning, kravler mod dækning når de er såret, og falder dramatisk. Bazooka giver blus og røgfane bagud

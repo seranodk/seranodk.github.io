@@ -2,13 +2,13 @@
 <meta name="spil:navn" content="Frontlinjen"><meta name="spil:genre" content="Strategi">
 <meta name="description" content="Taktisk WWII-action ovenfra i skråperspektiv. Led riflere, MG, bazooka, snigskytte, mørtér og Sherman-kampvogne gennem ti baner fra Anden Verdenskrig. Tre sværhedsgrader.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Frontlinjen v1.6</title><style>
+<title>Frontlinjen v1.7</title><style>
 *{margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}html,body{width:100%;height:100%;overflow:hidden;background:#000;touch-action:none}
 #w{position:absolute;width:390px;height:844px;touch-action:none}
 canvas#c{position:absolute;left:0;top:0;width:390px;height:843px;image-rendering:pixelated}
 </style></head><body><div id="w"><canvas id="c" width="390" height="843"></canvas></div>
 <script>
-const VERSION='v1.6';
+const VERSION='v1.7';
 let TIME=+(new URLSearchParams(location.search).get('t')||0);
 const SW=260,SH=562,K=1.5,DW=390,DH=843;
 const cv=document.getElementById('c');const ctx=cv.getContext('2d');const idt=ctx.createImageData(DW,DH);const buf=new Uint32Array(idt.data.buffer);
@@ -895,11 +895,20 @@ function moveStep(u,dt){if(!u.path.length){u.moving=false;return}
  while(rem>0&&u.path.length){const p=u.path[0],dx=p[0]-u.i,dy=p[1]-u.j,d=Math.hypot(dx,dy);if(d<=rem){u.i=p[0];u.j=p[1];rem-=d;u.path.shift()}else{u.i+=dx/d*rem;u.j+=dy/d*rem;rem=0}}
  const p=u.path[0];if(p){const a=Math.atan2(p[1]-u.j,p[0]-u.i);if(u.cls==='arm'){let df=a-u.ang;while(df>Math.PI)df-=2*Math.PI;while(df<-Math.PI)df+=2*Math.PI;u.angDiff=Math.abs(df);u.ang+=Math.max(-2.4*dt,Math.min(2.4*dt,df))}
   const dx=p[0]-u.i,dy=p[1]-u.j;if(Math.abs(dx-dy)>.05)u.face=(dx-dy)>0?1:-1}}
-function crush(u){let hit=0;const cx=u.i,cy=u.j,R=.8;
+function gapRect(h,cx,cy,G){const alongI=(h[2]-h[0])>=(h[3]-h[1]);const ax=alongI?0:1;const c=Math.max(h[ax],Math.min(alongI?cx:cy,h[ax+2]));const out=[];
+ if(c-G>h[ax]+.25){const p=h.slice();p[ax+2]=c-G;out.push(p)}
+ if(c+G<h[ax+2]-.25){const p=h.slice();p[ax]=c+G;out.push(p)}
+ return{out,mi:alongI?c:Math.max(h[0],Math.min(cx,h[2])),mj:alongI?Math.max(h[1],Math.min(cy,h[3])):c}}
+function crush(u){let hit=0;const cx=u.i,cy=u.j,R=.8,G=.9;
  const rr=(h)=>cx>h[0]-R&&cx<h[2]+R&&cy>h[1]-R&&cy<h[3]+R;
- for(const [arr,kind] of [[HEDGES,'hedge'],[WALLS,'wall']])for(let k=arr.length-1;k>=0;k--)if(rr(arr[k])){const h=arr[k];const mi=Math.max(h[0],Math.min(cx,h[2])),mj=Math.max(h[1],Math.min(cy,h[3]));debris(mi,mj,kind,18,1.2);puff(mi,mj,5,1,7,.8);decal(mi,mj,kind,1);arr.splice(k,1);hit=1}
+ for(const [arr,kind] of [[HEDGES,'hedge'],[WALLS,'wall']])for(let k=arr.length-1;k>=0;k--)if(rr(arr[k])){const g=gapRect(arr[k],cx,cy,G);debris(g.mi,g.mj,kind,12,.9);puff(g.mi,g.mj,5,1,6,.7);decal(g.mi,g.mj,kind,.6);arr.splice(k,1,...g.out);hit=1}
  for(let k=TENTS.length-1;k>=0;k--){const t=TENTS[k];if(cx>t[0]-R&&cx<t[0]+2+R&&cy>t[1]-R&&cy<t[1]+1.6+R){debris(t[0]+1,t[1]+.8,'tent',22,1.4);puff(t[0]+1,t[1]+.8,6,1,8,.9);decal(t[0]+1,t[1]+.8,'tent',1.3);TENTS.splice(k,1);hit=1}}
- for(let k=WIRES.length-1;k>=0;k--){const w=WIRES[k],n=w[4];let c=-1;for(let q=0;q<=n;q++){const t=q/n;if(Math.hypot(cx-(w[0]+(w[2]-w[0])*t),cy-(w[1]+(w[3]-w[1])*t))<R){c=t;break}}if(c>=0){const mi=w[0]+(w[2]-w[0])*c,mj=w[1]+(w[3]-w[1])*c;debris(mi,mj,'wire',14,1.1);decal(mi,mj,'wire',1);WIRES.splice(k,1);hit=1}}
+ for(let k=WIRES.length-1;k>=0;k--){const w=WIRES[k],n=w[4];let c=-1;for(let q=0;q<=n;q++){const t=q/n;if(Math.hypot(cx-(w[0]+(w[2]-w[0])*t),cy-(w[1]+(w[3]-w[1])*t))<R){c=t;break}}
+  if(c>=0){const L=Math.hypot(w[2]-w[0],w[3]-w[1])||1,gt=G/L,mi=w[0]+(w[2]-w[0])*c,mj=w[1]+(w[3]-w[1])*c;debris(mi,mj,'wire',10,.9);decal(mi,mj,'wire',.8);const out=[];
+   const t0=Math.max(0,c-gt),t1=Math.min(1,c+gt);const pt=(t)=>[w[0]+(w[2]-w[0])*t,w[1]+(w[3]-w[1])*t];
+   if(t0>.08){const a=pt(0),b=pt(t0);out.push([a[0],a[1],b[0],b[1],Math.max(1,Math.round(n*t0))])}
+   if(t1<.92){const a=pt(t1),b=pt(1);out.push([a[0],a[1],b[0],b[1],Math.max(1,Math.round(n*(1-t1)))])}
+   WIRES.splice(k,1,...out);hit=1}}
  if(hit){hitFx(cx,cy,8);buildNav()}}
 function trackMark(u,dt){u.trD=(u.trD||0)+u.spd*dt;if(u.trD>.32){u.trD=0;const c=Math.cos(u.ang),sn=Math.sin(u.ang);for(const sg of [-1,1])TRACKS.push({i:u.i-c*.5-sn*.24*sg,j:u.j-sn*.5+c*.24*sg,t0:G.t});if(TRACKS.length>420)TRACKS.splice(0,40)}}
 function updUnit(u,dt){if(u.dead||u.state==='boat')return;if(u.cls==='arm'&&u.moving&&!u.st){crush(u);if(LV.id!==undefined)trackMark(u,dt)}if(u.side==='A'&&u.hp<u.max&&G.t-u.hurtT>5)u.hp=Math.min(u.max,u.hp+u.max*.03*DIFF.heal*dt);
