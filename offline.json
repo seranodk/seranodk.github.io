@@ -194,7 +194,16 @@
     "https://seranodk.github.io/tarnforsvar/index.html"
    ],
    "bytes": 114983
+  },
+  {
+   "repo": "frontlinjen",
+   "navn": "Frontlinjen",
+   "filer": [
+    "https://seranodk.github.io/frontlinjen/",
+    "https://seranodk.github.io/frontlinjen/index.html"
+   ],
+   "bytes": 183268
   }
  ],
- "id": "20ce7b7997f5"
+ "id": "33eb22bdb28c"
 }
