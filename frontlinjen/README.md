@@ -3,6 +3,11 @@ Taktisk action fra Anden Verdenskrig i skråperspektiv, inspireret af Desert Str
 
 **Spil:** https://seranodk.github.io/frontlinjen/
 
+## Version 2.2
+- Mere taktik: huse blokerer skud helt (enheder flytter sig selv for at finde sigtelinje), mure, hegn, sandsække, kratere, klipper og skyttegrave giver dækning (blåt skjold)
+- Undertrykkelse: MG, snigskytte, granater og mørter får fjenden til at skyde dårligere og gå langsomt (orange bjælke)
+- Klarere roller: bazooka bryder panser, snigskytte skyder gennem dækning på lang afstand, mørter rammer bag dækning men kræver en spotter
+
 ## Version 2.1
 - El Alamein er nu helt åben ørken uden veje, miner eller korridorer: fire stillinger spredt ud over banen (sydvest, øst, nordvest, nordøst), som kan tages i valgfri rækkefølge
 
