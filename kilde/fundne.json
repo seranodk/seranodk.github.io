@@ -256,6 +256,15 @@
     "version": "0.16"
   },
   "billard": {
+    "offline": {
+      "filer": [
+        [
+          "index.html",
+          173844
+        ]
+      ],
+      "sha": "6ba21cf49b18458a9093b9dca11cbc5725fc2799"
+    },
     "version": "0.7"
   },
   "fodboldgolf": {
@@ -273,6 +282,34 @@
     },
     "version": "1.4"
   },
+  "frontlinjen": {
+    "offline": {
+      "filer": [
+        [
+          "apple-touch-icon.png",
+          18841
+        ],
+        [
+          "icon-192.png",
+          19386
+        ],
+        [
+          "icon-512.png",
+          26501
+        ],
+        [
+          "index.html",
+          183268
+        ],
+        [
+          "manifest.webmanifest",
+          447
+        ]
+      ],
+      "sha": "92e118b38b5ea6052e90afd03fbbbe6bd5c19a69"
+    },
+    "version": "2.2"
+  },
   "handbold": {
     "beskrivelse": "Håndboldspil til browser og mobil i top-down-stil, i samme familie som Sensible fodbold og Ishockey.",
     "genre": "Nyt spil",
@@ -289,12 +326,39 @@
     "version": "0.29.0"
   },
   "kutter": {
+    "offline": {
+      "filer": [
+        [
+          "index.html",
+          537481
+        ]
+      ],
+      "sha": "b66f972d5e93d78f83f1293f3c351692f10327f7"
+    },
     "version": "0.3"
   },
   "lufthavn": {
+    "offline": {
+      "filer": [
+        [
+          "index.html",
+          3480877
+        ]
+      ],
+      "sha": "7644af1c7bf99fe41892d948056c2c0a19ed4881"
+    },
     "version": "6.15"
   },
   "lukoeje": {
+    "offline": {
+      "filer": [
+        [
+          "index.html",
+          372844
+        ]
+      ],
+      "sha": "081c0623d507796e3cecb7780ef4dc46b9283fef"
+    },
     "version": "0.1.0"
   },
   "minigolf": {
@@ -329,12 +393,71 @@
     "version": "0.16"
   },
   "monstertrucks": {
+    "offline": {
+      "filer": [
+        [
+          "apple-touch-icon.png",
+          5864
+        ],
+        [
+          "icon-192.png",
+          7553
+        ],
+        [
+          "icon-512.png",
+          19891
+        ],
+        [
+          "index.html",
+          104406
+        ],
+        [
+          "manifest.webmanifest",
+          663
+        ]
+      ],
+      "sha": "3f620dd5d44bd4ab270a850229ec62e711956fd6"
+    },
     "version": "0.8"
   },
   "skyggeleg": {
+    "offline": {
+      "filer": [
+        [
+          "index.html",
+          360289
+        ]
+      ],
+      "sha": "c9a289db3787da26ff8b79d0a694f4259a4e70f4"
+    },
     "version": "0.2.0"
   },
   "speedbaad": {
+    "offline": {
+      "filer": [
+        [
+          "apple-touch-icon.png",
+          21736
+        ],
+        [
+          "icon-192.png",
+          18582
+        ],
+        [
+          "icon-512.png",
+          43586
+        ],
+        [
+          "index.html",
+          55298
+        ],
+        [
+          "manifest.webmanifest",
+          571
+        ]
+      ],
+      "sha": "3e08b0e586a5857500e549cf4b87a9ac1e39cf7e"
+    },
     "version": "0.4.2"
   },
   "tarnforsvar": {

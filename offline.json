@@ -169,6 +169,90 @@
    "bytes": 84448
   },
   {
+   "repo": "billard",
+   "navn": "Billard",
+   "filer": [
+    "https://seranodk.github.io/billard/",
+    "https://seranodk.github.io/billard/index.html"
+   ],
+   "bytes": 173844
+  },
+  {
+   "repo": "kutter",
+   "navn": "Kutter",
+   "filer": [
+    "https://seranodk.github.io/kutter/",
+    "https://seranodk.github.io/kutter/index.html"
+   ],
+   "bytes": 537481
+  },
+  {
+   "repo": "lufthavn",
+   "navn": "Lufthavn",
+   "filer": [
+    "https://seranodk.github.io/lufthavn/",
+    "https://seranodk.github.io/lufthavn/index.html"
+   ],
+   "bytes": 3480877
+  },
+  {
+   "repo": "lukoeje",
+   "navn": "Lukøje",
+   "filer": [
+    "https://seranodk.github.io/lukoeje/",
+    "https://seranodk.github.io/lukoeje/index.html"
+   ],
+   "bytes": 372844
+  },
+  {
+   "repo": "skyggeleg",
+   "navn": "Skyggeleg",
+   "filer": [
+    "https://seranodk.github.io/skyggeleg/",
+    "https://seranodk.github.io/skyggeleg/index.html"
+   ],
+   "bytes": 360289
+  },
+  {
+   "repo": "monstertrucks",
+   "navn": "Monstertrucks",
+   "filer": [
+    "https://seranodk.github.io/monstertrucks/",
+    "https://seranodk.github.io/monstertrucks/apple-touch-icon.png",
+    "https://seranodk.github.io/monstertrucks/icon-192.png",
+    "https://seranodk.github.io/monstertrucks/icon-512.png",
+    "https://seranodk.github.io/monstertrucks/index.html",
+    "https://seranodk.github.io/monstertrucks/manifest.webmanifest"
+   ],
+   "bytes": 138377
+  },
+  {
+   "repo": "speedbaad",
+   "navn": "Speedbåd",
+   "filer": [
+    "https://seranodk.github.io/speedbaad/",
+    "https://seranodk.github.io/speedbaad/apple-touch-icon.png",
+    "https://seranodk.github.io/speedbaad/icon-192.png",
+    "https://seranodk.github.io/speedbaad/icon-512.png",
+    "https://seranodk.github.io/speedbaad/index.html",
+    "https://seranodk.github.io/speedbaad/manifest.webmanifest"
+   ],
+   "bytes": 139773
+  },
+  {
+   "repo": "frontlinjen",
+   "navn": "Frontlinjen",
+   "filer": [
+    "https://seranodk.github.io/frontlinjen/",
+    "https://seranodk.github.io/frontlinjen/apple-touch-icon.png",
+    "https://seranodk.github.io/frontlinjen/icon-192.png",
+    "https://seranodk.github.io/frontlinjen/icon-512.png",
+    "https://seranodk.github.io/frontlinjen/index.html",
+    "https://seranodk.github.io/frontlinjen/manifest.webmanifest"
+   ],
+   "bytes": 248443
+  },
+  {
    "repo": "atlektik",
    "navn": "Atletik",
    "filer": [
@@ -194,16 +278,7 @@
     "https://seranodk.github.io/tarnforsvar/index.html"
    ],
    "bytes": 114983
-  },
-  {
-   "repo": "frontlinjen",
-   "navn": "Frontlinjen",
-   "filer": [
-    "https://seranodk.github.io/frontlinjen/",
-    "https://seranodk.github.io/frontlinjen/index.html"
-   ],
-   "bytes": 183268
   }
  ],
- "id": "33eb22bdb28c"
+ "id": "60f4ee0856da"
 }
