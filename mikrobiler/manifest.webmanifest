@@ -1,0 +1,16 @@
+{
+  "name": "Mikrobiler",
+  "short_name": "Mikrobiler",
+  "description": "Racerspil i miniature à la Micro Machines: både, 4x4, sportsvogne, F1 og buggyer på 25 baner på badeværelset, skrivebordet, i haven og meget mere.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0b0d1a",
+  "theme_color": "#0b0d1a",
+  "lang": "da",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

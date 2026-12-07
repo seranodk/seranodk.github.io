@@ -1,0 +1,16 @@
+# Lyde (CC0, via github.com/S3Electronics/anim-sounds / Freesound)
+- car_engine_2: tbsounddesigns
+- car_engine_1: sound_catcher99
+- motorcycle_1: spenceomatic
+- brake_2: Zerono1
+- car_crash_2: SwiftVector
+- boing_1: pan14
+- water_splash_1: audiosmedia
+- beep_1: AlaskaRobotics
+- car_horn: hsaunier10
+- applause: Sandermotions
+- crowd_cheer: SoundsExciting
+- success_2: HenryRichard
+- fail_trombone_1: kirbydx
+- whoosh_fast: qubodup
+- impact_3, hit_3: se S3Electronics/anim-sounds
