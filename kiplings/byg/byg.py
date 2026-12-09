@@ -18,11 +18,11 @@ def save_log():
 KIP = [[[-965.4,-1596.1],[-966.1,-1592.3],[-966.3,-1590.6],[-966.6,-1588.8],[-968.4,-1578.1],[-971.2,-1562.9],[-975.9,-1545.6],[-984.9,-1523.7],[-996.2,-1502.8],[-1009.7,-1483.2],[-1025.2,-1465.1],[-1042.6,-1448.9],[-1054.4,-1439.9],[-1065.5,-1432.7]],[[-1029.8,-1605.5],[-1030.4,-1601.7],[-1030.6,-1600.0],[-1030.9,-1598.2],[-1032.4,-1588.0],[-1036.6,-1570.0],[-1043.3,-1555.6],[-1052.1,-1542.4],[-1062.4,-1529.8],[-1074.8,-1519.3]],[[-911.3,-1588.1],[-915.1,-1588.7],[-932.0,-1591.1],[-965.4,-1596.1],[-973.3,-1597.2],[-1029.8,-1605.5],[-1053.8,-1609.1],[-1089.9,-1614.6],[-1138.9,-1621.6],[-1162.8,-1625.1],[-1174.3,-1626.8]],[[-1163.7,-1576.0],[-1112.2,-1575.0]],[[-1166.4,-1486.9],[-1130.7,-1486.5],[-1101.1,-1488.0]],[[-1169.0,-1400.8],[-1149.7,-1401.8],[-1130.2,-1403.7],[-1114.2,-1405.9],[-1099.6,-1408.3]],[[-1162.8,-1625.1],[-1163.2,-1619.2],[-1163.9,-1597.2],[-1163.7,-1576.0],[-1165.4,-1536.1],[-1166.4,-1486.9],[-1168.2,-1434.2],[-1169.0,-1400.8],[-1170.1,-1364.4]],[[-1140.7,-1660.9],[-1139.1,-1624.3],[-1138.9,-1621.6]],[[-1140.7,-1660.9],[-1144.0,-1661.3],[-1232.0,-1673.7],[-1238.0,-1675.3],[-1243.1,-1679.1],[-1251.3,-1693.4],[-1253.1,-1699.6],[-1253.7,-1706.4],[-1252.6,-1714.6],[-1250.3,-1720.1],[-1246.4,-1723.9],[-1242.5,-1726.1],[-1238.0,-1726.9],[-1208.8,-1723.9],[-1184.5,-1720.9],[-1153.3,-1715.2],[-1147.9,-1712.6],[-1144.1,-1708.7],[-1142.3,-1704.2],[-1141.6,-1683.1],[-1140.7,-1660.9]],[[-975.9,-1677.2],[-975.9,-1673.5],[-974.2,-1632.4]],[[-1043.0,-1686.3],[-1043.5,-1683.2],[-1053.4,-1611.8],[-1053.8,-1609.1]],[[-956.6,-1674.6],[-975.9,-1677.2],[-1043.0,-1686.3],[-1064.3,-1689.2]]]
 AREA = [[-1084.7,-1735.1],[-1055.4,-1734.2],[-1010.3,-1725.2],[-965.3,-1717.1],[-918.0,-1711.2],[-915.7,-1654.0],[-913.5,-1591.0],[-913.5,-1554.9],[-915.7,-1527.9],[-927.0,-1487.4],[-947.3,-1455.8],[-969.8,-1428.8],[-1001.3,-1401.8],[-1037.4,-1379.3],[-1064.4,-1365.7],[-1091.4,-1362.1],[-1118.5,-1347.7],[-1145.5,-1339.6],[-1190.5,-1339.6],[-1226.6,-1345.5],[-1251.3,-1361.2],[-1257.2,-1379.3],[-1258.1,-1419.8],[-1253.6,-1460.3],[-1241.0,-1509.9],[-1239.2,-1554.9],[-1241.0,-1600.0],[-1249.1,-1622.5],[-1267.1,-1638.3],[-1294.1,-1654.0],[-1312.1,-1672.0],[-1316.6,-1694.6],[-1309.9,-1721.6],[-1294.1,-1748.6],[-1280.6,-1764.4],[-1258.1,-1771.1],[-1222.1,-1773.4],[-1177.0,-1770.2],[-1132.0,-1759.9],[-1100.4,-1746.4]]
 
-def http(url, data=None, timeout=90, tries=3):
+def http(url, data=None, timeout=90, tries=3, headers=None):
     last = None
     for i in range(tries):
         try:
-            req = urllib.request.Request(url, data=data, headers={'User-Agent': UA, 'Accept': '*/*'})
+            req = urllib.request.Request(url, data=data, headers=dict({'User-Agent': UA, 'Accept': '*/*'}, **(headers or {})))
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return r.read()
         except Exception as e:
@@ -227,6 +227,48 @@ def salg(streets):
         if not efter and by: out[k]['g'] = 1   # kun salg fra før huset blev bygget = byggegrund
     return out
 
+
+# ---------- offentlige ejendomsvurderinger (Vurderingsportalen) ----------
+VUR = 'https://api-fs.vurderingsportalen.dk/%s/_search'
+VUR_INDEX = ['properties', 'preliminaryproperties']
+def tal(x):
+    if isinstance(x, (int, float)): return int(x)
+    d = ''.join(ch for ch in str(x or '') if ch.isdigit())
+    return int(d) if d else 0
+def vsearch(idx, body):
+    return json.loads(http(VUR % idx, json.dumps(body).encode(), timeout=60, tries=2, headers={'Content-Type': 'application/json'}))
+def vurderinger(streets):
+    docs = {}   # norm(adresse) -> bedste dokument
+    for idx in VUR_INDEX:
+        try:
+            d = vsearch(idx, {'size': 1, 'track_total_hits': True, 'query': {'term': {'zipcode': 9260}}})
+            h = d.get('hits', {})
+            log('vurdering', idx, 'total:', json.dumps(h.get('total')), 'noegler:', sorted((h.get('hits') or [{}])[0].get('_source', {}).keys()))
+        except Exception as e:
+            log('vurdering', idx, 'fejl', repr(e)[:160]); continue
+        for st in streets:
+            navne = sorted({st, st.replace(' Alle', ' Allé') if st.endswith(' Alle') else st})
+            try:
+                d = vsearch(idx, {'size': 1000, 'query': {'bool': {'filter': [{'term': {'zipcode': 9260}}],
+                     'should': [{'term': {'roadName.keyword': n}} for n in navne], 'minimum_should_match': 1}}})
+            except Exception as e:
+                log('vurdering', idx, st, 'fejl', repr(e)[:160]); continue
+            hits = [x.get('_source', {}) for x in d.get('hits', {}).get('hits', [])]
+            aar = collections.Counter(str(x.get('vurderingsaar')) for x in hits)
+            log('vurdering', idx, st, ':', len(hits), 'dokumenter, aar:', dict(aar))
+            for x in hits:
+                if not x.get('houseNumber'): continue
+                k = norm(str(x.get('roadName', '')) + ' ' + str(x['houseNumber']))
+                nøgle = (tal(x.get('vurderingsaar')), 0 if (x.get('door') or x.get('floor')) else 1, 1 if idx == 'properties' else 0)
+                if k not in docs or nøgle > docs[k][0]: docs[k] = (nøgle, x)
+    out = {}
+    for k, (nøgle, x) in docs.items():
+        e = tal(x.get('propertyValue')); g = tal(x.get('groundValue'))
+        if not e and not g: continue
+        out[k] = {'y': nøgle[0], 'e': e, 'g': g, 'c': x.get('juridiskUnderkategori') or x.get('juridiskKategori') or ''}
+    log('vurderinger fundet paa', len(out), 'adresser')
+    return out
+
 def main():
     d = overpass()
     area, inside = huse(d)
@@ -236,16 +278,21 @@ def main():
     try: sales = salg(streets)
     except Exception as e:
         log('salg fejlede:', repr(e)[:200]); sales = {}
-    hs = []; hit = 0
+    try: vur = vurderinger(streets)
+    except Exception as e:
+        log('vurdering fejlede:', repr(e)[:200]); vur = {}
+    hs = []; hit = 0; vhit = 0
     for b in inside:
         k = norm((b['st'] + ' ' + b['nr']) if b['nr'] else '')
         s = sales.get(k) if b['nr'] else None
         if s: hit += 1
+        v = vur.get(k) if b['nr'] else None
+        if v: vhit += 1
         hs.append({'id': b['id'], 'r': [[round(p[0], 6), round(p[1], 6)] for p in b['ring']], 'n': b['nr'] or '', 's': b['st'] or '',
-                   'm': round(b['area']), 'k': s})
-    log('huse med salgspris:', hit, 'af', len(hs))
+                   'm': round(b['area']), 'k': s, 'v': v})
+    log('huse med salgspris:', hit, 'af', len(hs), '; med vurdering:', vhit)
     data = {'bounds': bounds, 'img': 'kort.jpg', 'size': size, 'zoom': z, 'area': [[round(p[0], 6), round(p[1], 6)] for p in area],
-            'houses': hs, 'bygget': datetime.date.today().isoformat(), 'v': int(time.time()), 'salgOK': bool(sales)}
+            'houses': hs, 'bygget': datetime.date.today().isoformat(), 'v': int(time.time()), 'salgOK': bool(sales), 'vurOK': bool(vur)}
     json.dump(data, open(os.path.join(OUT, 'data.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     log('data.json', os.path.getsize(os.path.join(OUT, 'data.json')) // 1024, 'kB')
 

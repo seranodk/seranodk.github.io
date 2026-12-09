@@ -17,7 +17,7 @@ html,body{margin:0;height:100%;background:#111;font-family:-apple-system,BlinkMa
 .title small{opacity:.75}
 #status{position:absolute;z-index:1000;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(15,25,40,.9);color:#fff;border-radius:16px;padding:14px 18px;font-size:15px;text-align:center;max-width:80%}
 #status button{margin-top:10px;border:0;border-radius:10px;padding:8px 14px;font-weight:600;font-size:14px;font-family:inherit;background:#fff;color:#12202f}
-#card{position:absolute;z-index:1000;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(calc(100% - 20px),480px);background:#fff;border-radius:22px;box-shadow:0 12px 40px rgba(10,20,40,.5);overflow:hidden;display:none;color:#0f2238}
+#card{max-height:calc(100% - 90px);overflow-y:auto;position:absolute;z-index:1000;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(calc(100% - 20px),480px);background:#fff;border-radius:22px;box-shadow:0 12px 40px rgba(10,20,40,.5);overflow:hidden;display:none;color:#0f2238}
 #card .x{position:absolute;right:12px;top:12px;border:0;background:rgba(255,255,255,.22);color:#fff;border-radius:50%;width:30px;height:30px;font-size:18px;line-height:30px;padding:0}
 .c-top{background:linear-gradient(135deg,#0d3459,#1c6fb8);color:#fff;padding:16px 18px 16px}
 .c-adr{font-size:11px;letter-spacing:.09em;text-transform:uppercase;opacity:.75;font-weight:700}
@@ -33,6 +33,8 @@ html,body{margin:0;height:100%;background:#111;font-family:-apple-system,BlinkMa
 .chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 18px 4px}
 .chip{background:#e8f0f9;color:#33506f;border-radius:99px;font-size:12px;font-weight:600;padding:5px 10px}
 .c-msg{padding:16px 18px 6px;font-size:14px;color:#44566b;line-height:1.4}
+.c-sec{padding:12px 18px 0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#62758c;font-weight:700}
+.c-cmp{padding:2px 18px 0;font-size:13px;color:#44566b}
 .c-foot{display:flex;justify-content:space-between;align-items:center;padding:10px 18px 14px;font-size:12px;color:#8393a8}
 .c-foot a{color:#1a6fd1;font-weight:600;text-decoration:none}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid #c9d6e4;border-top-color:#1c6fb8;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:8px}
@@ -66,26 +68,40 @@ function gade(t){return String(t||'').replace(/ Alle$/,' Allé')}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function closeCard(){card.style.display='none';cur=null;if(selected){selected.setStyle(STY);selected=null}}
 document.getElementById('cardX').onclick=closeCard;
-map.on('click',closeCard);
+function pick(h){if(selected&&selected!==h.poly)selected.setStyle(STY);selected=h.poly;h.poly.setStyle(SEL);cur=h;renderCard(h)}
+// tryk i nærheden af et hus vælger det, også når kortet er zoomet langt ud
+map.on('click',function(ev){var best=null,bd=1e9,p=ev.containerPoint;
+  if(D)D.houses.forEach(function(h){var q=map.latLngToContainerPoint(h.c),dd=Math.hypot(q.x-p.x,q.y-p.y);if(dd<bd){bd=dd;best=h}});
+  if(best&&bd<=34)pick(best);else closeCard()});
 
 function renderCard(h){
-  var s=h.k,adr=h.n?((h.s?gade(h.s)+' ':'Husnummer ')+h.n):'Bolig uden adresse';
-  var top='<div class="c-top"><div class="c-adr">9260 Gistrup</div><div class="c-h">'+esc(adr)+'</div>',body='';
+  var s=h.k,v=h.v,adr=h.n?((h.s?gade(h.s)+' ':'Husnummer ')+h.n):'Bolig uden adresse';
+  var top='<div class="c-top"><div class="c-adr">9260 Gistrup</div><div class="c-h">'+esc(adr)+'</div>',body='',ch=[];
   if(s){
     var d=new Date(s.d),ds=isNaN(d)?'':d.toLocaleDateString('da-DK',{day:'numeric',month:'long',year:'numeric'});
     top+='<div class="c-lbl">'+(s.g?'Grunden solgt for':'Seneste salgspris')+'</div><div class="c-price">'+kr(s.p)+' kr.</div><div class="c-date">'+(ds?'Solgt '+esc(ds):'')+(s.t&&s.t!=='Alm. Salg'?' · '+esc(s.t):'')+'</div></div>';
     if(s.g)body+='<div class="c-msg" style="padding-bottom:0">Solgt før huset blev bygget, så prisen gælder byggegrunden og ikke boligen.</div>';
     else body+='<div class="c-grid"><div class="tile"><small>Boligareal</small><b>'+(s.a?kr(s.a)+' <i>m²</i>':'–')+'</b></div>'+
           '<div class="tile"><small>Kvadratmeterpris</small><b>'+(s.q?kr(s.q)+' <i>kr./m²</i>':'–')+'</b></div></div>';
-    var ch=[];if(s.b)ch.push('Bygget '+s.b);if(s.r)ch.push(s.r+' værelser');if(s.l)ch.push('Grund '+kr(s.l)+' m²');
-    if(ch.length)body+='<div class="chips">'+ch.map(function(c){return'<span class="chip">'+esc(c)+'</span>'}).join('')+'</div>';
+    if(s.b)ch.push('Bygget '+s.b);if(s.r)ch.push(s.r+' værelser');if(s.l)ch.push('Grund '+kr(s.l)+' m²');
+  }else if(v&&v.e){
+    top+='<div class="c-lbl">Offentlig vurdering '+v.y+'</div><div class="c-price">'+kr(v.e)+' kr.</div><div class="c-date">Ingen salgspris registreret</div></div>';
   }else{
     top+='</div>';
-    body='<div class="c-msg">'+(D.salgOK?'Ingen salgspris registreret på denne adresse.':'Salgspriserne er ikke hentet endnu.')+'</div>';
+    body+='<div class="c-msg">'+(D.salgOK?'Ingen salgspris registreret på denne adresse.':'Salgspriserne er ikke hentet endnu.')+'</div>';
   }
-  var link='https://www.boliga.dk/salg/resultater?searchTab=1&zipcodeFrom=9260&zipcodeTo=9260&street='+encodeURIComponent(h.s||'Kiplings Allé');
-  body+='<div class="c-foot"><span>Kilde: Boliga.dk · '+esc(D.bygget.split('-').reverse().join('.'))+'</span><a href="'+link+'" target="_blank" rel="noopener">Se på Boliga</a></div>';
+  if(ch.length)body+='<div class="chips">'+ch.map(function(c){return'<span class="chip">'+esc(c)+'</span>'}).join('')+'</div>';
+  if(v&&(v.e||v.g)){
+    body+='<div class="c-sec">Offentlig vurdering '+v.y+'</div><div class="c-grid" style="padding-top:6px">'+
+      '<div class="tile"><small>Ejendomsværdi</small><b>'+(v.e?kr(v.e)+' <i>kr.</i>':'–')+'</b></div>'+
+      '<div class="tile"><small>Grundværdi</small><b>'+(v.g?kr(v.g)+' <i>kr.</i>':'–')+'</b></div></div>';
+    if(s&&!s.g&&v.e&&s.p){var dl=Math.round((v.e/s.p-1)*100);
+      body+='<div class="c-cmp">Vurderingen ligger '+(dl===0?'på linje med':Math.abs(dl)+' % '+(dl>0?'over':'under'))+' seneste salgspris</div>'}
+  }else if(D.vurOK){body+='<div class="c-sec">Offentlig vurdering</div><div class="c-msg" style="padding-top:2px">Ingen vurdering fundet på adressen.</div>'}
+  var link='https://www.boliga.dk/salg/resultater?searchTab=1&zipcodeFrom=9260&zipcodeTo=9260&street='+encodeURIComponent(h.s?gade(h.s):'Kiplings Allé');
+  body+='<div class="c-foot"><span>Boliga.dk · Vurderingsportalen · '+esc(D.bygget.split('-').reverse().join('.'))+'</span><a href="'+link+'" target="_blank" rel="noopener">Se på Boliga</a></div>';
   document.getElementById('cBody').innerHTML=top+body;card.style.display='block';
+  var cb=document.getElementById('cBody');cb.scrollTop=0;
 }
 
 function start(d){
@@ -95,11 +111,9 @@ function start(d){
     var poly=L.polygon(h.r,STY).addTo(map);
     poly.on('mouseover',function(){if(poly!==selected)poly.setStyle(HOV)});
     poly.on('mouseout',function(){if(poly!==selected)poly.setStyle(STY)});
-    poly.on('click',function(ev){L.DomEvent.stopPropagation(ev);
-      if(selected&&selected!==poly)selected.setStyle(STY);
-      selected=poly;poly.setStyle(SEL);cur=h;renderCard(h)});
-    if(h.n){var c=[0,0];h.r.forEach(function(p){c[0]+=p[0];c[1]+=p[1]});c=[c[0]/h.r.length,c[1]/h.r.length];
-      L.marker(c,{interactive:false,icon:L.divIcon({className:'',html:'<div class="nr">'+esc(h.n)+(h.k?'<span class="pr">'+(h.k.g?'grund':mio(h.k.p))+'</span>':'')+'</div>',iconSize:[50,28],iconAnchor:[25,10]})}).addTo(layerLabels)}
+    h.poly=poly;poly.on('click',function(ev){L.DomEvent.stopPropagation(ev);pick(h)});
+    var c=[0,0];h.r.forEach(function(p){c[0]+=p[0];c[1]+=p[1]});c=[c[0]/h.r.length,c[1]/h.r.length];h.c=c;
+    if(h.n){L.marker(c,{interactive:false,icon:L.divIcon({className:'',html:'<div class="nr">'+esc(h.n)+(h.k?'<span class="pr">'+(h.k.g?'grund':mio(h.k.p))+'</span>':'')+'</div>',iconSize:[50,28],iconAnchor:[25,10]})}).addTo(layerLabels)}
   });
   function lab(){var z=map.getZoom();if(z>=18)layerLabels.addTo(map);else map.removeLayer(layerLabels);map.getContainer().classList.toggle('z19',z>=19)}
   map.on('zoomend',lab);
