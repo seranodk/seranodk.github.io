@@ -2,10 +2,10 @@ overpass fejl https://overpass-api.de/api/interpreter <HTTPError 502: 'Bad Gatew
 overpass fejl https://overpass.private.coffee/api/interpreter JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
 overpass fejl https://overpass.kumi.systems/api/interpreter JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
 Traceback (most recent call last):
-  File "/home/runner/work/seranodk.github.io/seranodk.github.io/kiplings/byg/byg.py", line 300, in <module>
+  File "/home/runner/work/seranodk.github.io/seranodk.github.io/kiplings/byg/byg.py", line 302, in <module>
     try: main()
          ^^^^^^
-  File "/home/runner/work/seranodk.github.io/seranodk.github.io/kiplings/byg/byg.py", line 273, in main
+  File "/home/runner/work/seranodk.github.io/seranodk.github.io/kiplings/byg/byg.py", line 275, in main
     d = overpass()
         ^^^^^^^^^^
   File "/home/runner/work/seranodk.github.io/seranodk.github.io/kiplings/byg/byg.py", line 103, in overpass
