@@ -209,11 +209,14 @@ def salg(streets):
     for k, lst in sales.items():
         lst = [r for r in lst if r.get('soldDate')]
         if not lst: continue
-        reg = [r for r in lst if r.get('saleType') in ('Alm. Salg', 'Auktion')]
-        r = max(reg or lst, key=lambda r: r['soldDate'])
+        reg = [r for r in lst if r.get('saleType') in ('Alm. Salg', 'Auktion')] or lst
+        by = max((x.get('buildYear') or 0) for x in reg)
+        efter = [x for x in reg if by and int(x['soldDate'][:4]) >= by] or ([] if by else reg)
+        r = max(efter or reg, key=lambda x: x['soldDate'])
         size = r.get('size') or 0
         out[k] = {'p': r['price'], 'd': r['soldDate'][:10], 'a': size, 'q': r.get('sqmPrice') or (round(r['price'] / size) if size else 0),
                   't': r.get('saleType') or '', 'b': r.get('buildYear') or 0, 'r': r.get('rooms') or 0, 'l': r.get('lotSize') or 0}
+        if not efter and by: out[k]['g'] = 1   # kun salg fra før huset blev bygget = byggegrund
     return out
 
 def main():
