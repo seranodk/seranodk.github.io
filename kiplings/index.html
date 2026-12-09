@@ -19,12 +19,29 @@ html,body{margin:0;height:100%;background:#111;font-family:-apple-system,BlinkMa
 .sw button.on{background:#fff;color:#12202f}
 #status{position:absolute;z-index:1000;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(15,25,40,.9);color:#fff;border-radius:16px;padding:14px 18px;font-size:15px;text-align:center;max-width:80%}
 #status button{margin-top:10px;border:0;border-radius:10px;padding:8px 14px;font-weight:600;font-size:14px;font-family:inherit;background:#fff;color:#12202f}
-#card{position:absolute;z-index:1000;left:10px;right:10px;bottom:max(12px,env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-radius:18px;padding:12px 16px;box-shadow:0 6px 24px rgba(0,0,0,.35);display:none}
-#card h2{margin:0 0 2px;font-size:19px;color:#12202f}
-#card p{margin:0;font-size:14px;color:#44566b}
-#card a{color:#1a6fd1;font-size:13px}
-#card .x{position:absolute;right:10px;top:8px;border:0;background:#e8edf3;border-radius:50%;width:28px;height:28px;font-size:16px;color:#44566b}
-.nr{color:#fff;font:700 12px -apple-system,sans-serif;text-shadow:0 0 3px #000,0 0 3px #000,0 0 5px #000;text-align:center;white-space:nowrap;pointer-events:none}
+#card{position:absolute;z-index:1000;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(calc(100% - 20px),480px);background:#fff;border-radius:22px;box-shadow:0 12px 40px rgba(10,20,40,.5);overflow:hidden;display:none;color:#0f2238}
+#card .x{position:absolute;right:12px;top:12px;border:0;background:rgba(255,255,255,.22);color:#fff;border-radius:50%;width:30px;height:30px;font-size:18px;line-height:30px;padding:0}
+.c-top{background:linear-gradient(135deg,#0d3459,#1c6fb8);color:#fff;padding:16px 18px 16px}
+.c-adr{font-size:11px;letter-spacing:.09em;text-transform:uppercase;opacity:.75;font-weight:700}
+.c-h{font-size:22px;font-weight:800;margin:2px 0 12px;padding-right:34px}
+.c-lbl{font-size:12px;opacity:.8;font-weight:600}
+.c-price{font-size:32px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
+.c-date{font-size:13px;opacity:.85;margin-top:3px}
+.c-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 18px 4px}
+.tile{background:#f1f5fa;border-radius:14px;padding:10px 12px}
+.tile small{display:block;color:#62758c;font-size:12px;font-weight:600;margin-bottom:2px}
+.tile b{font-size:20px;font-weight:800}
+.tile b i{font-style:normal;font-size:13px;font-weight:600;color:#62758c}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 18px 4px}
+.chip{background:#e8f0f9;color:#33506f;border-radius:99px;font-size:12px;font-weight:600;padding:5px 10px}
+.c-msg{padding:16px 18px 6px;font-size:14px;color:#44566b;line-height:1.4}
+.c-foot{display:flex;justify-content:space-between;align-items:center;padding:10px 18px 14px;font-size:12px;color:#8393a8}
+.c-foot a{color:#1a6fd1;font-weight:600;text-decoration:none}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid #c9d6e4;border-top-color:#1c6fb8;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.nr .pr{display:none;font-size:10px;font-weight:600;color:#ffe9a8}
+.z19 .nr .pr{display:block}
+.nr{color:#fff;font:700 12px -apple-system,sans-serif;line-height:1.15;text-shadow:0 0 3px #000,0 0 3px #000,0 0 5px #000;text-align:center;white-space:nowrap;pointer-events:none}
 .leaflet-container{font-family:inherit}
 </style>
 </head>
@@ -35,7 +52,7 @@ html,body{margin:0;height:100%;background:#111;font-family:-apple-system,BlinkMa
   <div class="sw"><button id="bSat" class="on">Satellit</button><button id="bKort">Kort</button></div>
 </div>
 <div id="status">Henter husene fra OpenStreetMap …</div>
-<div id="card"><button class="x" id="cardX" aria-label="Luk">×</button><h2 id="cT"></h2><p id="cP"></p><a id="cL" target="_blank" rel="noopener">Åbn i OpenStreetMap</a></div>
+<div id="card"><button class="x" id="cardX" aria-label="Luk">×</button><div id="cBody"></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
@@ -123,30 +140,80 @@ function fit(osm){
   return function(p){return[lat0+(best.f*(cy-p[1])+best.dy)/ky,lon0+(p[0]-cx+best.dx)/kx]};
 }
 
-// ---------- kortet afskæres, så kun det grønne område kan ses ----------
-var Mask=L.Layer.extend({
-  initialize:function(poly){this._p=poly},
-  onAdd:function(m){
-    var p=m.createPane('mask');p.style.zIndex=350;p.style.pointerEvents='none';
-    this._c=L.DomUtil.create('canvas','',p);this._c.style.position='absolute';
-    m.on('move resize zoomend viewreset',this._draw,this);this._draw()},
-  onRemove:function(m){m.off('move resize zoomend viewreset',this._draw,this);L.DomUtil.remove(this._c)},
-  _draw:function(){
-    var m=this._map,c=this._c,sz=m.getSize(),dpr=window.devicePixelRatio||1;
-    c.width=sz.x*dpr;c.height=sz.y*dpr;c.style.width=sz.x+'px';c.style.height=sz.y+'px';
-    L.DomUtil.setPosition(c,m.containerPointToLayerPoint([0,0]));
-    var x=c.getContext('2d');x.scale(dpr,dpr);
-    x.fillStyle='#0b121a';x.fillRect(0,0,sz.x,sz.y);
-    x.globalCompositeOperation='destination-out';x.fillStyle='#000';x.shadowColor='#000';x.shadowBlur=5;
-    x.beginPath();this._p.forEach(function(p,i){var q=m.latLngToContainerPoint(p);i?x.lineTo(q.x,q.y):x.moveTo(q.x,q.y)});x.closePath();x.fill();
-    x.globalCompositeOperation='source-over';x.shadowBlur=0}
-});
-
 var selected=null,layerHouses=L.layerGroup().addTo(map),layerLabels=L.layerGroup().addTo(map);
-var STY={fillColor:'#fff',fillOpacity:.3,color:'#fff',weight:2,opacity:.95};
-var HOV={fillOpacity:.55},SEL={fillColor:'#ffd23f',fillOpacity:.6,color:'#fff',weight:3};
+var STY={fillColor:'#fff',fillOpacity:.4,stroke:false};
+var HOV={fillOpacity:.62},SEL={fillColor:'#ffd23f',fillOpacity:.7};
 var card=document.getElementById('card');
-document.getElementById('cardX').onclick=function(){card.style.display='none';if(selected){selected.setStyle(STY);selected=null}};
+document.getElementById('cardX').onclick=function(){card.style.display='none';cur=null;if(selected){selected.setStyle(STY);selected=null}};
+
+// ---------- salgspriser (Boliga.dk) ----------
+var SALES={},salesState='loading',cur=null;
+function norm(a){return String(a||'').split(',')[0].toLowerCase().replace(/é/g,'e').replace(/\s+/g,' ').trim()}
+function hkey(b){return norm((b.st||'')+' '+(b.nr||'')).replace(/"/g,'')}
+function kr(n){return Math.round(n).toLocaleString('da-DK')}
+function mio(n){return (n/1e6).toLocaleString('da-DK',{maximumFractionDigits:2})+' mio'}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function getJSON(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
+function takeSales(list){
+  list.forEach(function(r){
+    if(!r||!r.address||!r.price)return;
+    var k=norm(r.address),old=SALES[k];
+    if(!old||new Date(r.soldDate)>new Date(old.soldDate))SALES[k]=r;
+  });
+}
+function loadSales(streets){
+  var CKS='kiplings-sales-v1';
+  try{var c=JSON.parse(localStorage.getItem(CKS)||'null');if(c&&Date.now()-c.t<864e5&&c.d&&Object.keys(c.d).length){SALES=c.d;salesState='ok';salesDone();return}}catch(e){}
+  var base='https://api.boliga.dk/api/v2/sold/search/results?zipcodeFrom=9260&zipcodeTo=9260&pageSize=100&sort=date-d&street=';
+  var left=streets.length,okAny=false;
+  if(!left){salesState='fail';salesDone();return}
+  streets.forEach(function(st){
+    var page=1;
+    (function go(){
+      getJSON(base+encodeURIComponent(st)+'&page='+page).then(function(d){
+        okAny=true;takeSales(d.results||[]);
+        var tp=(d.meta&&d.meta.totalPages)||1;
+        if(page<tp&&page<20){page++;go()}else done();
+      }).catch(done);
+    })();
+  });
+  function done(){if(--left>0)return;
+    salesState=okAny?'ok':'fail';
+    if(okAny){try{localStorage.setItem(CKS,JSON.stringify({t:Date.now(),d:SALES}))}catch(e){}}
+    salesDone();}
+}
+function salesDone(){
+  document.querySelectorAll('.nr[data-k]').forEach(function(el){
+    var s=SALES[el.getAttribute('data-k')],pr=el.querySelector('.pr');
+    if(s&&pr)pr.textContent=mio(s.price)});
+  if(cur)renderCard(cur);
+}
+function renderCard(b){
+  var k=hkey(b),s=SALES[k],street=b.st||'',adr=b.nr?(street?street+' '+b.nr:'Husnummer '+b.nr):'Bolig uden adresse';
+  var h='<div class="c-top"><div class="c-adr">9260 Gistrup</div><div class="c-h">'+esc(adr)+'</div>';
+  var body='';
+  if(s){
+    var size=s.size>0?s.size:0,sqm=s.sqmPrice>0?s.sqmPrice:(size?s.price/size:0);
+    var d=new Date(s.soldDate),ds=isNaN(d)?'':d.toLocaleDateString('da-DK',{day:'numeric',month:'long',year:'numeric'});
+    h+='<div class="c-lbl">Seneste salgspris</div><div class="c-price">'+kr(s.price)+' kr.</div><div class="c-date">'+(ds?'Solgt '+esc(ds):'')+(s.saleType&&s.saleType!=='Alm. Salg'?' · '+esc(s.saleType):'')+'</div></div>';
+    body+='<div class="c-grid"><div class="tile"><small>Boligareal</small><b>'+(size?kr(size)+' <i>m²</i>':'–')+'</b></div>'+
+          '<div class="tile"><small>Kvadratmeterpris</small><b>'+(sqm?kr(sqm)+' <i>kr./m²</i>':'–')+'</b></div></div>';
+    var chips=[];
+    if(s.buildYear)chips.push('Bygget '+s.buildYear);
+    if(s.rooms)chips.push(s.rooms+' værelser');
+    if(s.lotSize)chips.push('Grund '+kr(s.lotSize)+' m²');
+    if(chips.length)body+='<div class="chips">'+chips.map(function(c){return'<span class="chip">'+esc(c)+'</span>'}).join('')+'</div>';
+  }else{
+    h+='</div>';
+    if(salesState==='loading')body='<div class="c-msg"><span class="spin"></span>Henter salgspriser …</div>';
+    else if(salesState==='fail')body='<div class="c-msg">Salgspriserne kunne ikke hentes lige nu.</div>';
+    else body='<div class="c-msg">Ingen salgspris registreret på denne adresse.</div>';
+  }
+  var link='https://www.boliga.dk/salg/resultater?searchTab=1&zipcodeFrom=9260&zipcodeTo=9260&street='+encodeURIComponent(street);
+  body+='<div class="c-foot"><span>Kilde: Boliga.dk</span><a href="'+link+'" target="_blank" rel="noopener">Se på Boliga</a></div>';
+  document.getElementById('cBody').innerHTML=h+body;
+  card.style.display='block';
+}
 var built=false;
 
 function build(d){
@@ -181,30 +248,27 @@ function build(d){
     var poly=L.polygon(b.ring,STY).addTo(layerHouses);
     poly.on('mouseover',function(){if(poly!==selected)poly.setStyle(HOV)});
     poly.on('mouseout',function(){if(poly!==selected)poly.setStyle(STY)});
+    b.poly=poly;
     poly.on('click',function(ev){
       L.DomEvent.stopPropagation(ev);
       if(selected&&selected!==poly)selected.setStyle(STY);
-      selected=poly;poly.setStyle(SEL);
-      document.getElementById('cT').textContent=b.nr?((b.st?b.st+' ':'Husnummer ')+b.nr):'Hus uden adresse i OpenStreetMap';
-      document.getElementById('cP').textContent='9260 Gistrup · grundflade ca. '+Math.round(b.area)+' m²';
-      document.getElementById('cL').href='https://www.openstreetmap.org/way/'+b.id;
-      card.style.display='block';
+      selected=poly;poly.setStyle(SEL);cur=b;renderCard(b);
     });
-    if(b.nr)L.marker(b.c,{interactive:false,icon:L.divIcon({className:'',html:'<div class="nr">'+String(b.nr).replace(/</g,'')+'</div>',iconSize:[40,16],iconAnchor:[20,8]})}).addTo(layerLabels);
+    if(b.nr)L.marker(b.c,{interactive:false,icon:L.divIcon({className:'',html:'<div class="nr" data-k="'+hkey(b)+'">'+String(b.nr).replace(/</g,'')+'<span class="pr"></span></div>',iconSize:[50,28],iconAnchor:[25,10]})}).addTo(layerLabels);
   });
-  map.on('click',function(){card.style.display='none';if(selected){selected.setStyle(STY);selected=null}});
-  function lab(){if(map.getZoom()>=18)layerLabels.addTo(map);else map.removeLayer(layerLabels)}
+  map.on('click',function(){card.style.display='none';cur=null;if(selected){selected.setStyle(STY);selected=null}});
+  function lab(){if(map.getZoom()>=18)layerLabels.addTo(map);else map.removeLayer(layerLabels);map.getContainer().classList.toggle('z19',map.getZoom()>=19)}
   map.on('zoomend',lab);
 
-  new Mask(area).addTo(map);
   var bb=L.latLngBounds(area);
   map.setMaxBounds(bb);
-  map.fitBounds(bb,{padding:[6,6],animate:false});
-  var z0=map.getZoom();map.setMinZoom(z0);
+  var z0=map.getBoundsZoom(bb,true);map.setMinZoom(z0);
   map.setView(bb.getCenter(),z0+.75,{animate:false});
   lab();
   statusEl.style.display='none';
-  built=true;return true;
+  built=true;
+  var streets={};inside.forEach(function(b){if(b.st)streets[b.st]=1});loadSales(Object.keys(streets));
+  return true;
 }
 setBase(true);
 load();
