@@ -40,7 +40,7 @@ html,body{margin:0;height:100%;background:#111;font-family:-apple-system,BlinkMa
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
 (function(){
-var map=L.map('map',{zoomControl:false,maxZoom:21}).setView([57.0,10.0],16);
+var map=L.map('map',{zoomControl:false,maxZoom:21,zoomAnimation:false,maxBoundsViscosity:1}).setView([57.0,10.0],16);
 L.control.zoom({position:'bottomright'}).addTo(map);
 var sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:21,attribution:'Satellit: Esri, Maxar, Earthstar Geographics · Huse: © OpenStreetMap-bidragydere'}).addTo(map);
 var kort=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxNativeZoom:19,maxZoom:21,attribution:'© OpenStreetMap-bidragydere'});
@@ -88,6 +88,25 @@ function areaM2(r){var la=centroid(r)[0]*Math.PI/180,kx=111320*Math.cos(la),ky=1
   for(var i=0;i<r.length;i++){var p=r[i],q=r[(i+1)%r.length];s+=(p[1]*kx)*(q[0]*ky)-(q[1]*kx)*(p[0]*ky)}return Math.abs(s)/2}
 function dist(a,b){var la=a[0]*Math.PI/180;var dx=(a[1]-b[1])*111320*Math.cos(la),dy=(a[0]-b[0])*110540;return Math.sqrt(dx*dx+dy*dy)}
 
+var Mask=L.Layer.extend({
+  initialize:function(rings,buf){this._r=rings;this._b=buf},
+  onAdd:function(m){
+    var p=m.createPane('mask');p.style.zIndex=350;p.style.pointerEvents='none';
+    this._c=L.DomUtil.create('canvas','',p);this._c.style.position='absolute';
+    m.on('move resize zoomend viewreset',this._draw,this);this._draw()},
+  onRemove:function(m){m.off('move resize zoomend viewreset',this._draw,this);L.DomUtil.remove(this._c)},
+  _draw:function(){
+    var m=this._map,c=this._c,sz=m.getSize(),dpr=window.devicePixelRatio||1;
+    c.width=sz.x*dpr;c.height=sz.y*dpr;c.style.width=sz.x+'px';c.style.height=sz.y+'px';
+    L.DomUtil.setPosition(c,m.containerPointToLayerPoint([0,0]));
+    var x=c.getContext('2d');x.scale(dpr,dpr);
+    x.fillStyle='#0b121a';x.fillRect(0,0,sz.x,sz.y);
+    var lat=m.getCenter().lat,mpp=156543.03*Math.cos(lat*Math.PI/180)/Math.pow(2,m.getZoom()),bp=this._b/mpp;
+    x.globalCompositeOperation='destination-out';x.fillStyle='#000';x.strokeStyle='#000';
+    x.lineJoin='round';x.lineWidth=2*bp;x.shadowColor='#000';x.shadowBlur=bp*.8;
+    this._r.forEach(function(r){x.beginPath();r.forEach(function(p,i){var q=m.latLngToContainerPoint(p);i?x.lineTo(q.x,q.y):x.moveTo(q.x,q.y)});x.closePath();x.fill();x.stroke()});
+    x.globalCompositeOperation='source-over';x.shadowBlur=0}
+});
 var selected=null,layerHouses=L.layerGroup().addTo(map),layerLabels=L.layerGroup().addTo(map);
 var STY={fillColor:'#fff',fillOpacity:.3,color:'#fff',weight:2,opacity:.95};
 var HOV={fillOpacity:.55},SEL={fillColor:'#ffd23f',fillOpacity:.6,color:'#fff',weight:3};
@@ -95,8 +114,9 @@ var card=document.getElementById('card');
 document.getElementById('cardX').onclick=function(){card.style.display='none';if(selected){selected.setStyle(STY);selected=null}};
 
 function build(d){
-  var els=d.elements,bld=[],adr=[];
+  var els=d.elements,bld=[],adr=[],roads=[];
   els.forEach(function(e){
+    if(e.type==='way'&&e.tags&&e.tags.highway&&e.geometry){roads.push(e.geometry.map(function(g){return[g.lat,g.lon]}));return}
     if(e.type==='way'&&e.tags&&e.tags.building&&e.geometry&&e.geometry.length>2){
       var ring=e.geometry.map(function(g){return[g.lat,g.lon]});
       bld.push({id:e.id,tags:e.tags,ring:ring});
@@ -118,10 +138,19 @@ function build(d){
     bld.forEach(function(b){if(b.out||b.nr)return;var dd=dist(a.pt,b.c);if(dd<bd){bd=dd;best=b}});
     if(best){best.nr=a.nr;best.st=a.st;used[i]=1}});
 
-  var all=[],houses=0;
-  bld.forEach(function(b){
-    if(b.out){L.polygon(b.ring,{color:'#fff',weight:1,opacity:.5,fill:false,interactive:false}).addTo(layerHouses);return}
-    houses++;
+  function dRoad(c){var best=1e9,la=c[0]*Math.PI/180,kx=111320*Math.cos(la),ky=110540;
+    roads.forEach(function(r){for(var i=0;i<r.length-1;i++){
+      var ax=(r[i][1]-c[1])*kx,ay=(r[i][0]-c[0])*ky,bx=(r[i+1][1]-c[1])*kx,by=(r[i+1][0]-c[0])*ky,
+          dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l)):0,
+          px=ax+t*dx,py=ay+t*dy,dd=Math.sqrt(px*px+py*py);if(dd<best)best=dd}});return best}
+  function isKip(b){
+    if(b.out)return false;
+    if(b.st)return /^Kiplings All/i.test(b.st);
+    return dRoad(b.c)<35;
+  }
+  var kip=bld.filter(isKip),all=[];
+  if(!kip.length){fail();return}
+  kip.forEach(function(b){
     var poly=L.polygon(b.ring,STY).addTo(layerHouses);
     all=all.concat(b.ring);
     poly.on('mouseover',function(){if(poly!==selected)poly.setStyle(HOV)});
@@ -130,8 +159,7 @@ function build(d){
       L.DomEvent.stopPropagation(ev);
       if(selected&&selected!==poly)selected.setStyle(STY);
       selected=poly;poly.setStyle(SEL);
-      var adrTxt=b.nr?((b.st||'Kiplings Allé')+' '+b.nr):'Hus uden adresse i OpenStreetMap';
-      document.getElementById('cT').textContent=adrTxt;
+      document.getElementById('cT').textContent=b.nr?('Kiplings Allé '+b.nr):'Hus uden husnummer i OpenStreetMap';
       document.getElementById('cP').textContent='9260 Gistrup · grundflade ca. '+Math.round(b.area)+' m²';
       document.getElementById('cL').href='https://www.openstreetmap.org/way/'+b.id;
       card.style.display='block';
@@ -141,7 +169,14 @@ function build(d){
   map.on('click',function(){card.style.display='none';if(selected){selected.setStyle(STY);selected=null}});
   function lab(){if(map.getZoom()>=18)layerLabels.addTo(map);else map.removeLayer(layerLabels)}
   map.on('zoomend',lab);
-  map.fitBounds(L.latLngBounds(all),{padding:[30,60]});
+  // kortet afskæres: kun husene (og lidt have rundt om) kan ses
+  var rings=kip.map(function(b){return b.ring});
+  new Mask(rings,14).addTo(map);
+  var bb=L.latLngBounds(all),padDeg=45/110540;
+  map.setMaxBounds(L.latLngBounds([bb.getSouth()-padDeg,bb.getWest()-padDeg*1.7],[bb.getNorth()+padDeg,bb.getEast()+padDeg*1.7]));
+  map.fitBounds(bb,{padding:[24,24],animate:false});
+  var z0=map.getZoom();map.setMinZoom(z0);
+  map.setView(bb.getCenter(),Math.min(z0+1,19),{animate:false});
   lab();
   statusEl.style.display='none';
 }
