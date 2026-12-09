@@ -40,27 +40,31 @@ html,body{margin:0;height:100%;background:#111;font-family:-apple-system,BlinkMa
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
 (function(){
-var map=L.map('map',{zoomControl:false,maxZoom:21,zoomAnimation:false,maxBoundsViscosity:1}).setView([57.0,10.0],16);
+// Området (den grønne streg) og Kiplings Allé, begge i kortets egne meter (x mod øst, y mod syd)
+var KIP=[[[-965.4,-1596.1],[-966.1,-1592.3],[-966.3,-1590.6],[-966.6,-1588.8],[-968.4,-1578.1],[-971.2,-1562.9],[-975.9,-1545.6],[-984.9,-1523.7],[-996.2,-1502.8],[-1009.7,-1483.2],[-1025.2,-1465.1],[-1042.6,-1448.9],[-1054.4,-1439.9],[-1065.5,-1432.7]],[[-1029.8,-1605.5],[-1030.4,-1601.7],[-1030.6,-1600.0],[-1030.9,-1598.2],[-1032.4,-1588.0],[-1036.6,-1570.0],[-1043.3,-1555.6],[-1052.1,-1542.4],[-1062.4,-1529.8],[-1074.8,-1519.3]],[[-911.3,-1588.1],[-915.1,-1588.7],[-932.0,-1591.1],[-965.4,-1596.1],[-973.3,-1597.2],[-1029.8,-1605.5],[-1053.8,-1609.1],[-1089.9,-1614.6],[-1138.9,-1621.6],[-1162.8,-1625.1],[-1174.3,-1626.8]],[[-1163.7,-1576.0],[-1112.2,-1575.0]],[[-1166.4,-1486.9],[-1130.7,-1486.5],[-1101.1,-1488.0]],[[-1169.0,-1400.8],[-1149.7,-1401.8],[-1130.2,-1403.7],[-1114.2,-1405.9],[-1099.6,-1408.3]],[[-1162.8,-1625.1],[-1163.2,-1619.2],[-1163.9,-1597.2],[-1163.7,-1576.0],[-1165.4,-1536.1],[-1166.4,-1486.9],[-1168.2,-1434.2],[-1169.0,-1400.8],[-1170.1,-1364.4]],[[-1140.7,-1660.9],[-1139.1,-1624.3],[-1138.9,-1621.6]],[[-1140.7,-1660.9],[-1144.0,-1661.3],[-1232.0,-1673.7],[-1238.0,-1675.3],[-1243.1,-1679.1],[-1251.3,-1693.4],[-1253.1,-1699.6],[-1253.7,-1706.4],[-1252.6,-1714.6],[-1250.3,-1720.1],[-1246.4,-1723.9],[-1242.5,-1726.1],[-1238.0,-1726.9],[-1208.8,-1723.9],[-1184.5,-1720.9],[-1153.3,-1715.2],[-1147.9,-1712.6],[-1144.1,-1708.7],[-1142.3,-1704.2],[-1141.6,-1683.1],[-1140.7,-1660.9]],[[-975.9,-1677.2],[-975.9,-1673.5],[-974.2,-1632.4]],[[-1043.0,-1686.3],[-1043.5,-1683.2],[-1053.4,-1611.8],[-1053.8,-1609.1]],[[-956.6,-1674.6],[-975.9,-1677.2],[-1043.0,-1686.3],[-1064.3,-1689.2]]];
+var AREA=[[-1084.7,-1735.1],[-1055.4,-1734.2],[-1010.3,-1725.2],[-965.3,-1717.1],[-918.0,-1711.2],[-915.7,-1654.0],[-913.5,-1591.0],[-913.5,-1554.9],[-915.7,-1527.9],[-927.0,-1487.4],[-947.3,-1455.8],[-969.8,-1428.8],[-1001.3,-1401.8],[-1037.4,-1379.3],[-1064.4,-1365.7],[-1091.4,-1362.1],[-1118.5,-1347.7],[-1145.5,-1339.6],[-1190.5,-1339.6],[-1226.6,-1345.5],[-1251.3,-1361.2],[-1257.2,-1379.3],[-1258.1,-1419.8],[-1253.6,-1460.3],[-1241.0,-1509.9],[-1239.2,-1554.9],[-1241.0,-1600.0],[-1249.1,-1622.5],[-1267.1,-1638.3],[-1294.1,-1654.0],[-1312.1,-1672.0],[-1316.6,-1694.6],[-1309.9,-1721.6],[-1294.1,-1748.6],[-1280.6,-1764.4],[-1258.1,-1771.1],[-1222.1,-1773.4],[-1177.0,-1770.2],[-1132.0,-1759.9],[-1100.4,-1746.4]];
+
+var map=L.map('map',{zoomControl:false,maxZoom:21,zoomAnimation:false,zoomSnap:.25,zoomDelta:.5,maxBoundsViscosity:1}).setView([57.0,10.0],16);
 L.control.zoom({position:'bottomright'}).addTo(map);
 var sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:21,attribution:'Satellit: Esri, Maxar, Earthstar Geographics · Huse: © OpenStreetMap-bidragydere'}).addTo(map);
 var kort=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxNativeZoom:19,maxZoom:21,attribution:'© OpenStreetMap-bidragydere'});
+var bSat=document.getElementById('bSat'),bKort=document.getElementById('bKort');
 function setBase(s){ if(s){map.removeLayer(kort);sat.addTo(map);sat.bringToBack()}else{map.removeLayer(sat);kort.addTo(map);kort.bringToBack()}
   bSat.classList.toggle('on',s);bKort.classList.toggle('on',!s)}
-var bSat=document.getElementById('bSat'),bKort=document.getElementById('bKort');
 bSat.onclick=function(){setBase(true)};bKort.onclick=function(){setBase(false)};
 
 var ENDPOINTS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
 var QUERY='[out:json][timeout:40];'+
  'way["highway"]["name"~"^Kiplings All[eé]$"](56.8,9.8,57.3,10.4)->.r;'+
- 'way(around.r:80)["building"]->.b;'+
- 'node(around.r:80)["addr:housenumber"]->.a;'+
+ 'way(around.r:130)["building"]->.b;'+
+ 'node(around.r:130)["addr:housenumber"]->.a;'+
  '(.b;.a;.r;);out geom;';
-var CK='kiplings-osm-v1';
+var CK='kiplings-osm-v2';
 var statusEl=document.getElementById('status');
 
 function load(){
   statusEl.style.display='';statusEl.textContent='Henter husene fra OpenStreetMap …';
-  try{var c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&Date.now()-c.t<6048e5&&c.d&&c.d.elements&&c.d.elements.length){build(c.d);return}}catch(e){}
+  try{var c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&Date.now()-c.t<6048e5&&c.d&&c.d.elements&&c.d.elements.length){if(build(c.d))return}}catch(e){}
   var i=0;
   (function next(){
     if(i>=ENDPOINTS.length){fail();return}
@@ -71,14 +75,15 @@ function load(){
       .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
       .then(function(d){clearTimeout(to);
         if(!d.elements||!d.elements.length)throw new Error('tomt');
-        try{localStorage.setItem(CK,JSON.stringify({t:Date.now(),d:d}))}catch(e){}
-        build(d)})
+        if(!build(d))throw new Error('fit');
+        try{localStorage.setItem(CK,JSON.stringify({t:Date.now(),d:d}))}catch(e){}})
       .catch(function(){clearTimeout(to);next()});
   })();
 }
-function fail(){statusEl.innerHTML='Kunne ikke hente husene fra OpenStreetMap lige nu.<br><button id="retry">Prøv igen</button>';
+function fail(msg){statusEl.innerHTML=(msg||'Kunne ikke hente husene fra OpenStreetMap lige nu.')+'<br><button id="retry">Prøv igen</button>';
   document.getElementById('retry').onclick=load}
 
+// ---------- geometri ----------
 var OUT={garage:1,garages:1,shed:1,carport:1,roof:1,outbuilding:1,greenhouse:1,service:1,hut:1,cabin:1,storage_tank:1,barn:1,farm_auxiliary:1};
 function pip(pt,ring){var x=pt[1],y=pt[0],ins=false;
   for(var i=0,j=ring.length-1;i<ring.length;j=i++){var xi=ring[i][1],yi=ring[i][0],xj=ring[j][1],yj=ring[j][0];
@@ -87,9 +92,40 @@ function centroid(r){var a=0,b=0;r.forEach(function(p){a+=p[0];b+=p[1]});return[
 function areaM2(r){var la=centroid(r)[0]*Math.PI/180,kx=111320*Math.cos(la),ky=110540,s=0;
   for(var i=0;i<r.length;i++){var p=r[i],q=r[(i+1)%r.length];s+=(p[1]*kx)*(q[0]*ky)-(q[1]*kx)*(p[0]*ky)}return Math.abs(s)/2}
 function dist(a,b){var la=a[0]*Math.PI/180;var dx=(a[1]-b[1])*111320*Math.cos(la),dy=(a[0]-b[0])*110540;return Math.sqrt(dx*dx+dy*dy)}
+function median(a){a=a.slice().sort(function(x,y){return x-y});return a[Math.floor(a.length/2)]}
+function nearest(lines,e,n){var best=1e18,bx=0,by=0;
+  lines.forEach(function(r){for(var i=0;i<r.length-1;i++){
+    var ax=r[i][0],ay=r[i][1],dx=r[i+1][0]-ax,dy=r[i+1][1]-ay,l=dx*dx+dy*dy,
+        t=l?Math.max(0,Math.min(1,((e-ax)*dx+(n-ay)*dy)/l)):0,px=ax+t*dx,py=ay+t*dy,d=(px-e)*(px-e)+(py-n)*(py-n);
+    if(d<best){best=d;bx=px;by=py}}});
+  return{d:Math.sqrt(best),x:bx,y:by}}
 
+// Placer kortets egne meter på jordkloden ved at lægge Kiplings Allé fra de gamle kortdata oven på Kiplings Allé i OpenStreetMap
+function fit(osm){
+  var la=[],lo=[];osm.forEach(function(r){r.forEach(function(p){la.push(p[0]);lo.push(p[1])})});
+  var lat0=(Math.min.apply(0,la)+Math.max.apply(0,la))/2,lon0=(Math.min.apply(0,lo)+Math.max.apply(0,lo))/2;
+  var kx=111320*Math.cos(lat0*Math.PI/180),ky=110540;
+  var om=osm.map(function(r){return r.map(function(p){return[(p[1]-lon0)*kx,(p[0]-lat0)*ky]})});
+  var xs=[],ys=[];KIP.forEach(function(r){r.forEach(function(p){xs.push(p[0]);ys.push(p[1])})});
+  var cx=(Math.min.apply(0,xs)+Math.max.apply(0,xs))/2,cy=(Math.min.apply(0,ys)+Math.max.apply(0,ys))/2;
+  var best=null;
+  [1,-1].forEach(function(f){
+    var dx=0,dy=0,err=0;
+    for(var it=0;it<10;it++){
+      var vx=[],vy=[],ds=[];
+      KIP.forEach(function(r){r.forEach(function(p){
+        var e=p[0]-cx+dx,n=f*(cy-p[1])+dy,q=nearest(om,e,n);vx.push(q.x-e);vy.push(q.y-n);ds.push(q.d)})});
+      err=median(ds);dx+=median(vx);dy+=median(vy);
+    }
+    if(!best||err<best.err)best={f:f,dx:dx,dy:dy,err:err};
+  });
+  if(best.err>12)return null;
+  return function(p){return[lat0+(best.f*(cy-p[1])+best.dy)/ky,lon0+(p[0]-cx+best.dx)/kx]};
+}
+
+// ---------- kortet afskæres, så kun det grønne område kan ses ----------
 var Mask=L.Layer.extend({
-  initialize:function(rings,buf){this._r=rings;this._b=buf},
+  initialize:function(poly){this._p=poly},
   onAdd:function(m){
     var p=m.createPane('mask');p.style.zIndex=350;p.style.pointerEvents='none';
     this._c=L.DomUtil.create('canvas','',p);this._c.style.position='absolute';
@@ -101,65 +137,55 @@ var Mask=L.Layer.extend({
     L.DomUtil.setPosition(c,m.containerPointToLayerPoint([0,0]));
     var x=c.getContext('2d');x.scale(dpr,dpr);
     x.fillStyle='#0b121a';x.fillRect(0,0,sz.x,sz.y);
-    var lat=m.getCenter().lat,mpp=156543.03*Math.cos(lat*Math.PI/180)/Math.pow(2,m.getZoom()),bp=this._b/mpp;
-    x.globalCompositeOperation='destination-out';x.fillStyle='#000';x.strokeStyle='#000';
-    x.lineJoin='round';x.lineWidth=2*bp;x.shadowColor='#000';x.shadowBlur=bp*.8;
-    this._r.forEach(function(r){x.beginPath();r.forEach(function(p,i){var q=m.latLngToContainerPoint(p);i?x.lineTo(q.x,q.y):x.moveTo(q.x,q.y)});x.closePath();x.fill();x.stroke()});
+    x.globalCompositeOperation='destination-out';x.fillStyle='#000';x.shadowColor='#000';x.shadowBlur=5;
+    x.beginPath();this._p.forEach(function(p,i){var q=m.latLngToContainerPoint(p);i?x.lineTo(q.x,q.y):x.moveTo(q.x,q.y)});x.closePath();x.fill();
     x.globalCompositeOperation='source-over';x.shadowBlur=0}
 });
+
 var selected=null,layerHouses=L.layerGroup().addTo(map),layerLabels=L.layerGroup().addTo(map);
 var STY={fillColor:'#fff',fillOpacity:.3,color:'#fff',weight:2,opacity:.95};
 var HOV={fillOpacity:.55},SEL={fillColor:'#ffd23f',fillOpacity:.6,color:'#fff',weight:3};
 var card=document.getElementById('card');
 document.getElementById('cardX').onclick=function(){card.style.display='none';if(selected){selected.setStyle(STY);selected=null}};
+var built=false;
 
 function build(d){
+  if(built)return true;
   var els=d.elements,bld=[],adr=[],roads=[];
   els.forEach(function(e){
     if(e.type==='way'&&e.tags&&e.tags.highway&&e.geometry){roads.push(e.geometry.map(function(g){return[g.lat,g.lon]}));return}
     if(e.type==='way'&&e.tags&&e.tags.building&&e.geometry&&e.geometry.length>2){
-      var ring=e.geometry.map(function(g){return[g.lat,g.lon]});
-      bld.push({id:e.id,tags:e.tags,ring:ring});
+      bld.push({id:e.id,tags:e.tags,ring:e.geometry.map(function(g){return[g.lat,g.lon]})});
     }else if(e.type==='node'&&e.tags&&e.tags['addr:housenumber']){
       adr.push({pt:[e.lat,e.lon],nr:e.tags['addr:housenumber'],st:e.tags['addr:street']||''});
     }
   });
-  if(!bld.length){fail();return}
+  if(!roads.length||!bld.length)return false;
+  var toLL=fit(roads);
+  if(!toLL){fail('Kunne ikke placere området på kortet.');return true}
+  var area=AREA.map(toLL);
   var used={};
   bld.forEach(function(b){
-    var t=b.tags;
+    var t=b.tags;b.area=areaM2(b.ring);b.c=centroid(b.ring);
     if(t['addr:housenumber']){b.nr=t['addr:housenumber'];b.st=t['addr:street']||''}
     else for(var i=0;i<adr.length;i++){if(!used[i]&&pip(adr[i].pt,b.ring)){b.nr=adr[i].nr;b.st=adr[i].st;used[i]=1;break}}
-    b.area=areaM2(b.ring);b.c=centroid(b.ring);
-    b.out=!!OUT[t.building]||(!b.nr&&b.area<35);
+    b.out=!!OUT[t.building]||(!b.nr&&b.area<25);
   });
-  // adresser uden for en bygning: tæt på det nærmeste hus
   adr.forEach(function(a,i){if(used[i])return;var best=null,bd=25;
     bld.forEach(function(b){if(b.out||b.nr)return;var dd=dist(a.pt,b.c);if(dd<bd){bd=dd;best=b}});
     if(best){best.nr=a.nr;best.st=a.st;used[i]=1}});
 
-  function dRoad(c){var best=1e9,la=c[0]*Math.PI/180,kx=111320*Math.cos(la),ky=110540;
-    roads.forEach(function(r){for(var i=0;i<r.length-1;i++){
-      var ax=(r[i][1]-c[1])*kx,ay=(r[i][0]-c[0])*ky,bx=(r[i+1][1]-c[1])*kx,by=(r[i+1][0]-c[0])*ky,
-          dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l)):0,
-          px=ax+t*dx,py=ay+t*dy,dd=Math.sqrt(px*px+py*py);if(dd<best)best=dd}});return best}
-  function isKip(b){
-    if(b.out)return false;
-    if(b.st)return /^Kiplings All/i.test(b.st);
-    return dRoad(b.c)<35;
-  }
-  var kip=bld.filter(isKip),all=[];
-  if(!kip.length){fail();return}
-  kip.forEach(function(b){
+  // kun huse inden for det grønne område får et hvidt felt
+  var inside=bld.filter(function(b){return !b.out&&pip(b.c,area)});
+  inside.forEach(function(b){
     var poly=L.polygon(b.ring,STY).addTo(layerHouses);
-    all=all.concat(b.ring);
     poly.on('mouseover',function(){if(poly!==selected)poly.setStyle(HOV)});
     poly.on('mouseout',function(){if(poly!==selected)poly.setStyle(STY)});
     poly.on('click',function(ev){
       L.DomEvent.stopPropagation(ev);
       if(selected&&selected!==poly)selected.setStyle(STY);
       selected=poly;poly.setStyle(SEL);
-      document.getElementById('cT').textContent=b.nr?('Kiplings Allé '+b.nr):'Hus uden husnummer i OpenStreetMap';
+      document.getElementById('cT').textContent=b.nr?((b.st?b.st+' ':'Husnummer ')+b.nr):'Hus uden adresse i OpenStreetMap';
       document.getElementById('cP').textContent='9260 Gistrup · grundflade ca. '+Math.round(b.area)+' m²';
       document.getElementById('cL').href='https://www.openstreetmap.org/way/'+b.id;
       card.style.display='block';
@@ -169,19 +195,20 @@ function build(d){
   map.on('click',function(){card.style.display='none';if(selected){selected.setStyle(STY);selected=null}});
   function lab(){if(map.getZoom()>=18)layerLabels.addTo(map);else map.removeLayer(layerLabels)}
   map.on('zoomend',lab);
-  // kortet afskæres: kun husene (og lidt have rundt om) kan ses
-  var rings=kip.map(function(b){return b.ring});
-  new Mask(rings,14).addTo(map);
-  var bb=L.latLngBounds(all),padDeg=45/110540;
-  map.setMaxBounds(L.latLngBounds([bb.getSouth()-padDeg,bb.getWest()-padDeg*1.7],[bb.getNorth()+padDeg,bb.getEast()+padDeg*1.7]));
-  map.fitBounds(bb,{padding:[24,24],animate:false});
+
+  new Mask(area).addTo(map);
+  var bb=L.latLngBounds(area);
+  map.setMaxBounds(bb);
+  map.fitBounds(bb,{padding:[6,6],animate:false});
   var z0=map.getZoom();map.setMinZoom(z0);
-  map.setView(bb.getCenter(),Math.min(z0+1,19),{animate:false});
+  map.setView(bb.getCenter(),z0+.75,{animate:false});
   lab();
   statusEl.style.display='none';
+  built=true;return true;
 }
 setBase(true);
 load();
+window.__kiplings={count:function(){return layerHouses.getLayers().length}};
 })();
 </script>
 </body>
