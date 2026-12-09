@@ -94,13 +94,15 @@ QUERY = ('[out:json][timeout:60];'
          '(.b;.a;.r;);out geom;')
 ENDPOINTS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
 def overpass():
+  for runde in range(6):
+    if runde: log('overpass: venter 40 s og proever igen'); time.sleep(40)
     for u in ENDPOINTS:
         try:
             d = json.loads(http(u, ('data=' + urllib.parse.quote(QUERY)).encode()))
             if d.get('elements'): log('overpass ok:', u, len(d['elements']), 'elementer'); return d
         except Exception as e:
             log('overpass fejl', u, repr(e)[:150])
-    raise RuntimeError('Overpass svarer ikke')
+  raise RuntimeError('Overpass svarer ikke')
 
 OUTB = set('garage garages shed carport roof outbuilding greenhouse service hut cabin storage_tank barn farm_auxiliary'.split())
 def huse(d):
