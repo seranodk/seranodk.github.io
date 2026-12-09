@@ -1,0 +1,11 @@
+overpass ok: https://overpass-api.de/api/interpreter 360 elementer
+fit: median afvigelse 0.0 m, y-retning syd
+huse i omraadet: 92 af 169 bygninger
+zoom 19 : 132 fliser
+manglende fliser: 0  mest ens flise forekommer 1 gange
+kort.jpg (2560, 2769) 647 kB, zoom 19
+gader: ['Kiplings Alle']
+boliga Kiplings Alle meta: {"pageIndex": 1, "pageSize": 100, "totalCount": 83, "totalPages": 1, "minPage": 1, "maxPage": 1, "countFrom": 1, "countTo": 100} noegler: ['address', 'bfEnr', 'buildYear', 'canGetVR', 'change', 'city', 'estateCode', 'estateId', 'groupKey', 'guid', 'latitude', 'longitude', 'municipalityCode', 'ouAddress', 'ouId', 'price', 'propertyType', 'rooms', 'saleType', 'size', 'soldDate', 'sqmPrice', 'zipCode']
+salg fundet paa 83 adresser
+huse med salgspris: 82 af 92
+data.json 32 kB
