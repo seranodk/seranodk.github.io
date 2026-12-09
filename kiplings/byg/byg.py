@@ -149,6 +149,14 @@ def billede(area):
     s = min(p[0] for p in area); n = max(p[0] for p in area); w = min(p[1] for p in area); e = max(p[1] for p in area)
     pad = 0.00006  # lidt luft, så kanten aldrig skæres for hårdt
     s -= pad; n += pad; w -= pad * 1.8; e += pad * 1.8
+    # billedet gøres så højt, at det fylder en høj telefonskærm (ca. iPhone 17 Pro Max, 440 x 956) uden tomme bånd
+    X0, Y0 = gpx(n, w, 19); X1, Y1 = gpx(s, e, 19)
+    need = (X1 - X0) / 0.46
+    if need > Y1 - Y0:
+        ext = (need - (Y1 - Y0)) / 2
+        ylat = lambda py: math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * py / (256 * 2 ** 19)))))
+        n = ylat(Y0 - ext); s = ylat(Y1 + ext)
+        log('billedet udvidet lodret med', round(ext * 2 * 0.162), 'm')
     for z in (19, 18):
         x0, y0 = gpx(n, w, z); x1, y1 = gpx(s, e, z)
         tx0, ty0, tx1, ty1 = int(x0 // 256), int(y0 // 256), int(x1 // 256), int(y1 // 256)
@@ -237,7 +245,7 @@ def main():
                    'm': round(b['area']), 'k': s})
     log('huse med salgspris:', hit, 'af', len(hs))
     data = {'bounds': bounds, 'img': 'kort.jpg', 'size': size, 'zoom': z, 'area': [[round(p[0], 6), round(p[1], 6)] for p in area],
-            'houses': hs, 'bygget': datetime.date.today().isoformat(), 'salgOK': bool(sales)}
+            'houses': hs, 'bygget': datetime.date.today().isoformat(), 'v': int(time.time()), 'salgOK': bool(sales)}
     json.dump(data, open(os.path.join(OUT, 'data.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     log('data.json', os.path.getsize(os.path.join(OUT, 'data.json')) // 1024, 'kB')
 

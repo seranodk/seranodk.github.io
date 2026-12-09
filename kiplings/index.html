@@ -90,7 +90,7 @@ function renderCard(h){
 
 function start(d){
   D=d;var b=d.bounds,bb=L.latLngBounds(b);
-  var img=L.imageOverlay(d.img+'?v='+d.bygget,bb,{interactive:false}).addTo(map);
+  var img=L.imageOverlay(d.img+'?v='+(d.v||d.bygget),bb,{interactive:false}).addTo(map);
   d.houses.forEach(function(h){
     var poly=L.polygon(h.r,STY).addTo(map);
     poly.on('mouseover',function(){if(poly!==selected)poly.setStyle(HOV)});
@@ -109,7 +109,7 @@ function start(d){
   var hb=L.latLngBounds([]);d.houses.forEach(function(x){x.r.forEach(function(p){hb.extend(p)})});
   map.setMinZoom(map.getBoundsZoom(bb,false));
   map.setView(hb.getCenter(),map.getBoundsZoom(hb,false,L.point(8,8)),{animate:false});
-  document.getElementById('bg').style.backgroundImage='url('+d.img+'?v='+d.bygget+')';
+  document.getElementById('bg').style.backgroundImage='url('+d.img+'?v='+(d.v||d.bygget)+')';
   lab();
   function ready(){statusEl.style.display='none'}
   if(img._image&&img._image.complete)ready();else img.on('load',ready);
