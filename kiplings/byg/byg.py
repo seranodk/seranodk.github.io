@@ -119,13 +119,15 @@ def huse(d):
     used = set()
     for b in bld:
         t = b['tags']; b['area'] = area_m2(b['ring']); b['c'] = centroid(b['ring']); b['nr'] = None; b['st'] = ''
+        # carporte, garager og skure: bygninger under 90 m2 er ikke boliger her
+        b['out'] = t['building'] in OUTB or b['area'] < 90
+        if b['out']: continue
         if t.get('addr:housenumber'):
             b['nr'] = t['addr:housenumber']; b['st'] = t.get('addr:street', '')
         else:
             for i, a in enumerate(adr):
                 if i not in used and pip(a['pt'], b['ring']):
                     b['nr'] = a['nr']; b['st'] = a['st']; used.add(i); break
-        b['out'] = t['building'] in OUTB or (not b['nr'] and b['area'] < 25)
     for i, a in enumerate(adr):
         if i in used: continue
         best = None; bd = 25
