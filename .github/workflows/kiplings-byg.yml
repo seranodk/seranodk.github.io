@@ -1,0 +1,42 @@
+name: Byg Kiplings-kort
+
+# Henter satellitbillede, husomrids (OpenStreetMap) og seneste salgspriser (Boliga) til kiplings/ og gemmer dem i repoet,
+# så siden kun åbner faste filer. Kører, når scriptet ændres, eller i hånden under Actions -> Byg Kiplings-kort -> Run workflow.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["kiplings/byg/byg.py", ".github/workflows/kiplings-byg.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kiplings-byg
+  cancel-in-progress: false
+
+jobs:
+  byg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - name: Byg kortet
+        id: byg
+        continue-on-error: true
+        run: python3 kiplings/byg/byg.py
+      - name: Gem resultatet
+        run: |
+          git config user.name "kiplings-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add kiplings/data.json kiplings/kort.jpg kiplings/byg/log.txt 2>/dev/null || true
+          git diff --cached --quiet && echo "ingen ændringer" && exit 0
+          git commit -m "Kiplings-kort: opdateret satellitbillede, huse og salgspriser"
+          for i in 1 2 3 4 5; do git pull --rebase origin main && git push origin HEAD:main && break || sleep 5; done
+      - name: Fejl hvis bygningen fejlede
+        if: steps.byg.outcome == 'failure'
+        run: exit 1
