@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kiplings Allé, Gistrup – satellitkort</title>
+<meta name="description" content="Satellitkort over Kiplings Allé, 9260 Gistrup, hvor hvert hus er markeret med et hvidt klikbart felt.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<style>
+html,body{margin:0;height:100%;background:#111;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+#map{position:absolute;inset:0;background:#1d2a1d}
+.bar{position:absolute;z-index:1000;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:8px;align-items:center;pointer-events:none}
+.bar>*{pointer-events:auto}
+.title{background:rgba(15,25,40,.82);color:#fff;border-radius:14px;padding:8px 12px;font-size:14px;line-height:1.25;backdrop-filter:blur(6px)}
+.title b{display:block;font-size:15px}
+.title small{opacity:.75}
+.sw{margin-left:auto;display:flex;background:rgba(15,25,40,.82);border-radius:14px;padding:3px;backdrop-filter:blur(6px)}
+.sw button{border:0;background:transparent;color:#cfd8e6;font-weight:600;font-size:13px;font-family:inherit;padding:8px 12px;border-radius:11px}
+.sw button.on{background:#fff;color:#12202f}
+#status{position:absolute;z-index:1000;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(15,25,40,.9);color:#fff;border-radius:16px;padding:14px 18px;font-size:15px;text-align:center;max-width:80%}
+#status button{margin-top:10px;border:0;border-radius:10px;padding:8px 14px;font-weight:600;font-size:14px;font-family:inherit;background:#fff;color:#12202f}
+#card{position:absolute;z-index:1000;left:10px;right:10px;bottom:max(12px,env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-radius:18px;padding:12px 16px;box-shadow:0 6px 24px rgba(0,0,0,.35);display:none}
+#card h2{margin:0 0 2px;font-size:19px;color:#12202f}
+#card p{margin:0;font-size:14px;color:#44566b}
+#card a{color:#1a6fd1;font-size:13px}
+#card .x{position:absolute;right:10px;top:8px;border:0;background:#e8edf3;border-radius:50%;width:28px;height:28px;font-size:16px;color:#44566b}
+.nr{color:#fff;font:700 12px -apple-system,sans-serif;text-shadow:0 0 3px #000,0 0 3px #000,0 0 5px #000;text-align:center;white-space:nowrap;pointer-events:none}
+.leaflet-container{font-family:inherit}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="bar">
+  <div class="title"><b>Kiplings Allé</b><small>9260 Gistrup · tryk på et hus</small></div>
+  <div class="sw"><button id="bSat" class="on">Satellit</button><button id="bKort">Kort</button></div>
+</div>
+<div id="status">Henter husene fra OpenStreetMap …</div>
+<div id="card"><button class="x" id="cardX" aria-label="Luk">×</button><h2 id="cT"></h2><p id="cP"></p><a id="cL" target="_blank" rel="noopener">Åbn i OpenStreetMap</a></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+(function(){
+var map=L.map('map',{zoomControl:false,maxZoom:21}).setView([57.0,10.0],16);
+L.control.zoom({position:'bottomright'}).addTo(map);
+var sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:21,attribution:'Satellit: Esri, Maxar, Earthstar Geographics · Huse: © OpenStreetMap-bidragydere'}).addTo(map);
+var kort=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxNativeZoom:19,maxZoom:21,attribution:'© OpenStreetMap-bidragydere'});
+function setBase(s){ if(s){map.removeLayer(kort);sat.addTo(map);sat.bringToBack()}else{map.removeLayer(sat);kort.addTo(map);kort.bringToBack()}
+  bSat.classList.toggle('on',s);bKort.classList.toggle('on',!s)}
+var bSat=document.getElementById('bSat'),bKort=document.getElementById('bKort');
+bSat.onclick=function(){setBase(true)};bKort.onclick=function(){setBase(false)};
+
+var ENDPOINTS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+var QUERY='[out:json][timeout:40];'+
+ 'way["highway"]["name"~"^Kiplings All[eé]$"](56.8,9.8,57.3,10.4)->.r;'+
+ 'way(around.r:80)["building"]->.b;'+
+ 'node(around.r:80)["addr:housenumber"]->.a;'+
+ '(.b;.a;.r;);out geom;';
+var CK='kiplings-osm-v1';
+var statusEl=document.getElementById('status');
+
+function load(){
+  statusEl.style.display='';statusEl.textContent='Henter husene fra OpenStreetMap …';
+  try{var c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&Date.now()-c.t<6048e5&&c.d&&c.d.elements&&c.d.elements.length){build(c.d);return}}catch(e){}
+  var i=0;
+  (function next(){
+    if(i>=ENDPOINTS.length){fail();return}
+    var url=ENDPOINTS[i++];
+    var ctl=('AbortController' in window)?new AbortController():null;
+    var to=setTimeout(function(){ctl&&ctl.abort()},45000);
+    fetch(url,{method:'POST',body:'data='+encodeURIComponent(QUERY),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ctl?ctl.signal:undefined})
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+      .then(function(d){clearTimeout(to);
+        if(!d.elements||!d.elements.length)throw new Error('tomt');
+        try{localStorage.setItem(CK,JSON.stringify({t:Date.now(),d:d}))}catch(e){}
+        build(d)})
+      .catch(function(){clearTimeout(to);next()});
+  })();
+}
+function fail(){statusEl.innerHTML='Kunne ikke hente husene fra OpenStreetMap lige nu.<br><button id="retry">Prøv igen</button>';
+  document.getElementById('retry').onclick=load}
+
+var OUT={garage:1,garages:1,shed:1,carport:1,roof:1,outbuilding:1,greenhouse:1,service:1,hut:1,cabin:1,storage_tank:1,barn:1,farm_auxiliary:1};
+function pip(pt,ring){var x=pt[1],y=pt[0],ins=false;
+  for(var i=0,j=ring.length-1;i<ring.length;j=i++){var xi=ring[i][1],yi=ring[i][0],xj=ring[j][1],yj=ring[j][0];
+    if(((yi>y)!=(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))ins=!ins}return ins}
+function centroid(r){var a=0,b=0;r.forEach(function(p){a+=p[0];b+=p[1]});return[a/r.length,b/r.length]}
+function areaM2(r){var la=centroid(r)[0]*Math.PI/180,kx=111320*Math.cos(la),ky=110540,s=0;
+  for(var i=0;i<r.length;i++){var p=r[i],q=r[(i+1)%r.length];s+=(p[1]*kx)*(q[0]*ky)-(q[1]*kx)*(p[0]*ky)}return Math.abs(s)/2}
+function dist(a,b){var la=a[0]*Math.PI/180;var dx=(a[1]-b[1])*111320*Math.cos(la),dy=(a[0]-b[0])*110540;return Math.sqrt(dx*dx+dy*dy)}
+
+var selected=null,layerHouses=L.layerGroup().addTo(map),layerLabels=L.layerGroup().addTo(map);
+var STY={fillColor:'#fff',fillOpacity:.3,color:'#fff',weight:2,opacity:.95};
+var HOV={fillOpacity:.55},SEL={fillColor:'#ffd23f',fillOpacity:.6,color:'#fff',weight:3};
+var card=document.getElementById('card');
+document.getElementById('cardX').onclick=function(){card.style.display='none';if(selected){selected.setStyle(STY);selected=null}};
+
+function build(d){
+  var els=d.elements,bld=[],adr=[];
+  els.forEach(function(e){
+    if(e.type==='way'&&e.tags&&e.tags.building&&e.geometry&&e.geometry.length>2){
+      var ring=e.geometry.map(function(g){return[g.lat,g.lon]});
+      bld.push({id:e.id,tags:e.tags,ring:ring});
+    }else if(e.type==='node'&&e.tags&&e.tags['addr:housenumber']){
+      adr.push({pt:[e.lat,e.lon],nr:e.tags['addr:housenumber'],st:e.tags['addr:street']||''});
+    }
+  });
+  if(!bld.length){fail();return}
+  var used={};
+  bld.forEach(function(b){
+    var t=b.tags;
+    if(t['addr:housenumber']){b.nr=t['addr:housenumber'];b.st=t['addr:street']||''}
+    else for(var i=0;i<adr.length;i++){if(!used[i]&&pip(adr[i].pt,b.ring)){b.nr=adr[i].nr;b.st=adr[i].st;used[i]=1;break}}
+    b.area=areaM2(b.ring);b.c=centroid(b.ring);
+    b.out=!!OUT[t.building]||(!b.nr&&b.area<35);
+  });
+  // adresser uden for en bygning: tæt på det nærmeste hus
+  adr.forEach(function(a,i){if(used[i])return;var best=null,bd=25;
+    bld.forEach(function(b){if(b.out||b.nr)return;var dd=dist(a.pt,b.c);if(dd<bd){bd=dd;best=b}});
+    if(best){best.nr=a.nr;best.st=a.st;used[i]=1}});
+
+  var all=[],houses=0;
+  bld.forEach(function(b){
+    if(b.out){L.polygon(b.ring,{color:'#fff',weight:1,opacity:.5,fill:false,interactive:false}).addTo(layerHouses);return}
+    houses++;
+    var poly=L.polygon(b.ring,STY).addTo(layerHouses);
+    all=all.concat(b.ring);
+    poly.on('mouseover',function(){if(poly!==selected)poly.setStyle(HOV)});
+    poly.on('mouseout',function(){if(poly!==selected)poly.setStyle(STY)});
+    poly.on('click',function(ev){
+      L.DomEvent.stopPropagation(ev);
+      if(selected&&selected!==poly)selected.setStyle(STY);
+      selected=poly;poly.setStyle(SEL);
+      var adrTxt=b.nr?((b.st||'Kiplings Allé')+' '+b.nr):'Hus uden adresse i OpenStreetMap';
+      document.getElementById('cT').textContent=adrTxt;
+      document.getElementById('cP').textContent='9260 Gistrup · grundflade ca. '+Math.round(b.area)+' m²';
+      document.getElementById('cL').href='https://www.openstreetmap.org/way/'+b.id;
+      card.style.display='block';
+    });
+    if(b.nr)L.marker(b.c,{interactive:false,icon:L.divIcon({className:'',html:'<div class="nr">'+String(b.nr).replace(/</g,'')+'</div>',iconSize:[40,16],iconAnchor:[20,8]})}).addTo(layerLabels);
+  });
+  map.on('click',function(){card.style.display='none';if(selected){selected.setStyle(STY);selected=null}});
+  function lab(){if(map.getZoom()>=18)layerLabels.addTo(map);else map.removeLayer(layerLabels)}
+  map.on('zoomend',lab);
+  map.fitBounds(L.latLngBounds(all),{padding:[30,60]});
+  lab();
+  statusEl.style.display='none';
+}
+setBase(true);
+load();
+})();
+</script>
+</body>
+</html>
