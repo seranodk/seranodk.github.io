@@ -35,7 +35,7 @@
     "https://seranodk.github.io/Sensible/",
     "https://seranodk.github.io/Sensible/index.html"
    ],
-   "bytes": 231682
+   "bytes": 231738
   },
   {
    "repo": "Formel1",
@@ -57,7 +57,7 @@
     "https://seranodk.github.io/Ishockey/index.html",
     "https://seranodk.github.io/Ishockey/manifest.webmanifest"
    ],
-   "bytes": 109692
+   "bytes": 109793
   },
   {
    "repo": "Brikker",
@@ -96,7 +96,7 @@
     "https://seranodk.github.io/Tennis/index.html",
     "https://seranodk.github.io/Tennis/manifest.webmanifest"
    ],
-   "bytes": 168494
+   "bytes": 168627
   },
   {
    "repo": "Flipgame",
@@ -253,6 +253,15 @@
    "bytes": 248443
   },
   {
+   "repo": "puslespil",
+   "navn": "Puslespil",
+   "filer": [
+    "https://seranodk.github.io/puslespil/",
+    "https://seranodk.github.io/puslespil/index.html"
+   ],
+   "bytes": 208322
+  },
+  {
    "repo": "atlektik",
    "navn": "Atletik",
    "filer": [
@@ -280,5 +289,5 @@
    "bytes": 114983
   }
  ],
- "id": "60f4ee0856da"
+ "id": "a8db6347a6ab"
 }

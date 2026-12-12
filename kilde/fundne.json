@@ -99,14 +99,14 @@
         ],
         [
           "index.html",
-          104183
+          104284
         ],
         [
           "manifest.webmanifest",
           545
         ]
       ],
-      "sha": "418db6c09162c6b1194acfb0c9a9e2afaf1186e2"
+      "sha": "32aee50e2e581cfb948ebda1b6a2a96cf346a865"
     },
     "version": "0.23.0"
   },
@@ -202,10 +202,10 @@
       "filer": [
         [
           "index.html",
-          231682
+          231738
         ]
       ],
-      "sha": "5e4c88d299f77ad995e53a59de6993fcc75ac4b2"
+      "sha": "6db3df41961ff785ff522fbb4f7ea23f7c104105"
     },
     "version": "0.106"
   },
@@ -229,14 +229,14 @@
         ],
         [
           "index.html",
-          143817
+          143950
         ],
         [
           "manifest.webmanifest",
           523
         ]
       ],
-      "sha": "fb61579adc30af6df3b121441dcc14d6ed2f440a"
+      "sha": "ebe0aca12b554599203c30affc5f4f9261965bd3"
     },
     "version": "4.8"
   },
@@ -419,6 +419,18 @@
       "sha": "3f620dd5d44bd4ab270a850229ec62e711956fd6"
     },
     "version": "0.8"
+  },
+  "puslespil": {
+    "offline": {
+      "filer": [
+        [
+          "index.html",
+          208322
+        ]
+      ],
+      "sha": "b86a4498a0c70d1621f47dc1c1d9a5a9f93ff76b"
+    },
+    "version": "0.1"
   },
   "skyggeleg": {
     "offline": {
