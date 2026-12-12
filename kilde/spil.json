@@ -128,6 +128,12 @@
       "navn": "Frontlinjen",
       "genre": "Strategi",
       "beskrivelse": "Anden Verdenskrig i isometrisk action-strategi. Styr riflere, MG, bazooka, snigskytte, mørter og kampvogne, brug dækning og tag fjendens stillinger på 10 baner."
+    },
+    {
+      "repo": "puslespil",
+      "navn": "Puslespil",
+      "genre": "Puslespil",
+      "beskrivelse": "Læg puslespil med 24 farverige billeder, fra savannen til rummet. Vælg 64, 100 eller 144 brikker, så klikker de på plads, og en lampe viser vej. Lige til børn fra 6 år."
     }
   ],
   "skaermbilleder": {
@@ -166,6 +172,12 @@
         "ArrowUp"
       ],
       "ventetid": 4000
+    },
+    "puslespil": {
+      "klik": [
+        ".card[data-id=\"3\"]"
+      ],
+      "ventetid": 2500
     }
   }
 }
