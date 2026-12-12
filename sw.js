@@ -33,7 +33,16 @@ self.addEventListener('fetch', e => {
   e.respondWith((async () => {
     try {
       const net = fetch(req);
-      const res = req.mode === 'navigate' ? await medTidsgraense(net, 6000) : await net;
+      let res;
+      if (req.mode === 'navigate') {
+        // langsomt net: brug kun den gemte kopi, hvis der findes en; ellers vent på nettet
+        try { res = await medTidsgraense(net, 6000); }
+        catch (e) {
+          const c = await caches.open(CACHE);
+          const gemt = await c.match(req, { ignoreSearch: true });
+          res = gemt || await net;
+        }
+      } else res = await net;
       // hold gemte filer friske, når der er net
       if (res.ok && (res.type === 'basic' || res.type === 'cors')) {
         const c = await caches.open(CACHE);
