@@ -1195,7 +1195,7 @@ SC('Uhyggeslottet', 'Eventyr', g => {
 });
 
 // ===== Puslespil – spilmotor =====
-const VERSION = '0.1';
+const VERSION = '0.2';
 const SIZES = [{ n: 8, label: 'Let', cnt: 64 }, { n: 10, label: 'Mellem', cnt: 100 }, { n: 12, label: 'Svær', cnt: 144 }];
 const MM = 0.36;               // kant omkring en brik til "knopper" (andel af brikkens bredde)
 const HALL = 'https://seranodk.github.io/';
@@ -1430,7 +1430,18 @@ function draw() {
   for (const p of G.pieces) (p.fixed ? fixed : loose).push(p);
   loose.sort((a, b) => a.z - b.z);
   const off = MM * cs, BW = G.BW;
-  for (const p of fixed) ctx.drawImage(p.bmp, p.x - off, p.y - off, BW, BW);
+  for (const p of fixed) {
+    const age = p.pop ? now - p.pop : 1e9;
+    if (age < 520) {
+      const t = age / 520, k = 1 + .22 * Math.sin(Math.PI * Math.min(1, t * 1.15)) * (1 - t * .3), cx = p.x + cs / 2, cy = p.y + cs / 2;
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(k, k); ctx.translate(-cx, -cy);
+      ctx.shadowColor = 'rgba(255,225,80,.95)'; ctx.shadowBlur = 26 * dpr * s * (1 - t);
+      ctx.drawImage(p.bmp, p.x - off, p.y - off, BW, BW);
+      ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0;
+      ctx.translate(p.x, p.y); ctx.globalAlpha = .75 * (1 - t); ctx.fillStyle = '#fff'; ctx.fill(p.path);
+      ctx.restore();
+    } else ctx.drawImage(p.bmp, p.x - off, p.y - off, BW, BW);
+  }
   const dragged = drag ? new Set(drag.grp.members) : null;
   for (const p of loose) {
     const dim = store.edge && !p.edge;
@@ -1450,18 +1461,22 @@ function draw() {
     ctx.globalAlpha = t; ctx.drawImage(G.img, G.bx, G.by); ctx.globalAlpha = 1;
   }
   // effekter (glimt når en brik falder på plads)
-  G.fx = G.fx.filter(f => now - f.t0 < 650);
+  G.fx = G.fx.filter(f => now - f.t0 < 900);
   for (const f of G.fx) {
-    const t = (now - f.t0) / 650;
-    ctx.globalAlpha = 1 - t; ctx.lineWidth = cs * .06 * (1 - t); ctx.strokeStyle = '#fff6a8';
-    ctx.beginPath(); ctx.arc(f.x, f.y, cs * (.3 + .9 * t), 0, TAU); ctx.stroke();
-    for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + f.a, d = cs * (.35 + .8 * t); star5(ctx, f.x + Math.cos(a) * d, f.y + Math.sin(a) * d, cs * .09 * (1 - t) + 1, '#ffe14d', false); }
+    const t = (now - f.t0) / 900, e = 1 - Math.pow(1 - t, 2);
+    ctx.globalAlpha = 1 - t; ctx.lineWidth = cs * .09 * (1 - t); ctx.strokeStyle = '#fff6a8';
+    ctx.beginPath(); ctx.arc(f.x, f.y, cs * (.3 + 1.5 * e), 0, TAU); ctx.stroke();
+    ctx.lineWidth = cs * .05 * (1 - t); ctx.strokeStyle = '#ffd23d';
+    ctx.beginPath(); ctx.arc(f.x, f.y, cs * (.2 + 1.0 * e), 0, TAU); ctx.stroke();
+    for (let k = 0; k < 10; k++) { const a = k / 10 * TAU + f.a, d = cs * (.35 + 1.3 * e); star5(ctx, f.x + Math.cos(a) * d, f.y + Math.sin(a) * d, cs * .15 * (1 - t) + 1, k % 2 ? '#ffe14d' : '#fff', false); }
     ctx.globalAlpha = 1;
   }
+  // brikker der falder tilbage i bunken
+  stepFalls(now);
 }
 function rrect(g, x, y, w, h, r) { g.beginPath(); rr(g, x, y, w, h, r); }
 function loop() {
-  if (G && (needDraw || G.hint || G.fx.length || G.won)) { draw(); needDraw = false; if (G.won && performance.now() - G.wonAt > 1000 && !G.fx.length) { } }
+  if (G && (needDraw || G.hint || G.fx.length || (G.falls && G.falls.length) || G.won)) { draw(); needDraw = false; if (G.won && performance.now() - G.wonAt > 1000 && !G.fx.length) { } }
   requestAnimationFrame(loop);
 }
 
@@ -1482,6 +1497,7 @@ function resize(force) {
   needDraw = true;
 }
 function relayout(m, L) {
+  finishFalls();
   const old = { bx: G.bx, by: G.by, pile: G.pile }, cs = G.cs;
   applyLayout(m, L);
   for (const gr of G.groups) {
@@ -1521,6 +1537,7 @@ function onDown(e) {
   }
   if (ptrs.size > 2 || gest) return;
   if (G.won) return;
+  finishFalls();
   const w = toWorld(q.x, q.y), p = pick(w.x, w.y, e.pointerType !== 'mouse');
   if (p) {
     const gr = G.groups[p.g]; gr.members.forEach(i => { G.pieces[i].z = ++G.zc; });
@@ -1587,6 +1604,37 @@ function trySnapBoard(gr) {
   if (Math.hypot(a.x - ex, a.y - ey) < cs * .55) { shiftGroup(gr, ex - a.x, ey - a.y); makeFixed(gr); return true; }
   return false;
 }
+// ---------- forkert: brikken falder ned i bunken ----------
+function startFall(gr) {
+  const cs = G.cs, ms = gr.members.map(i => G.pieces[i]);
+  let cx = 0, cy = 0; for (const p of ms) { cx += p.x + cs / 2; cy += p.y + cs / 2; } cx /= ms.length; cy /= ms.length;
+  if (cx < G.bx - cs * .3 || cx > G.bx + SZ + cs * .3 || cy < G.by - cs * .3 || cy > G.by + SZ + cs * .3) return false; // ligger allerede i bunken
+  const P = G.pile; let minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9;
+  for (const p of ms) { minx = Math.min(minx, p.x); maxx = Math.max(maxx, p.x + cs); miny = Math.min(miny, p.y); maxy = Math.max(maxy, p.y + cs); }
+  const w = maxx - minx, h = maxy - miny;
+  let tx = G.mode === 'v' ? Math.min(Math.max(minx, P.x), P.x + P.w - w) : P.x + Math.random() * Math.max(0, P.w - w);
+  const ty = P.y + P.h - h - Math.random() * Math.min(P.h * .35, cs * 2);
+  const dx = tx - minx, dy = ty - miny;
+  G.falls = G.falls || [];
+  G.falls.push({ gr, from: ms.map(p => [p.x, p.y]), ms, dx, dy, t0: performance.now(), dur: 650 + Math.min(500, Math.abs(dy) * .25), tilt: (Math.random() - .5) });
+  for (const p of ms) p.z = ++G.zc + 1000;
+  gr.falling = true; needDraw = true; return true;
+}
+function stepFalls(now) {
+  if (!G || !G.falls || !G.falls.length) return;
+  const keep = [];
+  for (const f of G.falls) {
+    let t = (now - f.t0) / f.dur; if (t >= 1) t = 1;
+    // tyngdekraft: falder med accelererende fart og hopper lidt til sidst
+    let ey; if (t < .72) { const u = t / .72; ey = u * u; } else if (t < .88) { const u = (t - .72) / .16; ey = 1 - .07 * Math.sin(u * Math.PI); } else { const u = (t - .88) / .12; ey = 1 - .02 * Math.sin(u * Math.PI); }
+    const ex = 1 - Math.pow(1 - Math.min(1, t / .72), 2);
+    f.ms.forEach((p, k) => { p.x = f.from[k][0] + f.dx * ex; p.y = f.from[k][1] + f.dy * ey; });
+    if (t < 1) keep.push(f); else { f.gr.falling = false; for (const p of f.ms) p.z = ++G.zc; saveGame(); }
+    needDraw = true;
+  }
+  G.falls = keep;
+}
+function finishFalls() { if (!G || !G.falls) return; for (const f of G.falls) { f.ms.forEach((p, k) => { p.x = f.from[k][0] + f.dx; p.y = f.from[k][1] + f.dy; }); f.gr.falling = false; } G.falls = []; }
 function dropGroup(gr) {
   const cs = G.cs, N = G.N; let fx = false, joined = false;
   if (trySnapBoard(gr)) fx = true;
@@ -1615,11 +1663,15 @@ function dropGroup(gr) {
     gr = cur;
   }
   if (!fx) { for (const i of gr.members) G.pieces[i].z = ++G.zc; }
+  let fell = false;
+  if (!fx && !joined) fell = startFall(gr);
   const now = performance.now();
   if (fx) {
-    play('snap', .9, .93 + Math.random() * .14);
-    for (const i of gr.members) { const p = G.pieces[i]; if (gr.members.length < 12 || i % 3 === 0) G.fx.push({ x: p.x + G.cs / 2, y: p.y + G.cs / 2, t0: now, a: Math.random() * 3 }); }
+    play('snap', 1, .93 + Math.random() * .14); setTimeout(() => play('ping', .6, 1 + Math.random() * .1), 90);
+    try { navigator.vibrate && navigator.vibrate(gr.members.length > 1 ? [30, 40, 30] : 35); } catch (e) { }
+    for (const i of gr.members) { const p = G.pieces[i]; p.pop = now; if (gr.members.length < 12 || i % 3 === 0) G.fx.push({ x: p.x + G.cs / 2, y: p.y + G.cs / 2, t0: now, a: Math.random() * 3 }); }
   } else if (joined) play('join', .9, .95 + Math.random() * .1);
+  else if (fell) play('pick', .5, .7);
   updateProgress(); saveGame();
   if (G.fixedCount === G.pieces.length) win();
   needDraw = true;

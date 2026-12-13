@@ -12,3 +12,7 @@ Læg puslespil med rigtige brikker, til børn fra 6 år. Virker på mobil og com
 - Gemmer automatisk, så man kan fortsætte senere. ✓ markerer de puslespil, man har klaret
 - Rigtige lyde (se lyde/CREDITS.md), konfetti og klapsalver når billedet er færdigt
 - Knappen "Forfra" spørger først, om man er sikker
+
+## Version 0.2
+- Passer brikken ikke, når man slipper den på brættet, falder den med tyngdekraft ned i bunken, så man kan prøve igen.
+- Meget tydeligere effekt, når en brik sidder rigtigt: brikken popper op med glød og hvidt glimt, dobbelte ringe, flere stjerner, ekstra "ping" og vibration på telefoner.
