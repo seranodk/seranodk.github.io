@@ -134,6 +134,12 @@
       "navn": "Puslespil",
       "genre": "Puslespil",
       "beskrivelse": "Læg puslespil med 24 farverige billeder, fra savannen til rummet. Vælg 64, 100 eller 144 brikker, så klikker de på plads, og en lampe viser vej. Lige til børn fra 6 år."
+    },
+    {
+      "repo": "admiral",
+      "navn": "Admiral",
+      "genre": "Søslag",
+      "beskrivelse": "Før en dansk fregat i Tordenskjolds tid. Udnyt vinden, vend bredsiden mod svenskerne og fyr med kugler, kædekugler eller druer. Seks slag fra Øresund til Dynekilen."
     }
   ],
   "skaermbilleder": {
@@ -178,6 +184,12 @@
         ".card[data-id=\"3\"]"
       ],
       "ventetid": 2500
+    },
+    "admiral": {
+      "klik": [
+        "#b2"
+      ],
+      "ventetid": 5000
     }
   }
 }
