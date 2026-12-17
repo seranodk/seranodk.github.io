@@ -547,15 +547,15 @@
         ],
         [
           "index.html",
-          378052
+          389033
         ],
         [
           "manifest.webmanifest",
           296
         ]
       ],
-      "sha": "9ade40ea9c8e3b2a5650faad1757b13128b80d40"
+      "sha": "059f742d4f88b2b4bf2929eeda46579e3f5499e9"
     },
-    "version": "0.1"
+    "version": "0.2"
   }
 }
