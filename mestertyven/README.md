@@ -16,6 +16,10 @@ Snig dig gennem et kunstmuseum om natten og stjæl diamanten. Vagterne er kloge:
 ## Baner
 Kapitel 1 – Kunstmuseet: Første kup · Lyset går · Kameraerne · Lasergangen · Østfløjen ved nat
 
+## Version 0.2.1
+- Tyven går roligt og naturligt: kortere skridt, armene langs siden med et lille sving
+- Ringene omkring tyven og ved skridt/mønter er fjernet – kun et svagt skær under fødderne
+
 ## Version 0.2
 - Større baner (32–40 rækker) – kameraet følger tyven op og ned, bredden passer altid til skærmen
 - Flere vagter (2–5 pr. bane) med længere ruter gennem flere rum, og de kigger sig over skulderen indimellem
