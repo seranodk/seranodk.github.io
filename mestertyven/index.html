@@ -512,135 +512,180 @@ function thiefOutline(x, y, ang, col, dash) {
 }
 
 
-// ===== Baner: Kapitel 1 – Kunstmuseet (v0.2: store baner, kameraet følger tyven) =====
-// Koordinater i felter (1 felt = 26 px). Vagternes ruter: [x, y, hvile, sekunder]
-// Møbler, statuer, malerier og skabe sættes automatisk (se pynt() i game.js) og tjekkes, så de aldrig spærrer vejen.
+// ===== Baner: 5 kup × 5 baner = 25 baner =====
+// Banerne bygges af en fast "tegning" pr. bane (samme bane hver gang), som bliver større og sværere.
+// Bredden er altid 15 felter, så banen passer til skærmen – højden vokser fra 42 til 86 felter.
 const KAPITLER = [
-  { navn: 'Kunstmuseet', kind: 0 },
-  { navn: 'Herregården', kind: 1 },
-  { navn: 'Nationalbanken', kind: 2 },
-  { navn: 'Kongeslottet', kind: 3 },
-  { navn: 'Diamantbørsen', kind: 4 },
+  { navn: 'Kunstmuseet', kind: 0, floors: ['.', '.', ','], hall: '=',
+    ws: { top: '#231d2c', top2: '#302739', edge: '#c9a24a', face: '#4a1622', face2: '#6e2232', trim: '#d8b35a', wains: '#2a0c14' },
+    navne: ['Første kup', 'Lyset går', 'Kameraerne', 'Lasergangen', 'Østfløjen ved nat'] },
+  { navn: 'Herregården', kind: 1, floors: [',', ',', '.'], hall: '=',
+    ws: { top: '#1f241c', top2: '#2b3226', edge: '#b9a26a', face: '#2f4a32', face2: '#44684a', trim: '#cdb27a', wains: '#1a2a1c' },
+    navne: ['Bag hækken', 'Jagtstuen', 'Bibliotekets hemmelighed', 'Spejlsalen', 'Grevens soveværelse'] },
+  { navn: 'Nationalbanken', kind: 2, floors: ['_', '.', '_'], hall: '=',
+    ws: { top: '#1c2129', top2: '#272e38', edge: '#9aa6b5', face: '#39424f', face2: '#566273', trim: '#c9d2dc', wains: '#20262e' },
+    navne: ['Kassehallen', 'Arkivet', 'Pengetransporten', 'Boks nr. 7', 'Hovedboksen'] },
+  { navn: 'Kongeslottet', kind: 3, floors: ['k', '.', ','], hall: 'r',
+    ws: { top: '#241a12', top2: '#33261a', edge: '#e2bd62', face: '#2f4a3c', face2: '#43685a', trim: '#e2bd62', wains: '#1a2a22' },
+    navne: ['Slotsgården', 'Riddersalen', 'Dronningens gemakker', 'Skatkammeret', 'Kronjuvelerne'] },
+  { navn: 'Diamantbørsen', kind: 4, floors: ['k', '_', '.'], hall: '=',
+    ws: { top: '#121a24', top2: '#1a2634', edge: '#6fd8ff', face: '#16324a', face2: '#22506e', trim: '#8fe6ff', wains: '#0c1a26' },
+    navne: ['Handelsgulvet', 'Sikkerhedszonen', 'Slibeværkstedet', 'Direktørens kontor', 'Den Blå Stjerne'] },
 ];
 
-const BANER = [
-  // ---------------- Bane 1 ----------------
-  {
-    navn: 'Første kup', intro: 'Tag diamanten øverst i museet og slip ud samme vej.', seed: 11, skabe: 5,
-    tips: ['Hold dig ude af lommelygtens lys', 'Kast en mønt – vagterne går hen og undersøger lyden', 'Stil dig ved et skab og tryk GEM'],
-    map: ["###############", "#,,,,,#.......#", "W,,,,,#.......#", "#,,,,,D.......#", "#,,,,,#.......W", "#,,,,,#.......#",
-      "###D#####D#####", "#.............#", "W.............W", "#.............#", "#.............#", "#####D###D#####",
-      "#......#......#", "#......#......#", "#......D......#", "#......#......#", "#......#......#", "###D#######D###",
-      "#.....#.......#", "#.....#.......#", "#.....D.......W", "#.....#.......#", "##D####.......#", "#......###D####",
-      "#.............#", "#.............#", "#......=......#", "#......=......#", "W......=......W", "#......=......#",
-      "#......=......#", "#######D#######"],
-    lamps: [[7, 27, 80]],
-    loot: [[10.5, 3, 'diamant', true], [3.5, 14, 'krone'], [10.5, 20, 'vase']],
-    guards: [
-      [[2, 8, 'look', 2], [12, 8], [9.5, 3, 'look', 2.5], [12, 9.5, 'yawn', 2], [3, 9.5], [3, 3.5, 'look', 2], [2, 9]],
-      [[3, 13, 'watch', 2], [10.5, 13.5], [10.5, 16, 'look', 2], [11, 20.5, 'scratch', 1.5], [9, 24.5, 'look', 2], [3, 19.5], [3, 15.5]],
-    ],
-    start: [7, 30],
-  },
-  // ---------------- Bane 2 ----------------
-  {
-    navn: 'Lyset går', intro: 'Hallerne er oplyst. Sikringsskabet nederst til venstre slukker lyset.', seed: 23, skabe: 6,
-    tips: ['I oplyste rum kan vagterne se dig på lang afstand', 'Slukker du lyset, går en vagt hen for at tænde igen', 'Går du hurtigt, kan de høre dine skridt'],
-    map: ["###############", "#.....#,,,,,,,#", "W.....#,,,,,,,#", "#.....D,,,,,,,#", "#.....#,,,,,,,#", "##D#####D######",
-      "#.............#", "#.............#", "#....=====....#", "#.............#", "#.............#", "####D#####D####",
-      "#,,,,,,#......#", "#,,,,,,#......#", "#,,,,,,D......W", "#,,,,,,#......#", "#,,,,,,#......#", "###D#######D###",
-      "#.............#", "W.............#", "#.............#", "#......#......#", "####D#####D####", "#,,,,,,,#.....#",
-      "#,,,,,,,#.....#", "#,,,,,,,D.....#", "#,,,,,,,#.....#", "#,,,,,,,#.....#", "###D#######D###", "#.............#",
-      "#.............#", "#......=......#", "W......=......W", "#......=......#", "#......=......#", "#######D#######"],
-    lamps: [[4, 8.5, 95], [11, 8.5, 95], [7, 19.5, 95], [7, 32, 85]],
-    loot: [[10.5, 2.5, 'diamant', true], [3, 2.6, 'halskaede'], [3.5, 14, 'krone']],
-    fuse: [1, 28],
-    guards: [
-      [[1.6, 7, 'look', 2], [13, 7, 'watch', 2], [13, 10], [7, 9.6, 'cough', 1.5], [1.6, 10]],
-      [[3, 3, 'look', 2], [9, 2.6], [12.5, 3.5, 'yawn', 2], [8.5, 4, 'look', 2], [4, 7.5], [2, 3.5]],
-      [[3, 13, 'look', 2], [11, 13], [11, 16, 'watch', 2], [11, 19.5], [3, 20, 'look', 2], [4, 25, 'scratch', 1.5], [11, 25], [4, 16]],
-    ],
-    start: [7, 34],
-  },
-  // ---------------- Bane 3 ----------------
-  {
-    navn: 'Kameraerne', intro: 'Kameraer udløser alarmen. Uden strøm er de blinde.', seed: 37, skabe: 6,
-    tips: ['Kameraets røde kegle drejer frem og tilbage', 'Sluk strømmen – så slukker kameraerne også', 'Alarm: alle vagter leder der, hvor du blev set'],
-    map: ["###############", "#.......#,,,,,#", "#.......#,,,,,#", "#.......D,,,,,#", "#.......#,,,,,#", "#.......###D###",
-      "#.......#.....#", "####D####.....#", "#,,,,,,,D.....#", "#,,,,,,,#.....#", "#,,,,,,,#.....#", "#,,,,,,,###D###",
-      "##D###........#", "#.....#.......#", "#.....D.......W", "#.....#.......#", "#.....#.......#", "###D###.......#",
-      "#.............#", "#.............#", "#####D###D#####", "#......#......#", "W......#......#", "#......D......#",
-      "#......#......#", "#......#......#", "###D#######D###", "#.....#.......#", "#.....#.......#", "#.....D.......#",
-      "#.....#.......#", "##D####.......#", "#......###D####", "#.............#", "#......=......#", "W......=......W",
-      "#......=......#", "#######D#######"],
-    lamps: [[11, 15, 75], [4, 9.5, 55], [7, 34.5, 80]],
-    loot: [[4, 3.4, 'diamant', true], [11, 2.5, 'krone'], [3.5, 23.5, 'vase']],
-    fuse: [5, 17],
-    cams: [[1.2, 1.2, .8, .7], [13.8, 12.2, 2.35, .6], [13.8, 27.2, 2.4, .6]],
-    guards: [
-      [[2, 2, 'look', 2], [6.5, 4.5], [4.5, 7.5], [4, 9.8, 'watch', 2], [7, 10.5], [2, 5, 'yawn', 2]],
-      [[11, 2.5, 'look', 2], [11, 8], [12, 13, 'cough', 1.5], [9, 16], [3, 18.5, 'look', 2], [11, 18.5]],
-      [[3, 22, 'look', 2], [11, 22], [11, 25, 'watch', 2], [3, 28, 'scratch', 1.5], [10, 29.5], [3, 24]],
-    ],
-    start: [7, 36],
-  },
-  // ---------------- Bane 4 ----------------
-  {
-    navn: 'Lasergangen', intro: 'Laserne blinker i et mønster. De kører på eget batteri.', seed: 41, skabe: 6,
-    tips: ['Røde stråler = alarm, hvis du rører dem', 'Se på mønstret, før du går', 'Diamanten ligger i boksen øverst'],
-    map: ["###############", "#.............#", "#.............#", "#.............#", "########D######", "#.....#.......#",
-      "#.....#.......#", "#.....D.......#", "#.....#.......#", "###D###.......#", "#.....###D#####", "#.............#",
-      "#.............#", "#.............#", "#####D#####D###", "#,,,,,,#......#", "#,,,,,,#......#", "#,,,,,,D......#",
-      "#,,,,,,#......#", "###D####......#", "#.......###D###", "#.............#", "#.............#", "W.............W",
-      "#####D###D#####", "#......#......#", "#......#......#", "#......D......#", "#......#......#", "###D#######D###",
-      "#.............#", "#.............#", "#.............#", "#.............#", "#......=......#", "#......=......#",
-      "#......=......#", "#######D#######"],
-    props: [['pedestal', 7, 1.6]],
-    lamps: [[7, 1.6, 70], [7.5, 12, 90], [7.5, 22, 85], [7, 33, 85]],
-    loot: [[7, 1.6, 'diamant', true], [3, 6.5, 'krone'], [12, 17, 'guldur']],
-    fuse: [1, 14],
-    cams: [[13.8, 11.2, 2.4, .55], [1.2, 30.2, .8, .5]],
-    lasers: [[1, 2.9, 14, 2.9, 1.8, 1.4, 0], [1, 3.7, 14, 3.7, 1.8, 1.4, 1.6], [4.9, 11, 4.9, 14, 2, 1.6, 0], [9.6, 11, 9.6, 14, 2, 1.6, 1.8],
-      [5, 21, 5, 24, 2.2, 1.5, .7], [10, 21, 10, 24, 2.2, 1.5, 2.1]],
-    guards: [
-      [[1.6, 12.5, 'look', 2], [13.2, 12.5, 'watch', 2], [13.2, 13.4], [1.6, 13.4, 'yawn', 2]],
-      [[10, 6, 'look', 2], [12.5, 9], [10, 17, 'look', 2], [12.5, 18.5], [8.5, 16, 'cough', 1.5]],
-      [[1.6, 22, 'look', 2], [13, 22, 'scratch', 1.5], [11, 26.5], [3, 27, 'look', 2], [2, 22.5]],
-      [[3, 26.5, 'look', 2], [11, 26.5, 'watch', 2], [12, 22.5], [3, 22.5, 'look', 2]],
-    ],
-    start: [7, 36],
-  },
-  // ---------------- Bane 5 ----------------
-  {
-    navn: 'Østfløjen ved nat', intro: 'Fem vagter, kameraer og lasere. Det store kup.', seed: 53, skabe: 7,
-    tips: ['Vagterne deler ét fælles gæt – de blå prikker', 'Kast en mønt for at lokke en vagt væk fra døren', 'Diamanten ligger i laserrummet'],
-    map: ["###############", "#,,,,,#.......#", "W,,,,,#.......#", "#,,,,,D.......#", "#,,,,,#.......W",
-      "###D###...=...#", "#.....#...=...#", "#.....#...=...#", "#.....D...=...#", "#.....#...=...#",
-      "###D######D####", "#.............#", "W.............W", "#.............#", "####D#####D####",
-      "#,,,,,,#......#", "#,,,,,,#......#", "#,,,,,,D......#", "#,,,,,,#......#", "#,,,,,,#......#",
-      "#,,,,,,###D####", "#.............#", "#.............#", "#######D#######", "#.....#.......#",
-      "#.....#.......#", "#.....D.......#", "#.....#.......W", "##D####.......#", "#......###D####",
-      "#.............#", "W.............#", "#.............#", "####D#####D####", "#......#......#",
-      "#......D......#", "#......#......#", "#......#......#", "#.............#", "#######D#######"],
-    extraMap: [[10, 1], [10, 2], [10, 3], [10, 4]],
-    lamps: [[7.5, 12, 80], [7, 31, 85]],
-    loot: [[10.5, 17.3, 'diamant', true], [8, 2.2, 'krone'], [2.5, 7, 'halskaede']],
-    fuse: [12, 20],
-    cams: [[1.2, 11.2, .75, .5], [13.8, 15.2, 2.35, .5]],
-    lasers: [[8.1, 15.6, 14, 15.6, 2.2, 1.6, 0], [8.1, 19.4, 14, 19.4, 2.2, 1.6, 1.9], [8.2, 15.3, 13.9, 19.1, 2.6, 1.8, 0.9]],
-    guards: [
-      [[2, 12, 'look', 2], [12.5, 12, 'watch', 2], [12.5, 13], [2, 13, 'yawn', 2]],
-      [[11.5, 1.6, 'look', 2.5], [11.5, 9, 'cough', 1.5], [8, 9], [8, 4.5, 'look', 2]],
-      [[4, 16, 'look', 2], [2, 18, 'watch', 2], [9.5, 16.2, 'look', 2], [12.8, 18.6, 'scratch', 1.5]],
-      [[2, 21.5, 'look', 2], [12, 21.5], [10, 25, 'watch', 2], [3, 25, 'look', 2]],
-      [[2, 30.5, 'look', 2], [12, 30.5, 'yawn', 2], [10, 26.5], [3.5, 26.5, 'look', 2]],
-    ],
-    start: [7, 38],
-  },
+const TIPS = [
+  ['Hold dig ude af lommelygtens lys', 'Kast en mønt – vagterne går hen og undersøger lyden', 'Stil dig ved et skab og tryk GEM'],
+  ['I oplyste rum kan vagterne se dig på lang afstand', 'Slukker du lyset, går en vagt hen for at tænde igen', 'Går du hurtigt, kan de høre dine skridt'],
+  ['Kameraets røde kegle drejer frem og tilbage', 'Sluk strømmen – så slukker kameraerne også', 'Alarm: alle vagter leder der, hvor du blev set'],
+  ['Røde stråler = alarm, hvis du rører dem', 'Laserne blinker i et mønster – vent på dit øjeblik', 'Laserne kører på eget batteri'],
+  ['Vagterne deler ét fælles gæt – de blå prikker', 'Bryd sigtelinjen, og gem dig, før de når frem', 'Kast en mønt for at lokke en vagt væk fra døren'],
 ];
+
+function lagBane(i) {
+  const ch = KAPITLER[Math.floor(i / 5)], k = i % 5;
+  let s = 7919 + i * 104729; const rand = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+  const ri = (a, b) => a + Math.floor(rand() * (b - a + 1));
+  const pick = a => a[Math.floor(rand() * a.length)];
+  const R = Math.min(86, 42 + i * 2);
+  const C = 15;
+  const g = Array.from({ length: R }, () => Array(C).fill('#'));
+  const rooms = [];
+  const bands = [];
+  // bånd ovenfra og ned – hvert bånd er en hal, en gang eller 2–3 rum side om side
+  let y = 1;
+  while (y < R - 1) {
+    const rest = R - 1 - y;
+    let h, type;
+    if (rest <= 9) { h = rest; type = 'start'; }
+    else {
+      h = rand() < .18 ? 2 : ri(3, 6);
+      if (rest - h - 1 < 6) h = rest - 7;
+      type = h <= 2 ? 'gang' : rand() < .3 ? 'hal' : rand() < .55 ? 'to' : 'tre';
+    }
+    const b = { y0: y, y1: y + h - 1, type, rooms: [] };
+    let cuts = [];
+    if (type === 'to') cuts = [ri(5, 9)];
+    if (type === 'tre') cuts = [ri(4, 5), ri(9, 10)];
+    const xs = [0, ...cuts, C - 1];
+    for (let r = 0; r < xs.length - 1; r++) {
+      const room = { x0: xs[r] + 1, x1: xs[r + 1] - 1, y0: b.y0, y1: b.y1, band: bands.length, floor: pick(ch.floors) };
+      for (let yy = room.y0; yy <= room.y1; yy++) for (let xx = room.x0; xx <= room.x1; xx++) g[yy][xx] = room.floor;
+      b.rooms.push(room); rooms.push(room);
+    }
+    for (const cx of cuts) g[ri(b.y0, b.y1)][cx] = 'D';
+    if ((type === 'hal' || type === 'start') && h >= 4) for (let yy = b.y0; yy <= b.y1; yy++) g[yy][7] = ch.hall;
+    bands.push(b);
+    y += h + 1;
+  }
+  // døre mellem båndene (1–2 stk.)
+  for (let n = 0; n < bands.length - 1; n++) {
+    const wy = bands[n].y1 + 1;
+    const ok = [];
+    for (let x = 1; x < C - 1; x++) { const a = g[wy - 1][x], b2 = g[wy + 1][x]; if (a !== '#' && a !== 'D' && b2 !== '#' && b2 !== 'D' && g[wy][x - 1] === '#' && g[wy][x + 1] === '#') ok.push(x); }
+    const cnt = rand() < .55 ? 2 : 1;
+    const used = [];
+    for (let c = 0; c < cnt && ok.length; c++) {
+      const x = pick(ok); if (used.some(u => Math.abs(u - x) < 3)) continue;
+      g[wy][x] = 'D'; used.push(x);
+    }
+    if (!used.length) g[wy][ok.length ? ok[0] : 7] = 'D';
+  }
+  g[R - 1][7] = 'D';
+  // sikkerhed: alle rum skal kunne nås fra indgangen – ellers laves en ekstra dør
+  const walk = (x, yy) => yy >= 0 && yy < R && x >= 0 && x < C && g[yy][x] !== '#' && g[yy][x] !== 'W';
+  for (let guard = 0; guard < 40; guard++) {
+    const seen = Array.from({ length: R }, () => Array(C).fill(false));
+    const q = [[7, R - 2]]; seen[R - 2][7] = true;
+    while (q.length) { const [x, yy] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = yy + dy; if (walk(nx, ny) && !seen[ny][nx]) { seen[ny][nx] = true; q.push([nx, ny]); } } }
+    let fixed = false;
+    for (let yy = 1; yy < R - 1 && !fixed; yy++) for (let x = 1; x < C - 1 && !fixed; x++) {
+      if (g[yy][x] !== '#') continue;
+      const pairs = [[[x, yy - 1], [x, yy + 1]], [[x - 1, yy], [x + 1, yy]]];
+      for (const [a, b2] of pairs) {
+        if (walk(...a) && walk(...b2) && seen[a[1]][a[0]] !== seen[b2[1]][b2[0]] && g[a[1]][a[0]] !== 'D' && g[b2[1]][b2[0]] !== 'D') { g[yy][x] = 'D'; fixed = true; break; }
+      }
+    }
+    if (!fixed) break;
+  }
+  for (let yy = 2; yy < R - 2; yy += ri(5, 9)) { const side = rand() < .5 ? 0 : C - 1; if (g[yy][side === 0 ? 1 : C - 2] !== '#') g[yy][side] = 'W'; }
+
+  const startBand = bands.length - 1;
+  const notStart = rooms.filter(r => r.band < startBand - 1 && r.x1 - r.x0 >= 2 && r.y1 - r.y0 >= 2);
+  const top = notStart.filter(r => r.y1 < R * .3);
+  const mid = notStart.filter(r => r.y0 > R * .3);
+  // skatten står midt i rummet, men aldrig lige op ad en dør
+  const center = r => {
+    let best = null, bd = 1e9;
+    const mx = (r.x0 + r.x1) / 2, my = (r.y0 + r.y1) / 2;
+    for (let yy = r.y0 + 1; yy <= r.y1 - 1; yy++) for (let x = r.x0 + 1; x <= r.x1 - 1; x++) {
+      let near = false; for (let b2 = -2; b2 <= 2; b2++) for (let a = -2; a <= 2; a++) if ((g[yy + b2] || [])[x + a] === 'D') near = true;
+      if (near) continue; const d = (x - mx) ** 2 + (yy - my) ** 2; if (d < bd) { bd = d; best = [x + .5, yy + .5]; }
+    }
+    return best || [(r.x0 + r.x1 + 1) / 2, (r.y0 + r.y1 + 1) / 2];
+  };
+  const mainRoom = pick(top.length ? top : notStart);
+  const kinds = ['krone', 'vase', 'halskaede', 'guldur'];
+  const loot = [[...center(mainRoom), 'diamant', true]];
+  const pool = mid.filter(r => r !== mainRoom);
+  for (let n = 0; n < 2 && pool.length; n++) { const r = pool.splice(Math.floor(rand() * pool.length), 1)[0]; loot.push([...center(r), kinds[(i + n) % 4]]); }
+  const lamps = [];
+  for (const b of bands) {
+    if (b.type === 'start') { lamps.push([7.5, (b.y0 + b.y1 + 1) / 2, 85]); continue; }
+    if ((b.type === 'hal' || b.type === 'gang') && i >= 1 && rand() < .7) lamps.push([7.5, (b.y0 + b.y1 + 1) / 2, b.type === 'gang' ? 70 : 95]);
+  }
+  let fuse = null;
+  if (i >= 1) {
+    const cand = [];
+    for (let yy = Math.floor(R * .45); yy < R - 10; yy++) for (let x = 2; x < C - 2; x++) if (g[yy][x] === '#' && g[yy + 1][x] !== '#' && g[yy + 1][x] !== 'D' && g[yy][x - 1] === '#' && g[yy][x + 1] === '#' && g[yy + 1][x - 1] !== 'D' && g[yy + 1][x + 1] !== 'D') cand.push([x, yy]);
+    if (cand.length) fuse = pick(cand);
+  }
+  const cams = [];
+  const nCam = i < 2 ? 0 : Math.min(7, 1 + Math.floor(i / 3));
+  const camRooms = rooms.filter(r => r.band < startBand - 1 && (r.x1 - r.x0) >= 4 && (r.y1 - r.y0) >= 2);
+  for (let n = 0; n < nCam && camRooms.length; n++) {
+    const r = camRooms.splice(Math.floor(rand() * camRooms.length), 1)[0];
+    const left = rand() < .5;
+    cams.push([left ? r.x0 + .2 : r.x1 + .8, r.y0 + .2, left ? .8 : 2.35, .55]);
+  }
+  const lasers = [];
+  const nLas = i < 3 ? 0 : Math.min(8, 1 + Math.floor((i - 2) / 2));
+  const lasRooms = rooms.filter(r => r.band < startBand - 1 && r.y1 - r.y0 >= 2 && r !== mainRoom);
+  for (let k2 = lasRooms.length - 1; k2 > 0; k2--) { const j = Math.floor(rand() * (k2 + 1)); [lasRooms[k2], lasRooms[j]] = [lasRooms[j], lasRooms[k2]]; }
+  if (i >= 5 && mainRoom.y1 - mainRoom.y0 >= 2) lasRooms.unshift(mainRoom);
+  for (let n = 0; n < nLas && lasRooms.length; n++) {
+    const r = lasRooms.shift();
+    const yy = r.y0 + 1 + Math.floor(rand() * (r.y1 - r.y0 - 1)) + .5;
+    lasers.push([r.x0 + .05, yy, r.x1 + .95, yy, 1.6 + rand() * 1.2, 1.3 + rand() * .8, rand() * 3]);
+  }
+  const nG = Math.min(11, 2 + Math.floor(i * .38) + Math.floor(R / 34));
+  const patrolRooms = rooms.filter(r => r.band < startBand);
+  const guards = [];
+  const idles = ['look', 'look', 'watch', 'yawn', 'scratch', 'cough', null, null];
+  const yMax = R - 13;
+  for (let n = 0; n < nG; n++) {
+    const z0 = 1 + (yMax - 1) * n / nG - 4, z1 = 1 + (yMax - 1) * (n + 1) / nG + 4;
+    let zone = patrolRooms.filter(r => r.y1 >= z0 && r.y0 <= z1);
+    if (!zone.length) zone = patrolRooms;
+    const route = [];
+    const nW = ri(4, 6);
+    for (let w = 0; w < nW; w++) {
+      const r = pick(zone);
+      const x = ri(r.x0, r.x1), yy = ri(r.y0, Math.min(r.y1, yMax));
+      const idle = pick(idles);
+      route.push(idle ? [x, yy, idle, 1.5 + rand() * 1.5] : [x, yy]);
+    }
+    guards.push(route);
+  }
+  return {
+    navn: ch.navne[k], kup: Math.floor(i / 5), seed: 11 + i * 13, skabe: 4 + Math.floor(R / 12), coins: 3 + Math.floor(i / 8),
+    intro: [`Kup ${Math.floor(i / 5) + 1}: ${ch.navn}. Tag diamanten og slip ud samme vej.`, 'Sikringsskabet slukker lyset – men vagterne opdager det.', 'Pas på kameraerne.', 'Laserne blinker – vent på dit øjeblik.', 'Det store kup. Tag dig god tid.'][k],
+    tips: TIPS[k], map: g.map(r => r.join('')), lamps, loot, fuse, cams, lasers, guards, start: [7, R - 2],
+  };
+}
+const BANER = Array.from({ length: 25 }, (_, i) => lagBane(i));
 
 // ===== Mestertyven – spillet =====
-const VERSION = '0.2.2';
+const VERSION = '0.3';
 const cv = document.getElementById('c');
 const main = cv.getContext('2d');
 let RES = 1, SCALE = 1, CW = W, CH = H, insetT = 0, DPRCAP = 3, perfT = 0, perfN = 0, perfSum = 0;
@@ -656,10 +701,13 @@ try { soundOn = localStorage.getItem('mestertyven_lyd') !== '0'; } catch (e) { }
 function initAudio() {
   if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
   try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
-  for (const k in LYDE) {
+  const keys = Object.keys(LYDE);
+  const next = () => {
+    const k = keys.shift(); if (!k) return;
     const b64 = LYDE[k].split(',')[1]; const bin = atob(b64); const arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-    AC.decodeAudioData(arr.buffer, buf => { BUF[k] = buf; if (['tik', 'hjerte', 'loeb', 'trin', 'alarm'].includes(k)) startLoop(k); }, () => { });
-  }
+    AC.decodeAudioData(arr.buffer, buf => { BUF[k] = buf; if (['tik', 'hjerte', 'loeb', 'trin', 'alarm'].includes(k)) startLoop(k); setTimeout(next, 15); }, () => setTimeout(next, 15));
+  };
+  next();
 }
 function play(k, vol = 1, rate = 1) {
   if (!soundOn || !AC || !BUF[k]) return;
@@ -688,8 +736,8 @@ function resize() {
 // ---------- tilstand ----------
 let G = null; // aktiv bane
 let PROG = {};
-try { PROG = JSON.parse(localStorage.getItem('mestertyven_prog') || '{}'); } catch (e) { PROG = {}; }
-function saveProg() { try { localStorage.setItem('mestertyven_prog', JSON.stringify(PROG)); } catch (e) { } }
+try { PROG = JSON.parse(localStorage.getItem('mestertyven_prog3') || '{}'); } catch (e) { PROG = {}; }
+function saveProg() { try { localStorage.setItem('mestertyven_prog3', JSON.stringify(PROG)); } catch (e) { } }
 
 // ---------- kollision ----------
 let BLOCK = []; // felter der er blokeret for gang (vægge + møbler)
@@ -714,8 +762,17 @@ function lightBlock(x, y) {
   const c = tile(tx, ty);
   if (SOLID.includes(c)) return 1;
   if (c === 'D' && G && G.doorAt[ty * COLS + tx] && G.doorAt[ty * COLS + tx].open < .3) return 1;
-  for (const o of OCC) if ((x - o.x) ** 2 + (y - o.y) ** 2 < o.r * o.r) return 2;
+  const lst = OCCG && OCCG[ty * COLS + tx]; if (lst) for (const o of lst) if ((x - o.x) ** 2 + (y - o.y) ** 2 < o.r * o.r) return 2;
   return 0;
+}
+let OCCG = null;
+function buildOccGrid() {
+  OCCG = new Array(COLS * ROWS);
+  for (const o of OCC) {
+    for (let y = Math.floor((o.y - o.r - MY) / TS); y <= Math.floor((o.y + o.r - MY) / TS); y++) for (let x = Math.floor((o.x - o.r) / TS); x <= Math.floor((o.x + o.r) / TS); x++) {
+      if (x < 0 || y < 0 || x >= COLS || y >= ROWS) continue; (OCCG[y * COLS + x] = OCCG[y * COLS + x] || []).push(o);
+    }
+  }
 }
 function los(x0, y0, x1, y1) {
   const d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d / 3);
@@ -729,7 +786,7 @@ function visPoly(x, y, a0, a1, step, range, useDoors) {
     const dx = Math.cos(a), dy = Math.sin(a); let t = 2;
     while (t < range) {
       const px_ = x + dx * t, py_ = y + dy * t;
-      const h = useDoors ? lightBlock(px_, py_) : (SOLID.includes(tile(Math.floor(px_ / TS), Math.floor((py_ - MY) / TS))) ? 1 : (OCC.some(o => (px_ - o.x) ** 2 + (py_ - o.y) ** 2 < o.r * o.r) ? 2 : 0));
+      const h = useDoors ? lightBlock(px_, py_) : (SOLID.includes(tile(Math.floor(px_ / TS), Math.floor((py_ - MY) / TS))) ? 1 : (lightBlock(px_, py_) === 2 ? 2 : 0));
       if (h === 1) break; if (h === 2) { t += 8; break; } t += 1.2;
     }
     t = Math.min(t + 2, range);
@@ -774,12 +831,12 @@ function buildLevel(i) {
   ROWS = M.length; WH = ROWS * TS;
   (L.extraMap || []).forEach(([x, y]) => M[y][x] = '=');
   OCC = []; SOLIDS = []; LIGHTS = [];
-  WS = { top: '#231d2c', top2: '#302739', edge: '#c9a24a', face: '#4a1622', face2: '#6e2232', trim: '#d8b35a', wains: '#2a0c14' };
+  WS = KAPITLER[L.kup || 0].ws;
   const g = {
     i, L, t: 0, state: 'intro', introT: 3.2, tries: (G && G.i === i) ? G.tries + 1 : 1,
     player: null, guards: [], loot: [], skabe: [], doors: [], doorAt: [], cams: [], lasers: [], lamps: [], fuse: null,
     power: true, powerT: 0, alarmT: 0, cloud: [], cloudT: 0, spotted: 0, foot: [], msg: null, shake: 0, found: 0,
-    timeUsed: 0, staticCv: null, lampPolys: [], lit: null, endT: 0, coins: 3, thrown: [], rings: [], camY: MY, dust: []
+    timeUsed: 0, staticCv: null, lampPolys: [], lit: null, endT: 0, coins: L.coins || 3, thrown: [], rings: [], camY: MY, dust: []
   };
   G = g;
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (M[y][x] === 'D') {
@@ -798,7 +855,7 @@ function buildLevel(i) {
   L.loot.forEach(([x, y, kind, mainL]) => {
     g.loot.push({ x: P(x), y: Q(y), kind, main: !!mainL, taken: false, bob: Math.random() * 6 });
     if (!(L.props || []).some(p => p[0] === 'pedestal' && Math.abs(p[1] - x) < .6 && Math.abs(p[2] - y) < .6)) {
-      const vx = P(x) - 15, vy = Q(y) - 15; addDraw('vitrine', () => vitrine(vx, vy, 30, 30, () => { })); SOLIDS.push({ t: 'r', x: vx, y: vy, w: 30, h: 30 });
+      const vx = P(x) - 15, vy = Q(y) - 15; addDraw('vitrine', () => vitrine(vx, vy, 30, 30, () => { })); SOLIDS.push({ t: 'r', x: vx, y: vy, w: 30, h: 30, vit: true });
       g.lamps.push({ x: P(x), y: Q(y), r: 40, col: kind === 'diamant' ? [150, 230, 255] : [255, 214, 150], small: true, vit: true, noOcc: true });
     }
   });
@@ -830,6 +887,7 @@ function buildLevel(i) {
     nextWaypoint(gd, true);
   });
   buildStatic();
+  buildOccGrid();
   g.lampPolys = g.lamps.map(l => l.noOcc ? null : visPoly(l.x, l.y, 0, Math.PI * 2, .03, l.r, false));
   const lit = new Uint8Array(Math.ceil(W / 6) * Math.ceil(WH / 6));
   g.litW = Math.ceil(W / 6);
@@ -859,7 +917,7 @@ function computeBlock() {
 function pynt(g, L, addDraw) {
   const P = x => x * TS, Q = y => MY + y * TS;
   const rand = () => rnd();
-  const isFloor = (x, y) => { const c = tile(x, y); return c === '.' || c === ',' || c === '='; };
+  const isFloor = (x, y) => { const c = tile(x, y); return '.,=_kr'.includes(c) && c !== ''; };
   const nearDoor = (x, y, r = 1) => { for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) if (tile(x + a, y + b) === 'D') return true; return false; };
   // vigtige steder der altid skal kunne nås
   const need = [];
@@ -873,8 +931,19 @@ function pynt(g, L, addDraw) {
   (L.lasers || []).forEach(([x1, y1, x2, y2]) => { const n = Math.ceil(Math.hypot(x2 - x1, y2 - y1)); for (let i = 0; i <= n; i++) reserved.add(Math.floor(x1 + (x2 - x1) * i / n) + ',' + Math.floor(y1 + (y2 - y1) * i / n)); });
   const lootOk = () => L.loot.every(([x, y]) => { for (let a = 0; a < 6.28; a += .4) { const px_ = P(x) + Math.cos(a) * 26, py_ = Q(y) + Math.sin(a) * 26; if (!hitsSolid(px_, py_, 7)) { const tx = Math.floor(px_ / TS), ty = Math.floor((py_ - MY) / TS); if (reach[ty * COLS + tx]) return true; } } return false; });
   let reach = null;
+  const firstCheck = () => { computeBlock(); return okAll(); };
+  const blockSolid = sol => {
+    const changed = [];
+    const x0 = Math.floor(((sol.t === 'c' ? sol.x - sol.r : sol.x) - 6) / TS), x1 = Math.floor(((sol.t === 'c' ? sol.x + sol.r : sol.x + sol.w) + 6) / TS);
+    const y0 = Math.floor(((sol.t === 'c' ? sol.y - sol.r : sol.y) - 6 - MY) / TS), y1 = Math.floor(((sol.t === 'c' ? sol.y + sol.r : sol.y + sol.h) + 6 - MY) / TS);
+    for (let y = Math.max(0, y0); y <= Math.min(ROWS - 1, y1); y++) for (let x = Math.max(0, x0); x <= Math.min(COLS - 1, x1); x++) {
+      const i = y * COLS + x; if (BLOCK[i]) continue;
+      const cxp = x * TS + TS / 2, cyp = MY + y * TS + TS / 2;
+      if (sol.t === 'c' ? (cxp - sol.x) ** 2 + (cyp - sol.y) ** 2 < (sol.r + 5) ** 2 : (cxp > sol.x - 5 && cxp < sol.x + sol.w + 5 && cyp > sol.y - 5 && cyp < sol.y + sol.h + 5)) { BLOCK[i] = 1; changed.push(i); }
+    }
+    return changed;
+  };
   const okAll = () => {
-    computeBlock();
     const st = BLOCK[sy * COLS + sx] ? null : sy * COLS + sx; if (st === null) return false;
     reach = new Uint8Array(COLS * ROWS); const q = [st]; reach[st] = 1;
     while (q.length) { const c = q.shift(), cx_ = c % COLS, cy_ = (c / COLS) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = cx_ + dx, ny = cy_ + dy; if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) continue; const ni = ny * COLS + nx; if (reach[ni] || BLOCK[ni]) continue; reach[ni] = 1; q.push(ni); } }
@@ -882,11 +951,16 @@ function pynt(g, L, addDraw) {
     for (const s of g.skabe) if (!reach[(s.ty + 1) * COLS + s.tx]) return false;
     return lootOk();
   };
+  if (!firstCheck()) {
+    for (let k = SOLIDS.length - 1; k >= 0; k--) if (SOLIDS[k].vit) SOLIDS.splice(k, 1);
+    g.propKind.forEach((kd, i) => { if (kd === 'vitrine') g.propKind[i] = 'skip'; });
+    computeBlock(); okAll();
+  }
   const used = new Set(reserved);
   const tryAdd = (tiles, solid, draw, kind) => {
     if (tiles.some(([x, y]) => used.has(x + ',' + y) || !isFloor(x, y))) return false;
-    SOLIDS.push(solid);
-    if (!okAll()) { SOLIDS.pop(); return false; }
+    SOLIDS.push(solid); const ch = blockSolid(solid);
+    if (!okAll()) { SOLIDS.pop(); ch.forEach(i => BLOCK[i] = 0); return false; }
     tiles.forEach(([x, y]) => used.add(x + ',' + y));
     if (draw) addDraw(kind, draw);
     return true;
@@ -959,15 +1033,16 @@ let WH = 24 * TS;
 function buildStatic() {
   const g = G;
   if (!g.staticCv) g.staticCv = document.createElement('canvas');
-  const sc = g.staticCv; sc.width = Math.round(W * RES); sc.height = Math.round(WH * RES);
+  const SR = Math.min(RES, Math.sqrt(14e6 / (W * WH)));
+  const sc = g.staticCv; sc.width = Math.round(W * SR); sc.height = Math.round(WH * SR);
   const c = sc.getContext('2d');
-  c.setTransform(RES, 0, 0, RES, 0, -MY * RES);
+  c.setTransform(SR, 0, 0, SR, 0, -MY * SR);
   ctx = c; seed = (g.L.seed || 1) * 7 + 3;
   const keepL = LIGHTS; LIGHTS = []; const keepO = OCC.slice(); OCC = [];
   c.fillStyle = '#000'; c.fillRect(0, MY, W, WH);
   drawFloors();
   drawWalls(g.propDraw.filter((f, i) => g.propKind[i] === 'painting'));
-  g.propDraw.forEach((f, i) => { if (g.propKind[i] !== 'painting') f(); });
+  g.propDraw.forEach((f, i) => { if (g.propKind[i] !== 'painting' && g.propKind[i] !== 'skip') f(); });
   if (!g.extraLampsDone) { LIGHTS.forEach(l => g.lamps.push({ x: l.x, y: l.y, r: l.r, col: l.col, small: true, noOcc: l.noOcc })); g.extraLampsDone = true; }
   LIGHTS = keepL; OCC = keepO.length ? keepO : OCC;
   const vg = document.createElement('canvas'); vg.width = Math.round(W * RES); vg.height = Math.round(MAPH * RES);
@@ -1060,7 +1135,9 @@ function updateGuards(dt) {
   for (const gd of g.guards) {
     gd.t += dt; if (gd.bubbleT > 0) gd.bubbleT -= dt;
     const cone = coneOf(gd);
-    gd.cone = visPoly(cone.x, cone.y, cone.a - cone.spread, cone.a + cone.spread, .02, cone.r, true);
+    const far = Math.abs(gd.y - p.y) > 420 && Math.abs(gd.y - (g.camY + MAPH / 2)) > 420 && gd.state !== 'chase';
+    gd.coneTick = (gd.coneTick || 0) + 1;
+    if (!far || !gd.cone || gd.coneTick % 6 === 0) gd.cone = visPoly(cone.x, cone.y, cone.a - cone.spread, cone.a + cone.spread, .02, cone.r, true);
     // kan vagten se spilleren?
     let rate = 0;
     if (!p.hidden && g.state === 'play') {
@@ -1247,8 +1324,14 @@ function updatePlayer(dt) {
   p.vx = ix * sp; p.vy = iy * sp;
   const ox = p.x, oy = p.y;
   if (sp > 0) {
+    const bx = p.x, by = p.y;
     const nx = p.x + p.vx * dt; if (!hitsSolid(nx, p.y, 7)) p.x = nx;
     const ny = p.y + p.vy * dt; if (!hitsSolid(p.x, ny, 7)) p.y = ny;
+    if (dist(bx, by, p.x, p.y) < sp * dt * .5) {
+      // sidder fast mod et hjørne: skub mod midten af feltet, så man glider gennem døren
+      if (Math.abs(p.vx) > Math.abs(p.vy)) { const cyT = MY + (Math.floor((p.y - MY) / TS) + .5) * TS, d = cyT - p.y; if (Math.abs(d) > .3) { const ny2 = p.y + Math.sign(d) * Math.min(Math.abs(d), sp * dt); if (!hitsSolid(p.x, ny2, 7)) p.y = ny2; } }
+      else { const cxT = (Math.floor(p.x / TS) + .5) * TS, d = cxT - p.x; if (Math.abs(d) > .3) { const nx2 = p.x + Math.sign(d) * Math.min(Math.abs(d), sp * dt); if (!hitsSolid(nx2, p.y, 7)) p.x = nx2; } }
+    }
     p.a += angDiff(p.a, Math.atan2(iy, ix)) * Math.min(1, dt * 12);
     p.lookT = 0; p.look += (0 - p.look) * Math.min(1, dt * 6);
   } else {
@@ -1262,7 +1345,7 @@ function updatePlayer(dt) {
   if (p.stepD > (p.fast ? 15 : 11)) {
     p.stepD = 0; p.flip ^= 1;
     const t = tile(Math.floor(p.x / TS), Math.floor((p.y - MY) / TS));
-    if ('.,=D'.includes(t)) g.foot.push({ x: p.x + Math.cos(p.a + (p.flip ? 1.57 : -1.57)) * 3, y: p.y + Math.sin(p.a + (p.flip ? 1.57 : -1.57)) * 3, a: p.a, t: 0 });
+    if ('.,=D_kr'.includes(t)) g.foot.push({ x: p.x + Math.cos(p.a + (p.flip ? 1.57 : -1.57)) * 3, y: p.y + Math.sin(p.a + (p.flip ? 1.57 : -1.57)) * 3, a: p.a, t: 0 });
     if (p.fast) noise(p.x, p.y, 78, 'skridt');
   }
   for (const l of g.loot) if (!l.taken && dist(p.x, p.y, l.x, l.y) < 31) {
@@ -1328,9 +1411,9 @@ function update(dt) {
   g.t += dt;
   if (g.msg) { g.msg.t -= dt; if (g.msg.t <= 0) g.msg = null; }
   if (g.shake > 0) g.shake -= dt;
-  if (g.state === 'intro') { g.introT -= dt; if (g.introT <= 0) g.state = 'play'; }
+  if (g.state === 'intro') { g.introT -= dt; if (g.introT <= 0 || g.player.moving > 1) g.state = 'play'; }
   if (g.state === 'play') g.timeUsed += dt;
-  if (g.state === 'play' || g.state === 'intro') { if (g.state === 'play') updatePlayer(dt); }
+  if (g.state === 'play' || g.state === 'intro') updatePlayer(dt);
   if (g.state === 'caught' || g.state === 'won') g.endT += dt;
   if (g.state !== 'paused') updateGuards(g.state === 'play' || g.state === 'intro' ? dt : dt * .3);
   // strøm
@@ -1357,11 +1440,10 @@ function update(dt) {
   // gæt-skyen
   if (g.cloud.length) {
     g.cloudT -= dt;
-    const cones = g.guards.filter(gd => gd.cone && gd.state !== 'caught').map(gd => gd.cone);
+    const cones = g.guards.filter(gd => gd.cone && gd.state !== 'caught');
     g.cloud = g.cloud.filter(pt => {
       stepParticle(pt, dt);
-      for (const gd of g.guards) if (dist(pt.x, pt.y, gd.x, gd.y) < 18) return false;
-      for (const c of cones) if (pointInPoly(pt.x, pt.y, c)) return false;
+      for (const gd of cones) { const d = dist(pt.x, pt.y, gd.x, gd.y); if (d < 18) return false; if (d < 200 && pointInPoly(pt.x, pt.y, gd.cone)) return false; }
       return true;
     });
     if (g.cloud.length < 6 || g.cloudT <= 0) g.cloud = [];
@@ -1758,7 +1840,7 @@ function drawHud() {
   c.strokeStyle = lg(c, 12, 24, 56, 68, [[0, '#ffe39a'], [.5, '#a77a28'], [1, '#f0cf6a']]); c.lineWidth = 2.5; c.stroke();
   T(String(g.i + 1), 34, 54, '700 22px Cardo, serif', '#f6dc8c', 'center');
   c.font = '700 9.5px Inter, sans-serif'; c.fillStyle = '#c9a24a'; c.textAlign = 'left';
-  let xx = 66; for (const ch of 'KAPITEL 1 · KUNSTMUSEET') { c.fillText(ch, xx, 34); xx += c.measureText(ch).width + 1.4; }
+  let xx = 66; for (const ch of `KUP ${(g.L.kup || 0) + 1} · ${KAPITLER[g.L.kup || 0].navn.toUpperCase()} · BANE ${g.i % 5 + 1}`) { c.fillText(ch, xx, 34); xx += c.measureText(ch).width + 1.4; }
   let fs = 19; c.font = `700 ${fs}px Cardo, serif`; while (c.measureText(g.L.navn).width > 176 && fs > 12) { fs -= .5; c.font = `700 ${fs}px Cardo, serif`; }
   T(g.L.navn, 66, 58, `700 ${fs}px Cardo, serif`, '#f4efe6');
   // skatte
@@ -1901,7 +1983,7 @@ let last = performance.now(), running = false;
 function loop(now) {
   const raw = (now - last) / 1000; const dt = Math.min(.05, raw); last = now;
   // sænk opløsningen automatisk, hvis telefonen har svært ved at følge med
-  if (running && G && G.state === 'play') { perfSum += raw; perfN++; if (perfN >= 90) { const avg = perfSum / perfN; perfSum = 0; perfN = 0; if (avg > .028 && DPRCAP > 1.25) { DPRCAP = Math.max(1.25, Math.min(DPRCAP, window.devicePixelRatio || 1) - .5); resize(); } } }
+  if (running && G && G.state === 'play' && G.t > 5 && !G.resChecked) { perfSum += raw; perfN++; if (perfN >= 90) { const avg = perfSum / perfN; perfSum = 0; perfN = 0; G.resChecked = true; if (avg > .03 && DPRCAP > 1.25) { DPRCAP = Math.max(1.25, Math.min(DPRCAP, window.devicePixelRatio || 1) - .5); resize(); } } }
   if (running && G && G.state !== 'paused') update(dt);
   if (running) render();
   requestAnimationFrame(loop);
@@ -1921,12 +2003,12 @@ function buildMenu() {
   let total = 0; for (let i = 0; i < BANER.length; i++) total += PROG[i] || 0;
   document.getElementById('stat').textContent = `${BANER.length} baner klar · ${total} / ${BANER.length * 3} skatte`;
   KAPITLER.forEach((k, ki) => {
-    const open = ki === 0;
+    const open = ki * 5 <= unlocked;
     const card = document.createElement('div'); card.className = 'kup' + (open ? '' : ' laast');
     const cvs = document.createElement('canvas'); cvs.width = 260; cvs.height = 216; cvs.className = 'bygning';
     card.appendChild(cvs);
     const info = document.createElement('div'); info.className = 'info';
-    info.innerHTML = `<div class="nr">KUP ${ki + 1}</div><div class="navn">${k.navn}</div><div class="sub">${open ? `${[0, 1, 2, 3, 4].reduce((s, i) => s + (PROG[i] || 0), 0)} / 15 skatte` : 'Kommer i næste version'}</div>`;
+    info.innerHTML = `<div class="nr">KUP ${ki + 1}</div><div class="navn">${k.navn}</div><div class="sub">${open ? `${[0, 1, 2, 3, 4].reduce((s, i) => s + (PROG[ki * 5 + i] || 0), 0)} / 15 skatte` : `Låst – klar kup ${ki} først`}</div>`;
     const lv = document.createElement('div'); lv.className = 'baner';
     for (let i = 0; i < 5; i++) {
       const b = document.createElement('button'); const n = ki * 5 + i;

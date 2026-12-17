@@ -13,8 +13,24 @@ Snig dig gennem et kunstmuseum om natten og stjæl diamanten. Vagterne er kloge:
 - **Kameraer og lasere:** udløser alarmen. Kameraerne slukker uden strøm, laserne kører på eget batteri og blinker i et mønster
 - **Skatte:** diamanten skal med ud. De to andre skatte giver ekstra point (op til 3 pr. bane)
 
-## Baner
-Kapitel 1 – Kunstmuseet: Første kup · Lyset går · Kameraerne · Lasergangen · Østfløjen ved nat
+## Baner (25)
+- **Kup 1 – Kunstmuseet:** Første kup · Lyset går · Kameraerne · Lasergangen · Østfløjen ved nat
+- **Kup 2 – Herregården:** Bag hækken · Jagtstuen · Bibliotekets hemmelighed · Spejlsalen · Grevens soveværelse
+- **Kup 3 – Nationalbanken:** Kassehallen · Arkivet · Pengetransporten · Boks nr. 7 · Hovedboksen
+- **Kup 4 – Kongeslottet:** Slotsgården · Riddersalen · Dronningens gemakker · Skatkammeret · Kronjuvelerne
+- **Kup 5 – Diamantbørsen:** Handelsgulvet · Sikkerhedszonen · Slibeværkstedet · Direktørens kontor · Den Blå Stjerne
+
+Banerne vokser fra 42 til 86 felters højde (bane 1 er dobbelt så høj som skærmen, den sidste over fire skærme), med 3 til 11 vagter, op til 7 kameraer og 8 blinkende lasere.
+
+## Version 0.3
+- 25 baner i 5 kup, hvert kup med sine egne vægge og gulve (museum, herregård, bank, slot, diamantbørs)
+- Meget større baner med haller, gange og rum side om side – kameraet følger tyven
+- Flere vagter med lange ruter gennem mange rum, flere kameraer og lasere jo længere man kommer
+- Ingen pause i starten: man kan gå med det samme
+- Hurtigere opstart (møbleringen af banen tager nu en brøkdel af tiden), og lydene pakkes ud lidt ad gangen
+- Man sidder ikke længere fast i dørkarmen – tyven glider ind i døråbningen
+- Hurtigere lys: vagter langt væk regnes sjældnere, og statuernes skygger slås op i et gitter
+- Ny fremgang (25 baner) – kup låses op ét ad gangen
 
 ## Version 0.2.2
 - Joysticket sidder fast nederst til venstre
