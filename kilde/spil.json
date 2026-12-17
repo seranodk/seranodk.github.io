@@ -140,6 +140,12 @@
       "navn": "Admiral",
       "genre": "Søslag",
       "beskrivelse": "Før en dansk fregat i Tordenskjolds tid. Udnyt vinden, vend bredsiden mod svenskerne og fyr med kugler, kædekugler eller druer. Seks slag fra Øresund til Dynekilen."
+    },
+    {
+      "repo": "vikingetid",
+      "navn": "Vikingetid",
+      "genre": "Strategi",
+      "beskrivelse": "Vælg Danerne, Svearne eller Nordmændene, udforsk øerne under skyerne og byg dit rige by for by. Lær runerne, sejl ud i langskibe og erobr dine naboer – på 30 ture."
     }
   ],
   "skaermbilleder": {
@@ -190,6 +196,12 @@
         "#b2"
       ],
       "ventetid": 5000
+    },
+    "vikingetid": {
+      "klik": [
+        "#start"
+      ],
+      "ventetid": 4000
     }
   }
 }
