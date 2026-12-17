@@ -290,6 +290,19 @@
    "bytes": 780171
   },
   {
+   "repo": "mestertyven",
+   "navn": "Mestertyven",
+   "filer": [
+    "https://seranodk.github.io/mestertyven/",
+    "https://seranodk.github.io/mestertyven/apple-touch-icon.png",
+    "https://seranodk.github.io/mestertyven/icon-192.png",
+    "https://seranodk.github.io/mestertyven/icon-512.png",
+    "https://seranodk.github.io/mestertyven/index.html",
+    "https://seranodk.github.io/mestertyven/manifest.webmanifest"
+   ],
+   "bytes": 814348
+  },
+  {
    "repo": "atlektik",
    "navn": "Atletik",
    "filer": [
@@ -317,5 +330,5 @@
    "bytes": 114983
   }
  ],
- "id": "2997515cdf24"
+ "id": "a5cd37b911a2"
 }

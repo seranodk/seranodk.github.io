@@ -389,6 +389,34 @@
     },
     "version": "0.1.0"
   },
+  "mestertyven": {
+    "offline": {
+      "filer": [
+        [
+          "apple-touch-icon.png",
+          29097
+        ],
+        [
+          "icon-192.png",
+          32963
+        ],
+        [
+          "icon-512.png",
+          270822
+        ],
+        [
+          "index.html",
+          481168
+        ],
+        [
+          "manifest.webmanifest",
+          298
+        ]
+      ],
+      "sha": "d3ac500d43bcd99018bc817927e62bf1a4fd546d"
+    },
+    "version": "0.1"
+  },
   "minigolf": {
     "beskrivelse": "Et minigolfspil til mobil og browser: 20 baner med 18 huller hver, set ovenfra, hvor man trækker bagud og slipper for at slå. v0.16. Plus en tilfældig bane med banekode.",
     "genre": "Nyt spil",
