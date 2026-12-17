@@ -10,6 +10,7 @@
   "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;600&display=swap",
   "https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@500;600;700&display=swap",
   "https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap",
+  "https://fonts.googleapis.com/css2?family=Cardo:wght@400;700&family=Inter:wght@500;600;700;800&display=swap",
   "https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap",
   "https://fonts.googleapis.com/css2?family=Lilita+One&family=Signika:wght@500;600;700&display=swap",
   "https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap",
@@ -262,6 +263,19 @@
    "bytes": 211749
   },
   {
+   "repo": "admiral",
+   "navn": "Admiral",
+   "filer": [
+    "https://seranodk.github.io/admiral/",
+    "https://seranodk.github.io/admiral/apple-touch-icon.png",
+    "https://seranodk.github.io/admiral/icon-192.png",
+    "https://seranodk.github.io/admiral/icon-512.png",
+    "https://seranodk.github.io/admiral/index.html",
+    "https://seranodk.github.io/admiral/manifest.webmanifest"
+   ],
+   "bytes": 979443
+  },
+  {
    "repo": "atlektik",
    "navn": "Atletik",
    "filer": [
@@ -289,5 +303,5 @@
    "bytes": 114983
   }
  ],
- "id": "7997c20f8218"
+ "id": "9e09cf82a7e3"
 }
