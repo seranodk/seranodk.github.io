@@ -18,3 +18,4 @@ Hentet via github.com/S3Electronics/anim-sounds (trimmet, mono). Lydene ligger i
 | laser | laser_1 |
 | fanget | door_slam_2 |
 | succes | success_1 |
+| moent (kastet mønt) | coin_3 |

@@ -6,6 +6,8 @@ Snig dig gennem et kunstmuseum om natten og stjæl diamanten. Vagterne er kloge:
 ## Sådan spiller du
 - **Gå:** joysticket nederst til venstre (tastatur: piletasterne)
 - **Handling:** knappen til højre (tastatur: Mellemrum) – gem dig i et skab, kom ud igen, sluk lyset i sikringsskabet
+- **Kast mønt:** KAST-knappen (tastatur: Mellemrum, når der ikke er andet at gøre) – vagterne går hen og undersøger lyden
+- **Snige / gå:** let tryk på joysticket = lydløst, helt ud = hurtigt, men vagterne kan høre dig
 - **Lommelygter:** står du i lyset, fylder vagtens måler op. Bliver den fuld, jagter han dig
 - **Oplyste rum:** her kan vagterne se dig på lang afstand. Sluk strømmen – men en vagt går hen og tænder igen, og de andre leder omkring skabet
 - **Kameraer og lasere:** udløser alarmen. Kameraerne slukker uden strøm, laserne kører på eget batteri og blinker i et mønster
@@ -13,6 +15,17 @@ Snig dig gennem et kunstmuseum om natten og stjæl diamanten. Vagterne er kloge:
 
 ## Baner
 Kapitel 1 – Kunstmuseet: Første kup · Lyset går · Kameraerne · Lasergangen · Østfløjen ved nat
+
+## Version 0.2
+- Større baner (32–40 rækker) – kameraet følger tyven op og ned, bredden passer altid til skærmen
+- Flere vagter (2–5 pr. bane) med længere ruter gennem flere rum, og de kigger sig over skulderen indimellem
+- Kast en mønt (KAST eller Mellemrum): vagterne går hen og undersøger lyden. Mønterne kan samles op igen
+- Snige eller gå: et let tryk på joysticket er lydløst, helt ud går du hurtigt – og vagterne kan høre dine skridt
+- Ny tyv med hue, maske, rygsæk der bliver fyldt, kryber sammenkrøbet og kigger sig over skulderen
+- Vagterne ser forskellige ud (kasket, hår, overskæg, mave) og gaber, kigger på uret, klør sig i hovedet, hoster, løber og hopper af forskrækkelse
+- Pile i kanten viser vagter uden for skærmen, der leder efter dig
+- Rummene møbleres automatisk med statuer, bænke, planter, søjler, malerier og skabe – altid så vejen er fri
+- Rigtig optaget møntlyd (CC0)
 
 ## Version 0.1
 - Første spilbare udgave med 5 baner i Kunstmuseet
