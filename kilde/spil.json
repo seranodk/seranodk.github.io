@@ -146,6 +146,12 @@
       "navn": "Vikingetid",
       "genre": "Strategi",
       "beskrivelse": "Vælg Danerne, Svearne eller Nordmændene, udforsk øerne under skyerne og byg dit rige by for by. Lær runerne, sejl ud i langskibe og erobr dine naboer – på 30 ture."
+    },
+    {
+      "repo": "mestertyven",
+      "navn": "Mestertyven",
+      "genre": "Snigespil",
+      "beskrivelse": "Snig dig gennem et museum om natten og stjæl diamanten. Kloge vagter med lommelygter deler ét fælles gæt på, hvor du er. Gem dig i skabe, sluk lyset og undgå lasere – på 5 baner."
     }
   ],
   "skaermbilleder": {
@@ -202,6 +208,12 @@
         "#start"
       ],
       "ventetid": 4000
+    },
+    "mestertyven": {
+      "klik": [
+        "#spil"
+      ],
+      "ventetid": 5000
     }
   }
 }
