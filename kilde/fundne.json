@@ -257,16 +257,16 @@
         ],
         [
           "index.html",
-          439099
+          446976
         ],
         [
           "manifest.webmanifest",
           290
         ]
       ],
-      "sha": "c7a607f7cd1237a16fe907f5a0d69d53eef042c3"
+      "sha": "873bfe7450a7f1431803dac5eac00aa2f1f4b25b"
     },
-    "version": "0.2"
+    "version": "0.3"
   },
   "atlektik": {
     "beskrivelse": "Mobilspil i chibi-stil med 9 discipliner: 100 m, svømning, hækkeløb, længdespring, højdespring, spydkast, kuglestød, diskoskast og bueskydning.",
@@ -529,5 +529,33 @@
       "sha": "8656afb3cd4920ca46c95dc19d4e31c1a2f817f5"
     },
     "version": "1.5"
+  },
+  "vikingetid": {
+    "offline": {
+      "filer": [
+        [
+          "apple-touch-icon.png",
+          39744
+        ],
+        [
+          "icon-192.png",
+          43568
+        ],
+        [
+          "icon-512.png",
+          307530
+        ],
+        [
+          "index.html",
+          378052
+        ],
+        [
+          "manifest.webmanifest",
+          296
+        ]
+      ],
+      "sha": "9ade40ea9c8e3b2a5650faad1757b13128b80d40"
+    },
+    "version": "0.1"
   }
 }
