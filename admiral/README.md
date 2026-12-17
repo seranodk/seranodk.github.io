@@ -14,6 +14,9 @@ Søslag med sejlskibe i Tordenskjolds tid (1709–1720). Styringen er inspireret
 ## Slag
 Øresund 1709 · Kattegat 1710 · Køge Bugt 1710 · Marstrand 1719 · Dynekilen 1716 · Göteborg 1719
 
+## Version 0.2
+- Zoomet 50 % ud, så du ser mere af havet og hele skudvinklen
+
 ## Version 0.1
 - Første spilbare udgave: fysik med vind og fart, ror med inerti, bredsider med genladning, tre slags ammunition
 - Fregat, linjeskib, brig, galej og transportskib; svenske skibe stryger flaget, når de er hårdt ramt
