@@ -162,21 +162,35 @@ const FL = {
     for (let i = 0; i < 26; i++) { ctx.fillStyle = rnd() < .5 ? 'rgba(255,245,225,.35)' : 'rgba(60,50,40,.35)'; ctx.beginPath(); ctx.arc(x + R(0, TS), y + R(0, TS), R(.5, 1.3), 0, 7); ctx.fill(); }
   },
 };
-function carpet(base, edge, pat) {
+// løber: tydeligt et tæppe – mønster, blød kant og frynser for enderne
+function carpet(base, light, motif) {
   return (x, y, tx, ty, ch) => {
+    const n = (a, b) => floorChar(tx + a, ty + b) === ch;
     ctx.fillStyle = base; ctx.fillRect(x, y, TS, TS);
-    for (let i = 0; i < 40; i++) { ctx.fillStyle = 'rgba(0,0,0,.08)'; ctx.fillRect(x + R(0, TS), y + R(0, TS), 1, 1); }
-    ctx.fillStyle = edge;
-    const n = (a, b) => { const c = floorChar(tx + a, ty + b); return c === ch; };
-    if (!n(-1, 0)) { ctx.fillRect(x + 2, y, 2.5, TS); ctx.fillRect(x + 5.5, y, .8, TS); }
-    if (!n(1, 0)) { ctx.fillRect(x + TS - 4.5, y, 2.5, TS); ctx.fillRect(x + TS - 6.3, y, .8, TS); }
-    if (!n(0, -1)) { ctx.fillRect(x, y + 2, TS, 2.5); }
-    if (!n(0, 1)) { ctx.fillRect(x, y + TS - 4.5, TS, 2.5); }
-    if (pat) { ctx.fillStyle = pat; ctx.save(); ctx.translate(x + TS / 2, y + TS / 2); ctx.rotate(Math.PI / 4); ctx.fillRect(-2.5, -2.5, 5, 5); ctx.restore(); }
+    // vævet struktur
+    for (let i = 0; i < 26; i++) { ctx.fillStyle = (i % 2) ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.05)'; ctx.fillRect(x, y + i, TS, 1); }
+    // blød bort i en lysere farve (ingen guldlister, så den ikke ligner en væg)
+    ctx.fillStyle = light;
+    const L = !n(-1, 0), Rr = !n(1, 0);
+    if (L) ctx.fillRect(x + 1.5, y, 4, TS);
+    if (Rr) ctx.fillRect(x + TS - 5.5, y, 4, TS);
+    ctx.fillStyle = base; if (L) ctx.fillRect(x + 3, y, 1, TS); if (Rr) ctx.fillRect(x + TS - 4, y, 1, TS);
+    // medaljon-mønster
+    ctx.save(); ctx.translate(x + TS / 2, y + TS / 2);
+    ctx.fillStyle = light; ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(6, 0); ctx.lineTo(0, 8); ctx.lineTo(-6, 0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = motif; ctx.beginPath(); ctx.moveTo(0, -4.5); ctx.lineTo(3.4, 0); ctx.lineTo(0, 4.5); ctx.lineTo(-3.4, 0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = base; ctx.beginPath(); ctx.arc(0, 0, 1.3, 0, 7); ctx.fill();
+    ctx.restore();
+    // frynser for enderne
+    ctx.strokeStyle = 'rgba(240,226,190,.8)'; ctx.lineWidth = .7;
+    if (!n(0, -1)) { for (let i = 3; i < TS - 2; i += 2.5) { ctx.beginPath(); ctx.moveTo(x + i, y + 2.5); ctx.lineTo(x + i + .3, y); ctx.stroke(); } ctx.fillStyle = light; ctx.fillRect(x, y + 2.5, TS, 1.5); }
+    if (!n(0, 1)) { for (let i = 3; i < TS - 2; i += 2.5) { ctx.beginPath(); ctx.moveTo(x + i, y + TS - 2.5); ctx.lineTo(x + i + .3, y + TS); ctx.stroke(); } ctx.fillStyle = light; ctx.fillRect(x, y + TS - 4, TS, 1.5); }
+    // lidt hævet over gulvet: svag skygge langs siderne
+    ctx.fillStyle = 'rgba(0,0,0,.28)'; if (L) ctx.fillRect(x - 1, y, 1, TS); if (Rr) ctx.fillRect(x + TS, y, 1, TS);
   };
 }
-FL['='] = carpet('#6d1622', '#c9a24a', 'rgba(201,162,74,.35)');
-FL['r'] = carpet('#7a1020', '#d8b35a', 'rgba(216,179,90,.3)');
+FL['='] = carpet('#284a7e', '#5f86bd', '#d9c27a');
+FL['r'] = carpet('#8e1f2c', '#c6505c', '#f0d48a');
 
 function drawFloors() {
   for (let ty = 0; ty < ROWS; ty++) for (let tx = 0; tx < COLS; tx++) {
@@ -685,7 +699,7 @@ function lagBane(i) {
 const BANER = Array.from({ length: 25 }, (_, i) => lagBane(i));
 
 // ===== Mestertyven – spillet =====
-const VERSION = '0.5';
+const VERSION = '0.5.1';
 const cv = document.getElementById('c');
 const main = cv.getContext('2d');
 let RES = 1, SCALE = 1, CW = W, CH = H, insetT = 0, DPRCAP = 3, perfT = 0, perfN = 0, perfSum = 0;
@@ -1123,7 +1137,7 @@ function moveAlong(gd, speed, dt) {
   return false;
 }
 function clearPath(x0, y0, x1, y1) { const n = Math.ceil(dist(x0, y0, x1, y1) / 5); for (let i = 1; i <= n; i++) { const t = i / n; if (hitsSolid(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, 7)) return false; } return true; }
-function coneOf(gd) { return { x: gd.x + Math.cos(gd.look) * 22, y: gd.y + Math.sin(gd.look) * 22, a: gd.look, spread: .42, r: gd.state === 'chase' ? 175 : 155 }; }
+function coneOf(gd) { return { x: gd.x + Math.cos(gd.look) * 17, y: gd.y + Math.sin(gd.look) * 17, a: gd.look, spread: .42, r: gd.state === 'chase' ? 175 : 155 }; }
 
 function stepParticle(pt, dt) {
   if (!pt.sp) return;
@@ -1609,9 +1623,9 @@ function drawDynamic() {
   for (const cat of (g.cats || [])) who.push([cat.x, cat.y, null, 6]);
   for (const [x, y, self, rad] of who) if (inView(y, 60)) figShadow(x, y, self, rad);
   // figurer sorteret efter dybde
-  const figs = g.guards.filter(gd => inView(gd.y, 40)).map(gd => [gd.y, () => drawFig(drawGuard, gd, gd.x, gd.y, 13 * gd.looks.w)]);
-  if (!p.hidden) figs.push([p.y, () => drawFig(drawThief, p, p.x, p.y, 12)]);
-  for (const cat of (g.cats || [])) figs.push([cat.y, () => { drawFig(drawCat, cat, cat.x, cat.y, 7); if (cat.say > 0) speech(cat.x, cat.y - 6, 'Mjav!', '#f4efe6', '#1a1622'); }]);
+  const figs = g.guards.filter(gd => inView(gd.y, 40)).map(gd => [gd.y, () => drawGuard(gd)]);
+  if (!p.hidden) figs.push([p.y, () => drawThief(p)]);
+  for (const cat of (g.cats || [])) figs.push([cat.y, () => drawCat(cat)]);
   figs.sort((a, b) => a[0] - b[0]).forEach(f => f[1]());
 }
 // ----- figurer i høj opløsning med mørk kontur -----
@@ -1717,7 +1731,7 @@ function drawAnim(a) {
 }
 function drawCat(cat) {
   const c = FCTX || main, t = G.t, walk = cat.speed ? Math.sin(cat.ph) : 0;
-  c.save(); c.translate(cat.x, cat.y); if (!FCTX) shadow(1, 2, 7, 5, .45); c.rotate(cat.a); c.scale(FIGS * .9, FIGS * .9);
+  c.save(); c.translate(cat.x, cat.y); if (!FCTX) shadow(1, 2, 7, 5, .45); c.rotate(cat.a);
   // hale
   const sw = Math.sin(t * (cat.state === 'sit' ? 2 : 6)) * .6;
   c.strokeStyle = '#d98a3a'; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(-5, 0); c.quadraticCurveTo(-9, sw * 6, -12, sw * 3 + 3); c.stroke(); c.lineCap = 'butt';
@@ -1799,7 +1813,7 @@ function drawGuard(gd) {
   const caughtPose = gd.state === 'caught';
   c.save(); c.translate(gd.x, gd.y);
   if (!FCTX) shadow(2, 4, 13 * w, 10 * w, .5);
-  c.rotate(gd.a); c.scale(pop * FIGS, pop * FIGS);
+  c.rotate(gd.a); c.scale(pop * 1.15, pop * 1.15);
   if (run) c.translate(1.2, 0);
   const bob = sp ? Math.abs(Math.sin(ph)) : Math.sin(G.t * 1.6 + gd.id) * .3;
   // ben med sko
@@ -1866,7 +1880,7 @@ function drawThief(p) {
   if (!FCTX) shadow(2, 4, 12, 9, .5);
   c.rotate(p.a);
   const breath = mv ? 0 : Math.sin(g.t * 2) * .02;
-  const sc = FIGS * .96 + breath; c.scale(sc, sc);
+  const sc = 1.1 + breath; c.scale(sc, sc);
   // ben og sko – rolige skridt
   for (const side of [-1, 1]) {
     const f = side * walk * stride;
