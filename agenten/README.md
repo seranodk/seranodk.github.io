@@ -17,7 +17,15 @@ Modstykket til Mestertyven: Du er FBI-agenten, der jager tyvene om natten. Følg
 - **Sag 1 – Kunstmuseet:** Første sag · Lyset går · Kameraerne · Lasergangen · To tyve om natten
 - **Sag 2 – Herregården**, **Sag 3 – Nationalbanken**, **Sag 4 – Kongeslottet**, **Sag 5 – Diamantbørsen** (5 baner hver)
 
-Banerne vokser fra 30 til 66 felters højde, med 1 til 3 tyve, op til 4 udgange og 1–2 radiokald.
+Banerne vokser fra 19×34 til 33×78 felter – større end skærmen, så kameraet følger agenten både op/ned og til siden. 1 til 3 tyve, op til 5 udgange og 1–3 radiokald.
+
+## Version 0.2
+- Meget større baner, også bredere end skærmen: kameraet følger agenten til siden
+- Flere rum, flere døre og flere udgange – flere veje for tyven at flygte ad
+- Røgbomber (fra bane 4): tyven forsvinder i røgen, og du hoster og går langsommere
+- Tyvene hører dig spurte på længere afstand, løber hurtigere på de svære baner og kravler hurtigere ud
+- Flere tyve tidligere (2 fra bane 4, 3 fra bane 11) – sagen er opklaret, når mindst halvdelen er fanget
+- Flere radiokald på de store baner
 
 ## Version 0.1
 - Første udgave bygget på Mestertyvens grafik: 2,5D-vægge, levende lys og skygger, figurer med animation
