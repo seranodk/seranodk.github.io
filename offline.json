@@ -14,6 +14,7 @@
   "https://fonts.googleapis.com/css2?family=Cardo:wght@400;700&family=Inter:wght@500;600;700;800;900&display=swap",
   "https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap",
   "https://fonts.googleapis.com/css2?family=Lilita+One&family=Signika:wght@500;600;700&display=swap",
+  "https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600;800&display=swap",
   "https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap",
   "https://fonts.googleapis.com/css2?family=Russo+One&family=Nunito:wght@600;800;900&display=swap",
   "https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Saira+Condensed:wght@500;600;700;800&display=swap",
@@ -313,7 +314,20 @@
     "https://seranodk.github.io/agenten/index.html",
     "https://seranodk.github.io/agenten/manifest.webmanifest"
    ],
-   "bytes": 847759
+   "bytes": 851530
+  },
+  {
+   "repo": "dart",
+   "navn": "Dart VM",
+   "filer": [
+    "https://seranodk.github.io/dart/",
+    "https://seranodk.github.io/dart/apple-touch-icon.png",
+    "https://seranodk.github.io/dart/icon-192.png",
+    "https://seranodk.github.io/dart/icon-512.png",
+    "https://seranodk.github.io/dart/index.html",
+    "https://seranodk.github.io/dart/manifest.webmanifest"
+   ],
+   "bytes": 785230
   },
   {
    "repo": "atlektik",
@@ -343,5 +357,5 @@
    "bytes": 114983
   }
  ],
- "id": "26e3a284f7d0"
+ "id": "4bbf50f5993b"
 }

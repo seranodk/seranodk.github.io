@@ -285,16 +285,16 @@
         ],
         [
           "index.html",
-          552675
+          556446
         ],
         [
           "manifest.webmanifest",
           290
         ]
       ],
-      "sha": "f968e69845676bc5ae2d20088892815d6af928f0"
+      "sha": "f68bb71cb8da0ddf9632169b5ab5a0a6079d554d"
     },
-    "version": "0.1"
+    "version": "0.2"
   },
   "atlektik": {
     "beskrivelse": "Mobilspil i chibi-stil med 9 discipliner: 100 m, svømning, hækkeløb, længdespring, højdespring, spydkast, kuglestød, diskoskast og bueskydning.",
@@ -322,6 +322,34 @@
       "sha": "6ba21cf49b18458a9093b9dca11cbc5725fc2799"
     },
     "version": "0.7"
+  },
+  "dart": {
+    "offline": {
+      "filer": [
+        [
+          "apple-touch-icon.png",
+          61056
+        ],
+        [
+          "icon-192.png",
+          68648
+        ],
+        [
+          "icon-512.png",
+          431134
+        ],
+        [
+          "index.html",
+          224102
+        ],
+        [
+          "manifest.webmanifest",
+          290
+        ]
+      ],
+      "sha": "557d13fa35eb2e4c3e02ae6809f5a178d3f3d350"
+    },
+    "version": "0.1"
   },
   "fodboldgolf": {
     "beskrivelse": "Fodboldgolf til mobil og browser: 18 huller, lob, skrue, vind og hældning. Spil: https://seranodk.github.io/fodboldgolf/",
