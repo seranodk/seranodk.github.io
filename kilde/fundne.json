@@ -340,16 +340,16 @@
         ],
         [
           "index.html",
-          739970
+          741172
         ],
         [
           "manifest.webmanifest",
           290
         ]
       ],
-      "sha": "006358b10976b82d5f8370d82716258acdfe5176"
+      "sha": "bed541d1a4e67d01517255c122c385978191446b"
     },
-    "version": "0.7"
+    "version": "0.9"
   },
   "fodboldgolf": {
     "beskrivelse": "Fodboldgolf til mobil og browser: 18 huller, lob, skrue, vind og hældning. Spil: https://seranodk.github.io/fodboldgolf/",
