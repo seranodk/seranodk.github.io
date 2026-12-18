@@ -13,7 +13,7 @@ Gå på scenen til PDC World Championship i Alexandra Palace. Swipe pilene mod t
 
 ## Spiltyper
 - **Karriere:** PDC World Championship – 1. runde til finalen. Bliv verdensmester
-- **Hurtig kamp:** vælg selv modstander blandt de 32 seedede og 8 useedede spillere
+- **Hurtig kamp:** vælg selv modstander blandt de 32 seedede spillere
 - **2 spillere:** skiftes til at kaste på samme telefon eller computer
 - **Træning:** Rundt om uret (1–20 og bull) med rekord
 
@@ -21,6 +21,7 @@ Gå på scenen til PDC World Championship i Alexandra Palace. Swipe pilene mod t
 Sværhed: Let (stor grøn zone, lidt rysten, svagere modstandere) · Normal · Pro.
 
 ## Versioner
+- **0.12** – walk-on som intro i hallen (ca. 8 sek.) med tv-grafik i bunden: hvem møder hvem, runde og format. Kun de 32 seedede kan vælges. Spillermærker med initialer, flag og seedning
 - **0.11** – panorering ud over Great Hall i Alexandra Palace (orgel, rosetvindue, buet loft, ALEXANDRA PALACE-skilt, storskærme, pyro): meget jubel ved 180, ekstrem jubel ved checkout på 100+ og vundet sæt, alle går amok (fyrværkeri, flag, bannere) når kampen vindes. Tryk for at springe over
 - **0.10** – større tavle længere nede, kraft-måleren altid synlig i egen boks, skarpere tavle i høj opløsning
 - **0.9** – rigtige seedninger 1–32 fra PDC World Darts Championship 2026/27 (+ 8 useedede), karrierens modstandere følger seedningen, forslag vises kun når man kan lukke, checkout-ruter som de professionelle (T20 først)
