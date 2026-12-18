@@ -22,6 +22,13 @@ Snig dig gennem et kunstmuseum om natten og stjæl diamanten. Vagterne er kloge:
 
 Banerne vokser fra 42 til 86 felters højde (bane 1 er dobbelt så høj som skærmen, den sidste over fire skærme), med 3 til 11 vagter, op til 7 kameraer og 8 blinkende lasere.
 
+## Version 0.4
+- Figurerne kaster lange, bløde skygger væk fra lamper og lommelygter – man kan se en vagts skygge, før han selv kommer
+- Mere liv i bygningerne: vægure med pendul, kaminer med flakkende ild, lysestager på slottet, akvarier med fisk på herregården, blinkende servere i banken, skærme med kurser og hologrammer på diamantbørsen
+- Museumskatten går rundt, sætter sig og stikker af, når tyven kommer for tæt på
+- Blødere lys og skygger, glimt fra lommelygternes linse, glas der glimter i montrerne og små stjerner om skattene
+- Banen toner blødt frem ved start, og lommelygten sidder altid i den hånd, lyset kommer fra
+
 ## Version 0.3
 - 25 baner i 5 kup, hvert kup med sine egne vægge og gulve (museum, herregård, bank, slot, diamantbørs)
 - Meget større baner med haller, gange og rum side om side – kameraet følger tyven
