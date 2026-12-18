@@ -406,16 +406,16 @@
         ],
         [
           "index.html",
-          504433
+          523411
         ],
         [
           "manifest.webmanifest",
           298
         ]
       ],
-      "sha": "113966d95029ca83639988e82c36c577ab3d6404"
+      "sha": "e91a8d6d32010dc9597a159338139d2b147c9a86"
     },
-    "version": "0.3"
+    "version": "0.5.1"
   },
   "minigolf": {
     "beskrivelse": "Et minigolfspil til mobil og browser: 20 baner med 18 huller hver, set ovenfra, hvor man trækker bagud og slipper for at slå. v0.16. Plus en tilfældig bane med banekode.",
