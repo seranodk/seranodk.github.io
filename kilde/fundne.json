@@ -268,6 +268,34 @@
     },
     "version": "0.3"
   },
+  "agenten": {
+    "offline": {
+      "filer": [
+        [
+          "apple-touch-icon.png",
+          29442
+        ],
+        [
+          "icon-192.png",
+          32001
+        ],
+        [
+          "icon-512.png",
+          233351
+        ],
+        [
+          "index.html",
+          552675
+        ],
+        [
+          "manifest.webmanifest",
+          290
+        ]
+      ],
+      "sha": "f968e69845676bc5ae2d20088892815d6af928f0"
+    },
+    "version": ""
+  },
   "atlektik": {
     "beskrivelse": "Mobilspil i chibi-stil med 9 discipliner: 100 m, svømning, hækkeløb, længdespring, højdespring, spydkast, kuglestød, diskoskast og bueskydning.",
     "genre": "Nyt spil",
@@ -406,16 +434,16 @@
         ],
         [
           "index.html",
-          523411
+          524067
         ],
         [
           "manifest.webmanifest",
           298
         ]
       ],
-      "sha": "e91a8d6d32010dc9597a159338139d2b147c9a86"
+      "sha": "cdf5b6fbb86fe7f6cd01afbb39e85fd04623adfe"
     },
-    "version": "0.5.1"
+    "version": "0.6"
   },
   "minigolf": {
     "beskrivelse": "Et minigolfspil til mobil og browser: 20 baner med 18 huller hver, set ovenfra, hvor man trækker bagud og slipper for at slå. v0.16. Plus en tilfældig bane med banekode.",

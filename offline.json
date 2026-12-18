@@ -300,7 +300,20 @@
     "https://seranodk.github.io/mestertyven/index.html",
     "https://seranodk.github.io/mestertyven/manifest.webmanifest"
    ],
-   "bytes": 856591
+   "bytes": 857247
+  },
+  {
+   "repo": "agenten",
+   "navn": "Agenten",
+   "filer": [
+    "https://seranodk.github.io/agenten/",
+    "https://seranodk.github.io/agenten/apple-touch-icon.png",
+    "https://seranodk.github.io/agenten/icon-192.png",
+    "https://seranodk.github.io/agenten/icon-512.png",
+    "https://seranodk.github.io/agenten/index.html",
+    "https://seranodk.github.io/agenten/manifest.webmanifest"
+   ],
+   "bytes": 847759
   },
   {
    "repo": "atlektik",
@@ -330,5 +343,5 @@
    "bytes": 114983
   }
  ],
- "id": "17cb0f083e6c"
+ "id": "26e3a284f7d0"
 }
