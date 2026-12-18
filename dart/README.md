@@ -21,6 +21,7 @@ Gå på scenen til PDC World Championship i Alexandra Palace. Swipe pilene mod t
 Sværhed: Let (stor grøn zone, lidt rysten, svagere modstandere) · Normal · Pro.
 
 ## Versioner
+- **0.11** – panorering ud over Great Hall i Alexandra Palace (orgel, rosetvindue, buet loft, ALEXANDRA PALACE-skilt, storskærme, pyro): meget jubel ved 180, ekstrem jubel ved checkout på 100+ og vundet sæt, alle går amok (fyrværkeri, flag, bannere) når kampen vindes. Tryk for at springe over
 - **0.10** – større tavle længere nede, kraft-måleren altid synlig i egen boks, skarpere tavle i høj opløsning
 - **0.9** – rigtige seedninger 1–32 fra PDC World Darts Championship 2026/27 (+ 8 useedede), karrierens modstandere følger seedningen, forslag vises kun når man kan lukke, checkout-ruter som de professionelle (T20 først)
 - **0.8** – forslag dækker alle pile i runden, finere kraft-måler (mørkegrøn = præcist, lysegrøn = godt) i fuld bredde, større tavle igen, sværhed og kamplængde flyttet til Indstillinger
