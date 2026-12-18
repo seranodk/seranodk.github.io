@@ -327,7 +327,7 @@
     "https://seranodk.github.io/dart/index.html",
     "https://seranodk.github.io/dart/manifest.webmanifest"
    ],
-   "bytes": 1329126
+   "bytes": 1299010
   },
   {
    "repo": "atlektik",
@@ -357,5 +357,5 @@
    "bytes": 114983
   }
  ],
- "id": "d73b40f0f463"
+ "id": "fb70b1d65e9c"
 }
