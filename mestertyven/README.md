@@ -22,6 +22,9 @@ Snig dig gennem et kunstmuseum om natten og stjæl diamanten. Vagterne er kloge:
 
 Banerne vokser fra 42 til 86 felters højde (bane 1 er dobbelt så høj som skærmen, den sidste over fire skærme), med 3 til 11 vagter, op til 7 kameraer og 8 blinkende lasere.
 
+## Version 0.5.2
+- Skarpere grafik: lys og skygger tegnes nu i skærmens skarphed (før i halv opløsning), og spillet sænker ikke længere opløsningen af sig selv, medmindre telefonen er meget langsom
+
 ## Version 0.5.1
 - Figurerne har igen samme størrelse og udseende som i v0.4
 - Gulvtæpperne er tydelige tæpper nu: blå (rød på slottet) med medaljonmønster, blød lys bort og frynser for enderne – de ligner ikke længere en væg

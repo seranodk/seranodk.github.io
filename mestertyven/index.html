@@ -699,7 +699,7 @@ function lagBane(i) {
 const BANER = Array.from({ length: 25 }, (_, i) => lagBane(i));
 
 // ===== Mestertyven – spillet =====
-const VERSION = '0.5.1';
+const VERSION = '0.5.2';
 const cv = document.getElementById('c');
 const main = cv.getContext('2d');
 let RES = 1, SCALE = 1, CW = W, CH = H, insetT = 0, DPRCAP = 3, perfT = 0, perfN = 0, perfSum = 0;
@@ -1920,11 +1920,13 @@ function drawThief(p) {
 }
 function drawLighting() {
   const g = G;
-  if (!g.darkCv) { g.darkCv = document.createElement('canvas'); g.darkCv.width = W / 2; g.darkCv.height = MAPH / 2; }
+  // lys og mørke tegnes i skærmens skarphed (højst 2×), så kanterne er skarpe
+  const DR = Math.min(2, Math.max(1, RES));
+  if (!g.darkCv || g.darkCv.width !== Math.round(W * DR)) { g.darkCv = document.createElement('canvas'); g.darkCv.width = Math.round(W * DR); g.darkCv.height = Math.round(MAPH * DR); }
   const cy0 = g.camY;
   const dc = g.darkCv, dx = dc.getContext('2d');
-  dx.setTransform(1, 0, 0, 1, 0, 0); dx.globalCompositeOperation = 'source-over'; dx.clearRect(0, 0, W, MAPH);
-  dx.setTransform(.5, 0, 0, .5, 0, -cy0 * .5); dx.imageSmoothingEnabled = true; main.imageSmoothingEnabled = true;
+  dx.setTransform(1, 0, 0, 1, 0, 0); dx.globalCompositeOperation = 'source-over'; dx.clearRect(0, 0, dc.width, dc.height);
+  dx.setTransform(DR, 0, 0, DR, 0, -cy0 * DR); dx.imageSmoothingEnabled = true; main.imageSmoothingEnabled = true;
   dx.fillStyle = g.power ? 'rgba(6,8,26,.8)' : 'rgba(3,4,16,.87)'; dx.fillRect(0, cy0, W, MAPH);
   dx.globalCompositeOperation = 'destination-out';
   const L = [];
@@ -1949,10 +1951,10 @@ function drawLighting() {
     if (s.poly) { dx.beginPath(); s.poly.forEach(([x, y], i) => i ? dx.lineTo(x, y) : dx.moveTo(x, y)); dx.closePath(); } else { dx.beginPath(); dx.arc(s.x, s.y, s.r, 0, 7); }
     dx.fill();
   }
-  main.drawImage(dc, 0, 0, W / 2, MAPH / 2, 0, cy0, W, MAPH);
+  main.drawImage(dc, 0, cy0, W, MAPH);
   // farvet lys (tegnes i lav opløsning og lægges ovenpå)
-  const AS = 1.5;
-  if (!g.addCv) { g.addCv = document.createElement('canvas'); g.addCv.width = W * AS; g.addCv.height = MAPH * AS; }
+  const AS = DR;
+  if (!g.addCv || g.addCv.width !== Math.round(W * AS)) { g.addCv = document.createElement('canvas'); g.addCv.width = Math.round(W * AS); g.addCv.height = Math.round(MAPH * AS); }
   const ax = g.addCv.getContext('2d'); ax.setTransform(1, 0, 0, 1, 0, 0); ax.globalCompositeOperation = 'source-over'; ax.clearRect(0, 0, g.addCv.width, g.addCv.height);
   ax.setTransform(AS, 0, 0, AS, 0, -cy0 * AS); ax.globalCompositeOperation = 'lighter';
   { const main = ax;
@@ -2210,7 +2212,7 @@ let last = performance.now(), running = false;
 function loop(now) {
   const raw = (now - last) / 1000; const dt = Math.min(.05, raw); last = now;
   // sænk opløsningen automatisk, hvis telefonen har svært ved at følge med
-  if (running && G && G.state === 'play' && G.t > 5 && !G.resChecked) { perfSum += raw; perfN++; if (perfN >= 90) { const avg = perfSum / perfN; perfSum = 0; perfN = 0; G.resChecked = true; if (avg > .03 && DPRCAP > 1.25) { DPRCAP = Math.max(1.25, Math.min(DPRCAP, window.devicePixelRatio || 1) - .5); resize(); } } }
+  if (running && G && G.state === 'play' && G.t > 5 && !G.resChecked) { perfSum += raw; perfN++; if (perfN >= 90) { const avg = perfSum / perfN; perfSum = 0; perfN = 0; G.resChecked = true; if (avg > .05 && DPRCAP > 2) { DPRCAP = 2; resize(); } } }
   if (running && G && G.state !== 'paused') update(dt);
   if (running) render();
   requestAnimationFrame(loop);
