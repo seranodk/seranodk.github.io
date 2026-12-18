@@ -7,7 +7,6 @@ Gå på scenen til PDC World Championship i Alexandra Palace. Swipe pilene mod t
 - **Sigt:** træk fingeren (eller musen) – sigtekornet følger med
 - **Kast:** swipe hurtigt op. Farten giver kraften: for blødt = pilen lander lavere, for hårdt = højere. Skævt swipe = pilen går til siden
 - **KRAFT-måleren** viser dit sidste kast og den grønne zone
-- **PULS:** stiger ved checkout, set- og matchdart – så ryster sigtekornet mere
 - **Forslag:** viser den bedste checkout-rute. Tryk på feltet for at sigte direkte derhen
 - **Tastatur (1 spiller):** piletaster sigter · hold Mellemrum nede og slip i den grønne zone · Enter sigter på forslaget
 - **Tastatur (2 spillere):** spiller 1: piletaster + Æ (kast) · Ø (sigt på forslag) – spiller 2: W A S D + Mellemrum (kast) · E (sigt på forslag)
@@ -22,6 +21,7 @@ Gå på scenen til PDC World Championship i Alexandra Palace. Swipe pilene mod t
 Sværhed: Let (stor grøn zone, lidt rysten, svagere modstandere) · Normal · Pro.
 
 ## Versioner
+- **0.6** – puls fjernet, større tavle længere nede, kraft og forslag lige under tavlen
 - **0.5** – scoreboardet sidder i bunden: hvide rækker med navnet, sort/blå scorefelt og blå streg til højre for scoren hos den, der kaster. Kun pilen vises (ingen hånd). Bounce-outs som i PDC (ca. 0,35 % af pilene). Egne lyde fjernet
 - **0.4** – scoreboard som på tv under VM: runde og "First to", Sets/Legs, seedning, flag, magenta pil og blå streg under den spiller, der kaster
 - **0.2** – tavlen ligner nu Winmau Blade X fra PDC-scenen (klare tv-farver, tynde tråde, sort nummer-bezel og stor PDC-surround), blå/lilla Ally Pally-arena, pilen lander præcist med spidsen og dirrer i tavlen, pausemusik ved walk-on, sætpauser og kampslut
