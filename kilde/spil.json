@@ -152,6 +152,12 @@
       "navn": "Mestertyven",
       "genre": "Snigespil",
       "beskrivelse": "Snig dig ind i museer, banker og slotte om natten og stjæl diamanten. Kloge vagter med lommelygter deler ét fælles gæt på, hvor du er. Gem dig, sluk lyset, kast mønter – 25 store baner."
+    },
+    {
+      "repo": "agenten",
+      "navn": "Agenten",
+      "genre": "Agentspil",
+      "beskrivelse": "Vær FBI-agenten, der jager tyvene om natten. Følg fodsporene i lommelygtens lys, send din kollega til udgangene og læg håndjern på tyven, før han slipper ud – 25 baner."
     }
   ],
   "skaermbilleder": {
@@ -212,6 +218,15 @@
     "mestertyven": {
       "klik": [
         "#spil"
+      ],
+      "ventetid": 5000
+    },
+    "agenten": {
+      "klik": [
+        "#spil"
+      ],
+      "taster": [
+        "ArrowUp"
       ],
       "ventetid": 5000
     }
