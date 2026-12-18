@@ -21,6 +21,7 @@ Gå på scenen til PDC World Championship i Alexandra Palace. Swipe pilene mod t
 Sværhed: Let (stor grøn zone, lidt rysten, svagere modstandere) · Normal · Pro.
 
 ## Versioner
+- **0.13** – seedningen står meget tydeligere: stort tal i listen, større seed-mærke og "SEED x" i walk-on-introen
 - **0.12** – walk-on som intro i hallen (ca. 8 sek.) med tv-grafik i bunden: hvem møder hvem, runde og format. Kun de 32 seedede kan vælges. Spillermærker med initialer, flag og seedning
 - **0.11** – panorering ud over Great Hall i Alexandra Palace (orgel, rosetvindue, buet loft, ALEXANDRA PALACE-skilt, storskærme, pyro): meget jubel ved 180, ekstrem jubel ved checkout på 100+ og vundet sæt, alle går amok (fyrværkeri, flag, bannere) når kampen vindes. Tryk for at springe over
 - **0.10** – større tavle længere nede, kraft-måleren altid synlig i egen boks, skarpere tavle i høj opløsning
