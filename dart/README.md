@@ -22,4 +22,5 @@ Gå på scenen til PDC World Championship i Alexandra Palace. Swipe pilene mod t
 Sværhed: Let (stor grøn zone, lidt rysten, svagere modstandere) · Normal · Pro.
 
 ## Versioner
+- **0.2** – tavlen ligner nu Winmau Blade X fra PDC-scenen (klare tv-farver, tynde tråde, sort nummer-bezel og stor PDC-surround), blå/lilla Ally Pally-arena, pilen lander præcist med spidsen og dirrer i tavlen, pausemusik ved walk-on, sætpauser og kampslut
 - **0.1** – første udgave: førsteperson med swipe, slow-mo ved checkout og 180-chance, 180-fejring med konfetti, karriere, hurtig kamp, 2 spillere, træning, rigtige lyde
