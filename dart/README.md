@@ -15,12 +15,12 @@ Gå på scenen til PDC World Championship i Alexandra Palace. Swipe pilene mod t
 - **Karriere:** PDC World Championship – 1. runde til finalen. Bliv verdensmester
 - **Hurtig kamp:** vælg selv modstander blandt de 32 seedede spillere
 - **2 spillere:** skiftes til at kaste på samme telefon eller computer
-- **Træning:** Rundt om uret (1–20 og bull) med rekord
 
 501 med double ud. Kamplængde: Kort (først til 2 legs), Mellem (først til 2 sæt) eller Rigtigt VM (sæt som i det rigtige VM).
 Sværhed: Let (stor grøn zone, lidt rysten, svagere modstandere) · Normal · Pro.
 
 ## Versioner
+- **0.16** – Træning fjernet. Spillerne på scenen er tegnet bedre: mønstrede poloer med kontrastkant på ærmerne, hænder med tommel og ansigter med øjne, næse og kinder
 - **0.15** – du vælger selv en af de 32 seedede som din spiller og en af de 32 som modstander (også i karriere, 2 spillere og træning). Panoreringerne er 50 % længere, publikum har mange flere kostumer (nisser, alfer, bier, engle, djævle, pirater, superhelte, høns, bananer, vikinger, fodboldtrøjer med numre) og hæver ølkrus, fotografernes blitz og serpentiner. Begge spillere står på scenen og er tegnet helt forfra
 - **0.13** – seedningen står meget tydeligere: stort tal i listen, større seed-mærke og "SEED x" i walk-on-introen
 - **0.12** – walk-on som intro i hallen (ca. 8 sek.) med tv-grafik i bunden: hvem møder hvem, runde og format. Kun de 32 seedede kan vælges. Spillermærker med initialer, flag og seedning
