@@ -158,6 +158,12 @@
       "navn": "Agenten",
       "genre": "Agentspil",
       "beskrivelse": "Vær FBI-agenten, der jager tyvene om natten. Følg fodsporene i lommelygtens lys, send din kollega til udgangene og læg håndjern på tyven, før han slipper ud – 25 baner."
+    },
+    {
+      "repo": "dart",
+      "navn": "Dart VM",
+      "genre": "Dart",
+      "beskrivelse": "Gå på scenen til dart-VM i Alexandra Palace. Swipe pilene mod tavlen, jag 180'erne og luk på double mod Littler, Humphries og van Gerwen. Karriere, hurtig kamp og 2 spillere."
     }
   ],
   "skaermbilleder": {
@@ -229,6 +235,12 @@
         "ArrowUp"
       ],
       "ventetid": 5000
+    },
+    "dart": {
+      "klik": [
+        "#bTr"
+      ],
+      "ventetid": 2500
     }
   }
 }

@@ -1,0 +1,25 @@
+# Dart VM
+Gå på scenen til PDC World Championship i Alexandra Palace. Swipe pilene mod tavlen i førsteperson, jag 180'erne og luk benene på double – mod Littler, Humphries, van Gerwen og resten af verdenseliten.
+
+**Spil:** https://seranodk.github.io/dart/
+
+## Sådan spiller du
+- **Sigt:** træk fingeren (eller musen) – sigtekornet følger med
+- **Kast:** swipe hurtigt op. Farten giver kraften: for blødt = pilen lander lavere, for hårdt = højere. Skævt swipe = pilen går til siden
+- **KRAFT-måleren** viser dit sidste kast og den grønne zone
+- **PULS:** stiger ved checkout, set- og matchdart – så ryster sigtekornet mere
+- **Forslag:** viser den bedste checkout-rute. Tryk på feltet for at sigte direkte derhen
+- **Tastatur (1 spiller):** piletaster sigter · hold Mellemrum nede og slip i den grønne zone · Enter sigter på forslaget
+- **Tastatur (2 spillere):** spiller 1: piletaster + Æ (kast) · Ø (sigt på forslag) – spiller 2: W A S D + Mellemrum (kast) · E (sigt på forslag)
+
+## Spiltyper
+- **Karriere:** PDC World Championship – 1. runde til finalen. Bliv verdensmester
+- **Hurtig kamp:** vælg selv modstander blandt 26 af verdens bedste
+- **2 spillere:** skiftes til at kaste på samme telefon eller computer
+- **Træning:** Rundt om uret (1–20 og bull) med rekord
+
+501 med double ud. Kamplængde: Kort (først til 2 legs), Mellem (først til 2 sæt) eller Rigtigt VM (sæt som i det rigtige VM).
+Sværhed: Let (stor grøn zone, lidt rysten, svagere modstandere) · Normal · Pro.
+
+## Versioner
+- **0.1** – første udgave: førsteperson med swipe, slow-mo ved checkout og 180-chance, 180-fejring med konfetti, karriere, hurtig kamp, 2 spillere, træning, rigtige lyde
