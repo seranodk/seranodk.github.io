@@ -22,6 +22,11 @@ Snig dig gennem et kunstmuseum om natten og stjæl diamanten. Vagterne er kloge:
 
 Banerne vokser fra 42 til 86 felters højde (bane 1 er dobbelt så høj som skærmen, den sidste over fire skærme), med 3 til 11 vagter, op til 7 kameraer og 8 blinkende lasere.
 
+## Version 0.6
+- Tilpasset iPhone 17 og andre telefoner: spillet fylder hele skærmen (kortet bliver højere i stedet for sorte kanter)
+- Knivskarpt billede: lærredet tegnes nu i præcis skærmens pixels, så browseren ikke skalerer det (det gav det grynede, slørede billede)
+- Lys og skygger i fuld skærmopløsning, og løberne har ikke længere fine 1-pixel-striber, der flimrede
+
 ## Version 0.5.2
 - Skarpere grafik: lys og skygger tegnes nu i skærmens skarphed (før i halv opløsning), og spillet sænker ikke længere opløsningen af sig selv, medmindre telefonen er meget langsom
 
