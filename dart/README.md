@@ -13,7 +13,7 @@ Gå på scenen til PDC World Championship i Alexandra Palace. Swipe pilene mod t
 
 ## Spiltyper
 - **Karriere:** PDC World Championship – 1. runde til finalen. Bliv verdensmester
-- **Hurtig kamp:** vælg selv modstander blandt 26 af verdens bedste
+- **Hurtig kamp:** vælg selv modstander blandt de 32 seedede og 8 useedede spillere
 - **2 spillere:** skiftes til at kaste på samme telefon eller computer
 - **Træning:** Rundt om uret (1–20 og bull) med rekord
 
@@ -21,6 +21,7 @@ Gå på scenen til PDC World Championship i Alexandra Palace. Swipe pilene mod t
 Sværhed: Let (stor grøn zone, lidt rysten, svagere modstandere) · Normal · Pro.
 
 ## Versioner
+- **0.9** – rigtige seedninger 1–32 fra PDC World Darts Championship 2026/27 (+ 8 useedede), karrierens modstandere følger seedningen, forslag vises kun når man kan lukke, checkout-ruter som de professionelle (T20 først)
 - **0.8** – forslag dækker alle pile i runden, finere kraft-måler (mørkegrøn = præcist, lysegrøn = godt) i fuld bredde, større tavle igen, sværhed og kamplængde flyttet til Indstillinger
 - **0.7** – kraft og forslag øverst over tavlen, tavlen længere nede
 - **0.6** – puls fjernet, større tavle længere nede, kraft og forslag lige under tavlen
