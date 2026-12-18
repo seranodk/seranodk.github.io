@@ -21,6 +21,7 @@ Gå på scenen til PDC World Championship i Alexandra Palace. Swipe pilene mod t
 Sværhed: Let (stor grøn zone, lidt rysten, svagere modstandere) · Normal · Pro.
 
 ## Versioner
+- **0.7** – kraft og forslag øverst over tavlen, tavlen længere nede
 - **0.6** – puls fjernet, større tavle længere nede, kraft og forslag lige under tavlen
 - **0.5** – scoreboardet sidder i bunden: hvide rækker med navnet, sort/blå scorefelt og blå streg til højre for scoren hos den, der kaster. Kun pilen vises (ingen hånd). Bounce-outs som i PDC (ca. 0,35 % af pilene). Egne lyde fjernet
 - **0.4** – scoreboard som på tv under VM: runde og "First to", Sets/Legs, seedning, flag, magenta pil og blå streg under den spiller, der kaster
