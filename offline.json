@@ -256,6 +256,19 @@
    "bytes": 248443
   },
   {
+   "repo": "femmand",
+   "navn": "Fem Mand",
+   "filer": [
+    "https://seranodk.github.io/femmand/",
+    "https://seranodk.github.io/femmand/apple-touch-icon.png",
+    "https://seranodk.github.io/femmand/icon-192.png",
+    "https://seranodk.github.io/femmand/icon-512.png",
+    "https://seranodk.github.io/femmand/index.html",
+    "https://seranodk.github.io/femmand/manifest.webmanifest"
+   ],
+   "bytes": 1687860
+  },
+  {
    "repo": "puslespil",
    "navn": "Puslespil",
    "filer": [
@@ -370,5 +383,5 @@
    "bytes": 114983
   }
  ],
- "id": "2e689dbaf39d"
+ "id": "6aac17418f54"
 }
