@@ -166,6 +166,12 @@
       "beskrivelse": "Vær FBI-agenten, der jager tyvene om natten. Følg fodsporene i lommelygtens lys, send din kollega til udgangene og læg håndjern på tyven, før han slipper ud – 25 baner."
     },
     {
+      "repo": "fjernstyret",
+      "navn": "Fjernstyret",
+      "genre": "3D-racerspil",
+      "beskrivelse": "Kør en fjernstyret buggy gennem en kæmpestor julestue: over bogramper, under sofabordet og forbi juletræet. Saml batterier, brug turboen og kom først efter tre omgange."
+    },
+    {
       "repo": "aktionsstyrken",
       "navn": "Aktionsstyrken",
       "genre": "Taktisk politispil",
@@ -259,6 +265,11 @@
         "#bTr"
       ],
       "ventetid": 2500
+    },
+    "fjernstyret": {
+      "klik": ["#go"],
+      "taster": ["ArrowUp"],
+      "ventetid": 6000
     },
     "aktionsstyrken": {
       "klik": [

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Fjernstyret v0.1</title>
+<meta name="claude:search" content="3D-racerspil med fjernstyrede biler i en kæmpestor julestue. Kør en radiostyret buggy over bogramper, under sofabordet og forbi juletræet mod tre modstandere, og saml batterier til turboen. Minder om Re-Volt og Micro Machines.">
+<meta name="spil:navn" content="Fjernstyret">
+<meta name="spil:genre" content="3D-racerspil">
+<meta name="description" content="Kør en fjernstyret buggy gennem en kæmpestor julestue: over bogramper, under sofabordet og forbi juletræet. Saml batterier, brug turboen og kom først efter tre omgange.">
+<meta name="theme-color" content="#1a120c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,600;1,700;1,800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;background:#1a120c;overflow:hidden;touch-action:none;overscroll-behavior:none;font-family:Poppins,system-ui,sans-serif;font-weight:600;color:#fff}
+body{position:fixed;inset:0;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 58%,rgba(10,4,0,.45) 100%)}
+.n{font-weight:800;font-style:italic;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.sh{text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.g{background:rgba(14,17,24,.66);border-radius:16px}
+button{font:inherit;color:inherit;border:0;background:none;touch-action:none;cursor:pointer}
+.big{background:#ff6a13;border-radius:22px;font-size:26px;padding:12px 44px;box-shadow:0 5px 0 #b9430a;font-weight:800;font-style:italic}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #b9430a}
+.sec{background:rgba(255,255,255,.14);border-radius:18px;font-size:18px;padding:12px 26px;min-height:48px}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#hud{position:absolute;inset:0;pointer-events:none;display:none}#hud.on{display:block}
+#pos{position:absolute;left:calc(16px + var(--l));top:calc(10px + var(--t));display:flex;align-items:flex-end;gap:12px}
+#pl{font-size:62px;line-height:1.05}#pl small{font-size:26px;opacity:.85}
+#tm{font-size:20px;line-height:1.2}#lap{font-size:14px;opacity:.9;padding-bottom:10px}
+#bat{position:absolute;right:calc(68px + var(--r));top:calc(14px + var(--t));height:42px;padding:0 14px;display:flex;align-items:center;gap:9px}
+#bat i{display:block;width:min(24vw,120px);height:13px;border-radius:7px;background:rgba(255,255,255,.22);overflow:hidden}
+#bat b{display:block;height:100%;width:100%;border-radius:7px;background:#4be08a;transform-origin:0 50%}
+#pau{position:absolute;right:calc(14px + var(--r));top:calc(13px + var(--t));width:44px;height:44px;pointer-events:auto;border-radius:14px}
+#map{position:absolute;right:calc(14px + var(--r));top:calc(68px + var(--t));width:120px;height:92px}
+#msg{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%) rotate(-3deg);text-align:center;font-size:54px;line-height:1;color:#ffd21f;opacity:0;transition:opacity .25s;white-space:nowrap}
+#msg small{display:block;font-size:22px;color:#fff;margin-top:4px}
+#cnt{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);font-size:130px;line-height:1}
+.ctl{position:absolute;pointer-events:auto;touch-action:none}
+#joy{left:calc(18px + var(--l));bottom:calc(20px + var(--b));width:146px;height:146px;border-radius:50%;background:rgba(14,17,24,.38);border:3px solid rgba(255,255,255,.5)}
+#joy svg{position:absolute;inset:0}#knob{position:absolute;left:50%;top:50%;width:66px;height:66px;margin:-33px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:inset 0 0 0 9px #fff,inset 0 0 0 12px rgba(20,24,32,.2)}
+#gas{right:calc(18px + var(--r));bottom:calc(20px + var(--b));width:116px;height:116px}
+#brk{right:calc(144px + var(--r));bottom:calc(16px + var(--b));width:74px;height:74px}
+#tur{right:calc(20px + var(--r));bottom:calc(148px + var(--b));width:78px;height:78px}
+.ctl svg{width:100%;height:100%;display:block}.ctl.on svg{transform:scale(.93)}
+.scr{position:absolute;inset:0;display:none;padding:calc(16px + var(--t)) calc(20px + var(--r)) calc(22px + var(--b)) calc(20px + var(--l))}.scr.on{display:flex}
+#menu{flex-direction:column;justify-content:space-between}
+#menu header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#menu h1{font-size:clamp(38px,11vw,74px);line-height:.98}
+#ver{font-size:14px;opacity:.85}
+#back{color:#fff;text-decoration:none;font-size:14px;padding:12px 14px;border-radius:14px;background:rgba(14,17,24,.66);white-space:nowrap;min-height:44px}
+#low{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap}
+#col{padding:12px 14px;display:flex;gap:9px}
+#col button{width:44px;height:44px;border-radius:50%;border:3px solid rgba(255,255,255,.25)}#col button.v{border:4px solid #fff}
+#go{font-size:34px;padding:12px 58px}
+#rec{font-size:15px;margin-top:6px}
+#pause,#end{align-items:center;justify-content:center;background:rgba(10,6,4,.5)}
+.card{padding:22px 28px;display:flex;flex-direction:column;gap:14px;align-items:stretch;text-align:center;border-radius:26px;background:rgba(14,17,24,.86);min-width:min(300px,86vw);max-height:100%;overflow:auto}
+.bt{display:flex;flex-direction:column;gap:14px}
+.card h2{font-size:40px;line-height:1.05}
+#res{display:grid;gap:4px;text-align:left;font-size:16px}#res div{display:grid;grid-template-columns:26px 1fr auto;gap:8px;padding:5px 12px;border-radius:10px}#res .me{background:#ff6a13}
+#load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#1a120c;transition:opacity .5s}
+#load h1{font-size:46px}#load i{width:220px;height:10px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden}#load b{display:block;height:100%;width:6%;background:#ff6a13;transition:width .3s}
+@media(orientation:landscape) and (max-height:460px){#pl{font-size:52px}#joy{width:130px;height:130px}#gas{width:104px;height:104px}#tur{bottom:calc(130px + var(--b))}#brk{right:calc(130px + var(--r))}#map{width:104px;height:80px}#menu h1{font-size:52px}.card{padding:14px 26px;gap:9px}.card h2{font-size:30px}.bt{flex-direction:row-reverse}.bt button{flex:1;font-size:19px;padding:10px 18px;white-space:nowrap}#res{font-size:15px;gap:1px}#pause .card{display:grid;grid-template-columns:1fr 1fr}#pause h2{grid-column:1/3}#pause .big{font-size:20px;padding:10px 20px}}
+@media(orientation:portrait){#menu h1{font-size:clamp(34px,10.4vw,64px)}#back{white-space:normal;max-width:118px;text-align:right;line-height:1.25;padding:9px 12px}#bat{padding:0 11px}#bat i{width:17vw}#low{justify-content:center}#go{width:100%}#msg{font-size:44px}#joy{bottom:calc(34px + var(--b))}#gas{bottom:calc(34px + var(--b))}#tur{bottom:calc(162px + var(--b))}#brk{bottom:calc(30px + var(--b))}}
+@media(hover:hover) and (pointer:fine){.ctl{opacity:.0;pointer-events:none}.touch .ctl{opacity:1;pointer-events:auto}#keys{display:block!important}}
+.touch #keys{display:none!important}
+#keys{display:none;font-size:15px;opacity:.95}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas><div id="vig"></div>
+<div id="hud">
+ <div id="pos" class="sh"><div id="pl" class="n">4<small>/4</small></div><div><div id="tm" class="n">0:00,00</div><div id="lap">Omgang 1 af 3</div></div></div>
+ <div id="bat" class="g"><svg width="18" height="22" viewBox="0 0 36 40"><path d="M21 2L4 23h12l-3 15 18-22H18z" fill="#ffd21f"/></svg><i><b id="bf"></b></i></div>
+ <button id="pau" class="g" aria-label="Pause"><svg width="20" height="20" viewBox="0 0 20 20" fill="#fff"><rect x="3" y="2" width="5" height="16" rx="1.5"/><rect x="12" y="2" width="5" height="16" rx="1.5"/></svg></button>
+ <canvas id="map" width="240" height="184"></canvas>
+ <div id="msg" class="n sh"></div><div id="cnt" class="n sh"></div>
+ <div id="joy" class="ctl"><svg viewBox="0 0 146 146" fill="#fff" opacity=".85"><path d="M12 73l13-10v20zM134 73l-13-10v20z"/></svg><div id="knob"></div></div>
+ <div id="gas" class="ctl"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" fill="#ff6a13" stroke="rgba(255,255,255,.85)" stroke-width="6"/><path d="M58 112l42-40 42 40M58 146l42-40 42 40" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+ <div id="brk" class="ctl"><svg viewBox="0 0 124 124"><circle cx="62" cy="62" r="58" fill="rgba(14,17,24,.6)" stroke="rgba(255,255,255,.7)" stroke-width="4"/><path d="M40 44l22 20 22-20M40 66l22 20 22-20" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+ <div id="tur" class="ctl"><svg viewBox="0 0 124 124"><circle cx="62" cy="62" r="58" fill="rgba(14,17,24,.6)" stroke="#ffd21f" stroke-width="5"/><path d="M70 22L38 66h20l-6 36 34-46H66z" fill="#ffd21f"/></svg></div>
+</div>
+<div id="menu" class="scr">
+ <header><div class="sh"><h1 class="n">Fjernstyret</h1><div id="ver">Julestuen · <span id="v"></span></div><div id="rec"></div></div><a id="back" href="https://seranodk.github.io/">‹ Tilbage til spillehallen</a></header>
+ <div id="low"><div id="col" class="g" role="group" aria-label="Vælg farve"></div><div id="keys" class="sh">Piletaster kører · Mellemrum er turbo</div><button id="go" class="big">Kør!</button></div>
+</div>
+<div id="pause" class="scr"><div class="card"><h2 class="n">Pause</h2><button id="cont" class="big">Fortsæt</button><button id="again" class="sec">Start forfra</button><button id="snd" class="sec">Lyd: til</button><button id="quit" class="sec">Til menuen</button></div></div>
+<div id="end" class="scr"><div class="card"><h2 id="et" class="n"></h2><div id="res"></div><div id="eb"></div><div class="bt"><button id="re" class="big">Kør igen</button><button id="em" class="sec">Til menuen</button></div></div></div>
+<div id="load"><h1 class="n">Fjernstyret</h1><i><b id="lb"></b></i></div>
+<script type="module" src="./spil.js"></script>
+</body>
+</html>
