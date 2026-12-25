@@ -60,6 +60,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;fl
 #progBar{height:100%;width:0;background:linear-gradient(90deg,#69f0ae,#ffd23f);border-radius:9px;transition:width .25s}
 #prog{font-size:12px;opacity:.9}
 #wrap{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
+@media (pointer:coarse){#zIn,#zOut,#zFit{display:none!important}}
 #cv{position:absolute;left:0;top:0;touch-action:none;display:block}
 #zoom{position:absolute;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;z-index:3}
 #zoom button{width:46px;height:46px;border-radius:50%;background:rgba(43,47,110,.88);font-size:24px;font-weight:700;box-shadow:0 3px 0 rgba(0,0,0,.3);display:grid;place-items:center}
@@ -1195,7 +1196,7 @@ SC('Uhyggeslottet', 'Eventyr', g => {
 });
 
 // ===== Puslespil – spilmotor =====
-const VERSION = '0.2';
+const VERSION = '0.3';
 const SIZES = [{ n: 8, label: 'Let', cnt: 64 }, { n: 10, label: 'Mellem', cnt: 100 }, { n: 12, label: 'Svær', cnt: 144 }];
 const MM = 0.36;               // kant omkring en brik til "knopper" (andel af brikkens bredde)
 const HALL = 'https://seranodk.github.io/';
@@ -1529,8 +1530,9 @@ function onDown(e) {
   if (!G) return;
   initAudio(); cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
   const q = rectOf(e); ptrs.set(e.pointerId, { x: q.x, y: q.y, touch: e.pointerType !== 'mouse' });
-  if (ptrs.size === 2) { // to fingre: zoom + panorering
+  if (ptrs.size === 2) { // to fingre: zoom + panorering (slået fra på berøringsskærme, så små børn ikke kommer til at zoome)
     if (drag) { releaseDrag(); }
+    if ([...ptrs.values()].some(v => v.touch)) return;
     const [a, b] = [...ptrs.values()];
     gest = { d: Math.hypot(a.x - b.x, a.y - b.y), zoom: view.zoom, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, cx: view.cx, cy: view.cy };
     pan = null; return;
@@ -1739,6 +1741,8 @@ function setup() {
   cv.addEventListener('pointerup', onUp); cv.addEventListener('pointercancel', onUp);
   cv.addEventListener('wheel', onWheel, { passive: false });
   cv.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('dblclick', e => e.preventDefault());
+  document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault()));
   window.addEventListener('resize', () => { resize(); }); window.addEventListener('orientationchange', () => setTimeout(() => resize(), 250));
   $('bMenu').onclick = () => { show('menu'); buildMenu(); };

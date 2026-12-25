@@ -16,3 +16,6 @@ Læg puslespil med rigtige brikker, til børn fra 6 år. Virker på mobil og com
 ## Version 0.2
 - Passer brikken ikke, når man slipper den på brættet, falder den med tyngdekraft ned i bunken, så man kan prøve igen.
 - Meget tydeligere effekt, når en brik sidder rigtigt: brikken popper op med glød og hvidt glimt, dobbelte ringe, flere stjerner, ekstra "ping" og vibration på telefoner.
+
+## Version 0.3
+- Zoom er slået fra på iPhone, iPad og andre berøringsskærme: ingen knibe-zoom, dobbelttryk-zoom eller zoomknapper, så små børn ikke kommer til at zoome ind eller ud. På computer virker musehjul og zoomknapper stadig.
