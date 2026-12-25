@@ -396,16 +396,16 @@
         ],
         [
           "index.html",
-          1445690
+          1446682
         ],
         [
           "manifest.webmanifest",
           292
         ]
       ],
-      "sha": "c745134875bf6a0e5c4651f47436fdd289492c4b"
+      "sha": "0132ad58794b6df28bd59978e9a8339d228760c6"
     },
-    "version": "0.1"
+    "version": "0.1.1"
   },
   "fodboldgolf": {
     "beskrivelse": "Fodboldgolf til mobil og browser: 18 huller, lob, skrue, vind og hældning. Spil: https://seranodk.github.io/fodboldgolf/",
@@ -559,6 +559,34 @@
       "sha": "2a56d54a6243181539890112d68225d8c6dc7928"
     },
     "version": "0.16"
+  },
+  "minlilleven": {
+    "offline": {
+      "filer": [
+        [
+          "apple-touch-icon.png",
+          32741
+        ],
+        [
+          "icon-192.png",
+          36648
+        ],
+        [
+          "icon-512.png",
+          173645
+        ],
+        [
+          "index.html",
+          301545
+        ],
+        [
+          "manifest.webmanifest",
+          545
+        ]
+      ],
+      "sha": "c299779686518c8adcaca81c6d3fee82e2a4664e"
+    },
+    "version": "0.1.0"
   },
   "monstertrucks": {
     "offline": {

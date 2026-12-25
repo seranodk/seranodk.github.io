@@ -266,7 +266,7 @@
     "https://seranodk.github.io/femmand/index.html",
     "https://seranodk.github.io/femmand/manifest.webmanifest"
    ],
-   "bytes": 1687860
+   "bytes": 1688852
   },
   {
    "repo": "puslespil",
@@ -356,6 +356,19 @@
    "bytes": 1340161
   },
   {
+   "repo": "minlilleven",
+   "navn": "Min lille ven",
+   "filer": [
+    "https://seranodk.github.io/minlilleven/",
+    "https://seranodk.github.io/minlilleven/apple-touch-icon.png",
+    "https://seranodk.github.io/minlilleven/icon-192.png",
+    "https://seranodk.github.io/minlilleven/icon-512.png",
+    "https://seranodk.github.io/minlilleven/index.html",
+    "https://seranodk.github.io/minlilleven/manifest.webmanifest"
+   ],
+   "bytes": 545124
+  },
+  {
    "repo": "atlektik",
    "navn": "Atletik",
    "filer": [
@@ -383,5 +396,5 @@
    "bytes": 114983
   }
  ],
- "id": "6aac17418f54"
+ "id": "c07e075d522a"
 }
