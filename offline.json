@@ -15,6 +15,7 @@
   "https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap",
   "https://fonts.googleapis.com/css2?family=Lilita+One&family=Signika:wght@500;600;700&display=swap",
   "https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600;800&display=swap",
+  "https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,600;1,700;1,800&display=swap",
   "https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap",
   "https://fonts.googleapis.com/css2?family=Russo+One&family=Nunito:wght@600;800;900&display=swap",
   "https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Saira+Condensed:wght@500;600;700;800&display=swap",
@@ -330,6 +331,22 @@
    "bytes": 851530
   },
   {
+   "repo": "fjernstyret",
+   "navn": "Fjernstyret",
+   "filer": [
+    "https://seranodk.github.io/fjernstyret/",
+    "https://seranodk.github.io/fjernstyret/apple-touch-icon.png",
+    "https://seranodk.github.io/fjernstyret/data.js",
+    "https://seranodk.github.io/fjernstyret/icon-192.png",
+    "https://seranodk.github.io/fjernstyret/icon-512.png",
+    "https://seranodk.github.io/fjernstyret/index.html",
+    "https://seranodk.github.io/fjernstyret/manifest.webmanifest",
+    "https://seranodk.github.io/fjernstyret/motor.js",
+    "https://seranodk.github.io/fjernstyret/spil.js"
+   ],
+   "bytes": 5995550
+  },
+  {
    "repo": "aktionsstyrken",
    "navn": "Aktionsstyrken",
    "filer": [
@@ -396,5 +413,5 @@
    "bytes": 114983
   }
  ],
- "id": "0cc67c225262"
+ "id": "fddeaaf6f57d"
 }
