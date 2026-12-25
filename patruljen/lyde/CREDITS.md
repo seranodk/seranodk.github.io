@@ -21,3 +21,5 @@ Hentet via github.com/S3Electronics/anim-sounds (trimmet, mono). Maskingeværet 
 | jubel | Crowd Cheering (SoundsExciting) https://freesound.org/people/SoundsExciting/sounds/365132 |
 | klik | mouse-click-double-00.flac (pbimal) https://freesound.org/people/pbimal/sounds/534104 |
 | tromme | drum roll (owowowwo) https://freesound.org/people/owowowwo/sounds/197763 |
+| regn | 1 Minute Rain (Medium) (yzhamua) |
+| torden | Thunder (Fission9) |

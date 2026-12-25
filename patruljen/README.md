@@ -1,7 +1,7 @@
-# Fem Mand
+# WW2 - Patruljen
 Taktisk strategispil fra Anden Verdenskrig i 3D. Vælg fem mand, og tag tre mål i den rækkefølge, du vil. Kun tropper, ingen køretøjer.
 
-**Spil:** https://seranodk.github.io/femmand/
+**Spil:** https://seranodk.github.io/patruljen/
 
 ## Sådan spiller du
 - **Tryk på jorden:** holdet går derhen i den valgte formation (kile, række eller linje)
@@ -17,6 +17,15 @@ Skytte · MG-skytte · Finskytte · Spejder · Sprængmand
 
 ## Baner
 Carentan · Ardennerne · Omaha Beach · El Alamein · Arnhem · Monte Cassino · Stalingrad
+
+## Version 0.3
+- Nyt navn: WW2 - Patruljen (hed før Fem Mand). Det gamle link sender videre
+- Levende soldater: forskellige ansigter, opsmøgede ærmer, halstørklæder i sneen og støvbriller i ørkenen
+- Nye bevægelser: klatrer over mure, lader om, tager ladegreb, forbinder sårede, falder på flere måder, peger, dukker sig, drikker, ryger, varmer hænder og jubler
+- Vejr og lys på hver bane: regn og torden, sne, sandstorm, tåge, aske, skyskygger, fugle og lys i vinduerne
+- Nye skud: sporlys, mundingsild, patronhylstre og magasiner der bliver liggende, skudhuller, gnister og nedslag efter underlag
+- Skarpere billede: opløsningen skrues op, når telefonen kan følge med, og brostenene tegnes helt skarpt
+- Mere plads mellem mændene og færre gule synsfelter
 
 ## Version 0.2
 - Fem nye baner: Omaha Beach, El Alamein, Arnhem, Monte Cassino og Stalingrad

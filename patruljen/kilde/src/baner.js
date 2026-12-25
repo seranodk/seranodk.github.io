@@ -3,7 +3,7 @@
 const S5=(x,z,s=1)=>[[x,z],[x-1.4,z+.9],[x+1.4,z+.9],[x-2.8,z+1.9],[x+2.8,z+1.9]];
 const SOL={c:0xffe9c4,i:3.5,p:[-7.5,9,4.5],sky:0xcfe2f2,gr:0x8b7f55,h:1.55};
 export const LEVELS=[
-{id:'carentan',navn:'Carentan',aar:'1944',tekst:'En landsby bag en å. Kom over ved vadestedet, broen eller træstammen.',river:{a:5,b:1.6,c:.22,d:.6,ford:-7.2,bridges:[1.42],log:1},seed:404,
+{id:'carentan',navn:'Carentan',aar:'1944',tekst:'En landsby bag en å. Kom over ved vadestedet, broen eller træstammen.',river:{a:5,b:1.6,c:.22,d:.6,ford:-7.2,bridges:[1.42],log:1},sol:{c:0xffecc8,i:3.7,p:[-7.5,9,4.5],sky:0xcfe2f2,gr:0x8b7f55,h:1.5},seed:404,
  krav:['En lade skal sprænges','En skytte sidder i kirketårnet','Et maskingevær dækker broen'],
  roads:[{w:.75,p:[[1.1,38],[.6,22],[1,15],[1.9,9],[1.5,5],[1.1,0],[.9,-3.6]]},{w:1.5,s:1,p:[[.9,-3.2],[.4,-9],[.2,-15],[.4,-20],[.2,-24.4]]},{w:1.15,s:1,p:[[-18,-9.4],[-3,-9.2],[.4,-9],[9,-8.9],[18,-9.4]]},{w:.7,p:[[.4,-24],[1.3,-31],[0,-42]]}],
  square:[.4,-15.2,3.1,3],farm:[6.3,-2.8,3.5,4],wheat:[3.6,9.4,9.3,19.4],forest:[-4.2,8.6],
@@ -25,7 +25,7 @@ export const LEVELS=[
  enemies:[{t:'mg',x:1.05,z:-4.95,a:180,hold:1},{t:'rifle',x:2.15,z:-5.7,a:190,hold:1},{t:'rifle',route:[[-2.2,-.6],[-7.6,-1.8],[-8.2,-6.8],[-3,-7.6]]},{t:'rifle',route:[[4.4,1.9],[8.4,2],[8.6,1.9],[2.6,1.4]]},{t:'smg',x:5.6,z:0,a:170},{t:'smg',x:-6.2,z:-13.2,a:120,hold:1,ind:1},{t:'rifle',route:[[-2.6,-11.2],[-2.6,-16.6],[1.8,-17.2],[2.4,-11]]},{t:'rifle',route:[[8.9,-9.6],[2.6,-8.6],[-1.2,-9.6],[2.6,-10.2]]},{t:'sniper',x:-.2,z:-25.52,a:180,y:4.62,hold:1,tower:1},{t:'mg',x:-1.7,z:-22.85,a:180,hold:1},{t:'rifle',x:4,z:-22.4,a:200},{t:'rifle',route:[[-4.6,-25],[-8.6,-24.8],[-8.6,-28.6],[-2.4,-28.8]]}],
  ekstra:[{t:'rifle',route:[[-8.4,-3],[-2.4,-6.8],[-7.8,-8.6]]},{t:'rifle',x:7.4,z:-8.8,a:180},{t:'mg',x:2.4,z:-7.6,a:180,hold:1},{t:'rifle',route:[[2.6,-17],[7.6,-17],[5,-10.2]]}],spawn:[.8,-32.6]},
 
-{id:'ardennerne',navn:'Ardennerne',aar:'1944',tekst:'Dyb sne og en tilfrosset å. Vælg selv vejen mellem gårdene.',snow:1,river:{a:3.2,b:-1.5,c:.3,d:0,ice:1},seed:812,sol:{c:0xffe6c8,i:2.7,p:[7.5,8,3.5],sky:0xc4d4ec,gr:0x8d97a8,h:1.5},himmel:0x8f9dae,kant:'gran',
+{id:'ardennerne',navn:'Ardennerne',aar:'1944',tekst:'Dyb sne og en tilfrosset å. Vælg selv vejen mellem gårdene.',snow:1,river:{a:3.2,b:-1.5,c:.3,d:0,ice:1},vindue:['a','hq','c'],seed:812,sol:{c:0xffd3a0,i:2.7,p:[8.5,5.6,3.4],sky:0xb4c8ea,gr:0x8a92aa,h:1.5},himmel:0x8f9dae,kant:'gran',
  krav:['En lade skal sprænges','Åbne stræk uden dækning','To maskingeværer i stilling'],
  pal:{g1:[186,198,214],g2:[226,232,238],mud:[150,146,144],spor:[118,110,106],hul:[104,92,84],gaard:[176,172,170]},
  roads:[{w:.8,p:[[-4.4,38],[-4.8,20],[-3.4,12],[-2.6,3.4],[-.4,-4],[.2,-11],[2.4,-18],[1.4,-25],[.6,-32],[1,-42]]},{w:.7,p:[[-.4,-4],[5.6,-5.2],[18,-6]]},{w:.7,p:[[.2,-11],[-6,-12],[-18,-12]]}],
@@ -44,7 +44,7 @@ export const LEVELS=[
  ekstra:[{t:'rifle',route:[[-8.4,-12],[-2.2,-12.6],[-4,-16.4]]},{t:'rifle',x:3,z:-6.4,a:180},{t:'mg',x:4,z:-12.4,a:180,hold:1},{t:'rifle',route:[[3.4,-24.6],[8.6,-24.2],[1.6,-16.8]]}],spawn:[1.2,-32.6]},
 
 {id:'omaha',navn:'Omaha Beach',aar:'1944',tekst:'Op fra vandet, mellem spærringerne og over skrænten til bunkeren.',sea:17.4,seed:606,sand:1.2,
- sol:{c:0xfff0d6,i:3,p:[-7,8.5,3],sky:0xcfdce8,gr:0x9a8c6c,h:1.6},himmel:0x6d7a5a,
+ sol:{c:0xfff0dc,i:2.35,p:[-7,8.5,3],sky:0xd6e0e8,gr:0x9a9280,h:1.95},himmel:0x6d7a5a,
  krav:['En ammunitionsbunker skal sprænges','To maskingeværer ser ud over stranden','Bunkeren ligger på toppen'],
  trin:[[1.6,.7],[-1.2,.6]],
  roads:[{w:.7,p:[[1.8,5],[1.5,-1],[.8,-7],[1.6,-14],[.6,-20],[.8,-26],[2,-40]]},{w:.7,p:[[-18,-16.4],[-4,-16.3],[1.6,-16.2],[18,-16.6]]}],
@@ -65,7 +65,7 @@ export const LEVELS=[
  ekstra:[{t:'rifle',route:[[-8.6,-12.8],[-3.4,-14.6],[-2.6,-10]]},{t:'rifle',x:2.6,z:-7.6,a:180},{t:'rifle',route:[[-8.4,-23.4],[-3,-22.4],[-3.2,-19.8]]},{t:'mg',x:-6.6,z:-20,a:180,hold:1,ind:1}],spawn:[-4.6,-32.8]},
 
 {id:'elalamein',navn:'El Alamein',aar:'1942',tekst:'Åben ørken uden faste veje. Fire mål spredt mellem klipper, palmer og telte.',seed:707,oerken:1,kant:'klippe',traer:'palme',
- sol:{c:0xffd9a0,i:3.7,p:[-9,6.5,3],sky:0xe2dcc8,gr:0xb08c56,h:1.35},himmel:0xc9a468,
+ sol:{c:0xffcf8a,i:4,p:[-9.5,5.6,3],sky:0xe6d6b8,gr:0xb88c50,h:1.25},himmel:0xc9a468,
  krav:['Et lager skal sprænges','Lange sigtelinjer og lidt dækning','Et fort på toppen'],
  pal:{g1:[204,170,112],g2:[226,196,138],mud:[186,150,98],spor:[162,128,84],hul:[150,116,74],gaard:[190,156,104]},
  roads:[{w:.8,p:[[1,38],[.6,20],[-1.4,10],[.4,0],[1.6,-8],[-.4,-16],[0,-22],[0,-42]]},{w:.7,p:[[-18,-1.4],[-5,-1],[1,-2],[8,-1],[18,-1.6]]}],
@@ -86,8 +86,8 @@ export const LEVELS=[
  enemies:[{t:'mg',x:-.4,z:-4.65,a:180,hold:1},{t:'rifle',x:-6,z:4,a:180,hold:1,ind:1},{t:'rifle',route:[[-2.4,.2],[-8.4,-1.6],[-5,-5.4],[-1,-1]]},{t:'rifle',route:[[4.4,4.6],[7,2.4],[7.6,-2.2],[3.6,.6]]},{t:'smg',x:6,z:-2.6,a:180},{t:'rifle',route:[[-1.2,-10.6],[4.6,-10],[5.4,-14.6],[-.8,-13]]},{t:'smg',x:-6,z:-13.8,a:120,hold:1,ind:1},{t:'mg',x:4.2,z:-13.65,a:180,hold:1},{t:'rifle',route:[[-8.9,-12.2],[-2.4,-10],[-2.6,-18.2],[-8,-18.6]]},{t:'mg',x:.2,z:-19.65,a:180,hold:1},{t:'sniper',x:-2.6,z:-27.25,a:180,hold:1},{t:'smg',x:2.8,z:-26.8,a:180},{t:'rifle',route:[[-5.6,-24.8],[5,-23.4],[1,-21.6]]}],
  ekstra:[{t:'rifle',route:[[-8.4,10.4],[-4.4,8],[-8,7]]},{t:'rifle',x:6.4,z:-14.8,a:180},{t:'rifle',route:[[7.8,-19],[3.6,-19.6],[5.2,-22.8]]},{t:'mg',x:6.4,z:-17,a:180,hold:1,ind:1}],spawn:[.4,-32.6]},
 
-{id:'arnhem',navn:'Arnhem',aar:'1944',tekst:'To broer over kanalen og smalle gader med teglstenshuse.',river:{a:4,b:0,c:.2,d:0,bridges:[-5.2,5.2],kaj:1},seed:909,loev:[0xb98a3c,0xa9983f,0xc27a3a],
- sol:{c:0xffe0b4,i:3.1,p:[8,8.5,3.5],sky:0xc9d6e4,gr:0x86785a,h:1.6},himmel:0x5b6638,
+{id:'arnhem',navn:'Arnhem',aar:'1944',tekst:'To broer over kanalen og smalle gader med teglstenshuse.',river:{a:4,b:0,c:.2,d:0,bridges:[-5.2,5.2],kaj:1},vindue:['n1','radio','n2','hq','s1'],vaad:1,seed:909,loev:[0xb98a3c,0xa9983f,0xc27a3a],
+ sol:{c:0xdfe6f2,i:1.55,p:[6,10,3.5],sky:0xb4c4d8,gr:0x7a7668,h:2.1},himmel:0x5b6638,
  krav:['Et lager skal sprænges','Et maskingevær ved hver bro','Kamp fra hus til hus'],
  pal:{g1:[108,116,60],g2:[150,142,78]},
  roads:[{w:1.2,s:1,p:[[-5.2,38],[-5.2,20],[-5.2,7]]},{w:1.2,s:1,p:[[5.2,38],[5.2,20],[5.2,7]]},{w:.9,s:1,p:[[-18,8],[0,8],[18,8]]},{w:1,s:1,p:[[-18,-.2],[0,-.2],[18,-.2]]},{w:1.6,s:1,p:[[0,-.2],[0,-8],[0,-16],[0,-24.6]]},{w:1.2,s:1,p:[[-18,-12],[0,-12],[18,-12]]},{w:.9,s:1,p:[[-18,-23],[0,-23],[18,-23]]}],
@@ -109,7 +109,7 @@ export const LEVELS=[
  ekstra:[{t:'rifle',route:[[8.6,-3],[8.6,-9],[3,-9]]},{t:'rifle',x:3.2,z:-21.4,a:180},{t:'sniper',x:1.8,z:-29,a:180,hold:1,ind:1},{t:'rifle',route:[[-3,-13.4],[-3,-20.6],[1.6,-19]]}],spawn:[4.8,-32.8]},
 
 {id:'cassino',navn:'Monte Cassino',aar:'1944',tekst:'Op ad bjerget, terrasse for terrasse, til ruinerne af klostret.',seed:515,traer:'oliven',kant:'klippe',
- sol:{c:0xffe4b0,i:3.6,p:[7.5,8.5,5],sky:0xcfe0f0,gr:0x94835a,h:1.4},himmel:0x8a8456,
+ sol:{c:0xffb566,i:4,p:[9.5,5.4,4.6],sky:0xc2c8e6,gr:0x94724c,h:1.35},himmel:0x8a8456,
  krav:['Et lager skal sprænges','Fjenden ligger over dig','En finskytte i klostret'],
  pal:{g1:[132,126,72],g2:[176,160,104],mud:[170,144,104],spor:[140,114,80],hul:[112,92,66],gaard:[160,140,100]},
  trin:[[12,.45],[6,.45],[-1,.45],[-8,.45],[-15,.45],[-21.6,.45]],
@@ -130,7 +130,7 @@ export const LEVELS=[
  ekstra:[{t:'rifle',route:[[-8.4,10.6],[-4,7.6],[2,10.2]]},{t:'rifle',x:2.4,z:-10.2,a:180},{t:'rifle',route:[[8.6,-13.4],[1.6,-13.6],[-3,-13.4]]},{t:'smg',x:-2.8,z:-29.2,a:120}],spawn:[-6.6,-32.8]},
 
 {id:'stalingrad',navn:'Stalingrad',aar:'1942',tekst:'En udbombet by i frost og røg. Kæmp dig gennem ruinerne til fabrikken.',seed:333,traer:'doed',kant:'ruin',graes:.12,koldt:1,
- sol:{c:0xffe2c0,i:2.4,p:[-7,8,4],sky:0xbac6d6,gr:0x837c78,h:1.5},himmel:0x77787a,roeg:[[-7.6,9.4],[8,-9.6],[-4.6,-23.4],[7.6,-29.4]],
+ sol:{c:0xffd9b4,i:1.9,p:[-8,6,4],sky:0xb2c0d6,gr:0x7e7a7c,h:1.65},himmel:0x77787a,roeg:[[-7.6,9.4],[8,-9.6],[-4.6,-23.4],[7.6,-29.4]],
  krav:['Et lager skal sprænges','Pladsen ligger åbent','Finskytter i ruinerne'],
  pal:{g1:[138,132,128],g2:[208,212,216],mud:[122,114,108],spor:[98,90,84],hul:[74,68,64],gaard:[140,134,130]},
  roads:[{w:1.3,s:1,p:[[0,38],[0,16],[.2,4],[0,-6],[.4,-14],[0,-23]]},{w:1.1,s:1,p:[[-18,.6],[0,.4],[18,.6]]},{w:1,s:1,p:[[-18,-12.6],[0,-12.6],[18,-12.6]]}],square:[0,.4,3.4,3.2],
