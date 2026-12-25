@@ -176,6 +176,12 @@
       "navn": "Dart VM",
       "genre": "Dart",
       "beskrivelse": "Gå på scenen til dart-VM i Alexandra Palace. Swipe pilene mod tavlen, jag 180'erne og luk på double mod Littler, Humphries og van Gerwen. Karriere, hurtig kamp og 2 spillere."
+    },
+    {
+      "repo": "minlilleven",
+      "navn": "Min lille ven",
+      "genre": "Kæledyr",
+      "beskrivelse": "Pas din egen hvalp eller killing blandt 12 racer. Giv mad og vand, leg med bold, giv bad og put i seng, og ae den med fingeren, så den bliver glad. For børn fra 4 år."
     }
   ],
   "skaermbilleder": {
@@ -263,6 +269,13 @@
         "ArrowDown"
       ],
       "ventetid": 3500
+    },
+    "minlilleven": {
+      "klik": [
+        ".pcard.new",
+        "#newGo"
+      ],
+      "ventetid": 3000
     }
   }
 }
