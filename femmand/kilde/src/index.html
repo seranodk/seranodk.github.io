@@ -47,6 +47,11 @@ h1{font-size:calc(58px*var(--u));font-weight:700;line-height:1;-webkit-text-stro
 </head>
 <body>
 <div id="app"><canvas id="c"></canvas><canvas id="ov"></canvas><div id="ui"></div></div>
+<script>
+(function(){var vis=function(t,d){var u=document.getElementById('ui');u.className='dark';u.innerHTML='<div class="load"><h1>FEM MAND</h1><p id="fejl" style="padding:0 24px;text-align:center"></p><small id="fd" style="padding:0 24px;opacity:.6;text-align:center"></small><button onclick="location.reload()" class="pri" style="width:200px">Prøv igen</button></div>';document.getElementById('fejl').textContent=t;document.getElementById('fd').textContent=d||''};
+addEventListener('error',function(e){if(!(window.FM&&FM.ready))vis('Spillet kunne ikke starte her.',e.message)});addEventListener('unhandledrejection',function(e){if(!(window.FM&&FM.ready))vis('Spillet kunne ikke starte her.',String(e.reason&&e.reason.message||e.reason))});
+var c=document.createElement('canvas');if(!c.getContext('webgl2'))vis('Spillet skal bruge 3D-grafik (WebGL), og det er slået fra i denne browser.')})();
+</script>
 <script type="module">__JS__</script>
 </body>
 </html>

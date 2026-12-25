@@ -15,6 +15,9 @@ Taktisk strategispil fra Anden Verdenskrig i 3D. Vælg fem mand, og tag tre mål
 ## Mænd (vælg frit, også flere af samme slags)
 Skytte · MG-skytte · Finskytte · Spejder · Sprængmand
 
+## Version 0.1.1
+- Viser en besked, hvis telefonen eller browseren ikke kan starte 3D-grafikken
+
 ## Version 0.1
 - To baner: Carentan 1944 og Ardennerne 1944. Man kan gå overalt: gennem åen, over mure, gennem hække og ind i husene
 - Fjender med synsfelt, hørelse, dækning, granater og forstærkning over radioen
