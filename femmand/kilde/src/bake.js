@@ -1,0 +1,5 @@
+// samler hele den faste bane i få store net, så telefonen kun skal tegne nogle få ting
+import {T,S} from './lib.js';import {mergeGeo,outMat} from './rig.js';
+export function bake(root,keep=[]){root.updateMatrixWorld(true);const G=new Map(),rm=[];const w=new T.Color(1,1,1);
+ (function walk(o){if(keep.includes(o))return;if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&!o.userData.live){const m=o.material;if(!m.isMeshBasicMaterial&&!m.transparent){const k=(m.map?m.map.uuid:'c')+m.side;if(!G.has(k))G.set(k,{m,L:[]});let ow=o.userData.w||0;for(const c of o.children)if(c.isMesh&&c.material.side==T.BackSide)ow=.016;G.get(k).L.push({g:o.geometry,m:o.matrixWorld.clone(),c:m.color||w,w:ow});rm.push(o);return}}for(const c of[...o.children])walk(c)})(root);
+ for(const o of rm)o.parent.remove(o);const out=new T.Group();for(const{m,L}of G.values()){const g=mergeGeo(L);const q=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,map:m.map||null,side:m.side}));q.castShadow=q.receiveShadow=true;const o=new T.Mesh(g,outMat);out.add(q,o)}return out}

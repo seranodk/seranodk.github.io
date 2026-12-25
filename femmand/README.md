@@ -1,0 +1,23 @@
+# Fem Mand
+Taktisk strategispil fra Anden Verdenskrig i 3D. Vælg fem mand, og tag tre mål i den rækkefølge, du vil. Kun tropper, ingen køretøjer.
+
+**Spil:** https://seranodk.github.io/femmand/
+
+## Sådan spiller du
+- **Tryk på jorden:** holdet går derhen i den valgte formation (kile, række eller linje)
+- **Tryk på en mand** (eller hans kort): styr ham alene. **Alle** vælger hele holdet igen
+- **Tryk på en fjende:** angrib. Med **Snig** slået til sniger manden sig hen og tager vagten lydløst
+- **Granat / Ladning:** tryk på knappen og derefter på stedet
+- **Pause:** giv ordrer, mens tiden står stille. **Kort:** se hele banen
+- To fingre zoomer, én finger flytter kameraet
+- Tastatur: piletaster flytter, Mellemrum er pause, 1-5 vælger mand, 0 vælger alle
+
+## Mænd (vælg frit, også flere af samme slags)
+Skytte · MG-skytte · Finskytte · Spejder · Sprængmand
+
+## Version 0.1
+- To baner: Carentan 1944 og Ardennerne 1944. Man kan gå overalt: gennem åen, over mure, gennem hække og ind i husene
+- Fjender med synsfelt, hørelse, dækning, granater og forstærkning over radioen
+- Tre sværhedsgrader og stjerner
+
+Kildekoden ligger i `kilde/` (`npm i` og `./byg.sh`). Lydene er rigtige optagelser (CC0), se `lyde/CREDITS.md`.
