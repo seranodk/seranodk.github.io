@@ -15,6 +15,16 @@ Taktisk strategispil fra Anden Verdenskrig i 3D. Vælg fem mand, og tag tre mål
 ## Mænd (vælg frit, også flere af samme slags)
 Skytte · MG-skytte · Finskytte · Spejder · Sprængmand
 
+## Baner
+Carentan · Ardennerne · Omaha Beach · El Alamein · Arnhem · Monte Cassino · Stalingrad
+
+## Version 0.2
+- Fem nye baner: Omaha Beach, El Alamein, Arnhem, Monte Cassino og Stalingrad
+- Det sidste mål ligger altid øverst på banen og åbner, når de andre mål er taget
+- Tydelige cirkler ved målene med skilt, forklaring og procent. Pile viser dørene, når målet er inde i et hus
+- Tryk på en cirkel, så gør holdet det rigtige: går derhen, lægger ladningen eller kaster granater
+- Sårede får en grøn cirkel, der viser hvor tæt man skal på for at hjælpe dem op
+
 ## Version 0.1.1
 - Viser en besked, hvis telefonen eller browseren ikke kan starte 3D-grafikken
 
