@@ -262,7 +262,7 @@
     "https://seranodk.github.io/puslespil/",
     "https://seranodk.github.io/puslespil/index.html"
    ],
-   "bytes": 211749
+   "bytes": 212130
   },
   {
    "repo": "admiral",
@@ -317,6 +317,19 @@
    "bytes": 851530
   },
   {
+   "repo": "aktionsstyrken",
+   "navn": "Aktionsstyrken",
+   "filer": [
+    "https://seranodk.github.io/aktionsstyrken/",
+    "https://seranodk.github.io/aktionsstyrken/apple-touch-icon.png",
+    "https://seranodk.github.io/aktionsstyrken/icon-192.png",
+    "https://seranodk.github.io/aktionsstyrken/icon-512.png",
+    "https://seranodk.github.io/aktionsstyrken/index.html",
+    "https://seranodk.github.io/aktionsstyrken/manifest.webmanifest"
+   ],
+   "bytes": 570314
+  },
+  {
    "repo": "dart",
    "navn": "Dart VM",
    "filer": [
@@ -357,5 +370,5 @@
    "bytes": 114983
   }
  ],
- "id": "f6fb43767e2e"
+ "id": "2e689dbaf39d"
 }

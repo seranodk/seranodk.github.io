@@ -296,6 +296,34 @@
     },
     "version": "0.2"
   },
+  "aktionsstyrken": {
+    "offline": {
+      "filer": [
+        [
+          "apple-touch-icon.png",
+          29028
+        ],
+        [
+          "icon-192.png",
+          32706
+        ],
+        [
+          "icon-512.png",
+          165198
+        ],
+        [
+          "index.html",
+          343078
+        ],
+        [
+          "manifest.webmanifest",
+          304
+        ]
+      ],
+      "sha": "9cb535f3c0b251c30c5a7c85a74647b8c7243370"
+    },
+    "version": "0.1"
+  },
   "atlektik": {
     "beskrivelse": "Mobilspil i chibi-stil med 9 discipliner: 100 m, svømning, hækkeløb, længdespring, højdespring, spydkast, kuglestød, diskoskast og bueskydning.",
     "genre": "Nyt spil",
@@ -537,12 +565,12 @@
       "filer": [
         [
           "index.html",
-          211749
+          212130
         ]
       ],
-      "sha": "06eabf7a54281dc0d8192f9410937b953050163e"
+      "sha": "26d5dbe40a5c4b7823635a04a0daedad9c22992b"
     },
-    "version": "0.2"
+    "version": "0.3"
   },
   "skyggeleg": {
     "offline": {
