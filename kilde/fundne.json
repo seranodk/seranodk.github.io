@@ -588,6 +588,35 @@
     },
     "version": "0.8"
   },
+  "patruljen": {
+    "navn": "WW2 - Patruljen",
+    "offline": {
+      "filer": [
+        [
+          "apple-touch-icon.png",
+          30544
+        ],
+        [
+          "icon-192.png",
+          34020
+        ],
+        [
+          "icon-512.png",
+          177314
+        ],
+        [
+          "index.html",
+          1634158
+        ],
+        [
+          "manifest.webmanifest",
+          325
+        ]
+      ],
+      "sha": "074308907bbe13181e75e1c50d643a1a08bb4617"
+    },
+    "version": "0.3"
+  },
   "puslespil": {
     "offline": {
       "filer": [
@@ -697,34 +726,5 @@
       "sha": "059f742d4f88b2b4bf2929eeda46579e3f5499e9"
     },
     "version": "0.2"
-  },
-  "patruljen": {
-    "offline": {
-      "filer": [
-        [
-          "apple-touch-icon.png",
-          30544
-        ],
-        [
-          "icon-192.png",
-          34020
-        ],
-        [
-          "icon-512.png",
-          177314
-        ],
-        [
-          "index.html",
-          1481518
-        ],
-        [
-          "manifest.webmanifest",
-          292
-        ]
-      ],
-      "sha": "31d83c047622fab0f0edda648f7c08700b5b7e38"
-    },
-    "version": "0.3",
-    "navn": "WW2 - Patruljen"
   }
 }

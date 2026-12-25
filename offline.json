@@ -256,17 +256,17 @@
    "bytes": 248443
   },
   {
-   "repo": "femmand",
-   "navn": "Fem Mand",
+   "repo": "patruljen",
+   "navn": "WW2 - Patruljen",
    "filer": [
-    "https://seranodk.github.io/femmand/",
-    "https://seranodk.github.io/femmand/apple-touch-icon.png",
-    "https://seranodk.github.io/femmand/icon-192.png",
-    "https://seranodk.github.io/femmand/icon-512.png",
-    "https://seranodk.github.io/femmand/index.html",
-    "https://seranodk.github.io/femmand/manifest.webmanifest"
+    "https://seranodk.github.io/patruljen/",
+    "https://seranodk.github.io/patruljen/apple-touch-icon.png",
+    "https://seranodk.github.io/patruljen/icon-192.png",
+    "https://seranodk.github.io/patruljen/icon-512.png",
+    "https://seranodk.github.io/patruljen/index.html",
+    "https://seranodk.github.io/patruljen/manifest.webmanifest"
    ],
-   "bytes": 1723688
+   "bytes": 1876361
   },
   {
    "repo": "puslespil",
@@ -396,5 +396,5 @@
    "bytes": 114983
   }
  ],
- "id": "a168792016d4"
+ "id": "0cc67c225262"
 }
