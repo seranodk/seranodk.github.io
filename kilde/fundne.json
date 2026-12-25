@@ -577,16 +577,16 @@
         ],
         [
           "index.html",
-          301545
+          345553
         ],
         [
           "manifest.webmanifest",
           545
         ]
       ],
-      "sha": "c299779686518c8adcaca81c6d3fee82e2a4664e"
+      "sha": "9be2b5f06ef217a5e986db469b437a740b167c46"
     },
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "monstertrucks": {
     "offline": {
