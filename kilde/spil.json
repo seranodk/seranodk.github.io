@@ -160,6 +160,12 @@
       "beskrivelse": "Vær FBI-agenten, der jager tyvene om natten. Følg fodsporene i lommelygtens lys, send din kollega til udgangene og læg håndjern på tyven, før han slipper ud – 25 baner."
     },
     {
+      "repo": "aktionsstyrken",
+      "navn": "Aktionsstyrken",
+      "genre": "Taktisk politispil",
+      "beskrivelse": "Led politiets aktionsstyrke ind i en lejlighed med bevæbnede mistænkte og et gidsel. Kig under døren, bryd ind med flashbang, råb dem op og læg håndjern på – helst uden et eneste skud."
+    },
+    {
       "repo": "dart",
       "navn": "Dart VM",
       "genre": "Dart",
@@ -241,6 +247,16 @@
         "#bTr"
       ],
       "ventetid": 2500
+    },
+    "aktionsstyrken": {
+      "klik": [
+        "#spil"
+      ],
+      "taster": [
+        "ArrowRight",
+        "ArrowDown"
+      ],
+      "ventetid": 3500
     }
   }
 }
