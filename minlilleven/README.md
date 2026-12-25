@@ -3,6 +3,19 @@ Pas din egen hvalp eller killing, lige til børn fra 4–7 år. Vælg mellem 6 h
 
 **Spil:** https://seranodk.github.io/minlilleven/
 
+## Version 0.2.0
+- Spiser realistisk: snuser til skålen, spiser bid for bid med hovedet nede i skålen, tygger med hovedet oppe, smuler flyver, skålen skubbes lidt rundt, og bagefter slikker den sig om munden. Hunden slikker skålen ren og kan finde på at bøvse; katten vasker sig med poten
+- Drikker realistisk: lapper vand med tungen, ringe i vandet, vandet synker, dryp fra hagen, og hunden ryster hovedet bagefter
+- Tricks med godbid som belønning: Giv pote, Dæk, Snur rundt og Gø (hund) / Pote, Snur, Hop og Mjav (kat). Tryk på en forpote, så giver dyret også pote
+- Nussen reagerer efter hvor man aer: hoved (lukker øjnene, trykker hovedet mod hånden, ørerne lægges tilbage), hage (løfter hovedet), bryst (hunden trommer med bagbenet og halser, katten træder marcipan), ryg (stor logren, katten løfter halen). Aer man for vildt, bliver katten lidt træt af det
+- Efter nus slikker hunden en på hånden, og katten giver et kys med hovedet (bunter)
+- Dyret snuser til fingeren først og følger fingeren med øjnene
+- Dyret lever sit eget liv: går rundt, snuser på gulvet, klør sig bag øret, ryster sig, jagter halen, gaber, lægger sig og hviler, kigger rundt, vasker sig og strækker sig
+- Sommerfugle flyver gennem stuen: hunden hopper efter dem, katten lurer og springer
+- Tryk på gulvet, så kommer dyret hen til det sted
+- Dyret går ind i stuen og hilser, når man kommer, og ryster vandet af sig efter badet
+- Nye rigtige lyde: snusen, slikken og bøvs
+
 ## Version 0.1.0
 - Første version
 - Hunde: Golden retriever, Dalmatiner, Mops, Husky, Beagle, Puddel

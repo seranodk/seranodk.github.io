@@ -26,3 +26,6 @@ Hentet via github.com/S3Electronics/anim-sounds (trimmet, mono, normaliseret). I
 | swoosh | Space Swoosh - brighter | GameAudio |
 | kiss | Short kiss | Vospi |
 | bell | Sleigh bells hit | Selector |
+| sniff | Dog Sniffing | esperri |
+| burp | Burp Low | baidonovan |
+| lick | kisses | lantiphon |
