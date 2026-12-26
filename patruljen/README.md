@@ -18,6 +18,16 @@ Skytte · MG-skytte · Finskytte · Spejder · Sprængmand
 ## Baner
 Carentan · Ardennerne · Omaha Beach · El Alamein · Arnhem · Monte Cassino · Stalingrad
 
+## Version 0.4
+- Tydeligere soldater: mørkere hjelm, brunt læder, lyse remme, folder, mudder på benene og kantlys
+- Ringe, ruter og valgte fjender ligger på jorden under fødderne. "Nedholdt" er fjernet
+- Skarpere jord: græsstrå, grus, sandribber, snedriver, hjulspor, løse brosten langs vejkanten og blomster
+- Rigtige kratere med dybde og jordkant. Granater laver nye huller undervejs
+- Granater: rød cirkel med nedtælling, bane i luften, og mændene springer selv væk
+- Små skilte ved målene; vejledningen står øverst på skærmen
+- Klogere fjender: løber udenom, dækker hinanden, trækker sig, henter hjælp og finder faldne
+- Banerne indlæses hurtigere
+
 ## Version 0.3
 - Nyt navn: WW2 - Patruljen (hed før Fem Mand). Det gamle link sender videre
 - Levende soldater: forskellige ansigter, opsmøgede ærmer, halstørklæder i sneen og støvbriller i ørkenen

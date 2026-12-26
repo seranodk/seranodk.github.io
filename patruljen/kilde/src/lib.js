@@ -9,7 +9,7 @@ export function N(x,y){const X=Math.floor(x),Y=Math.floor(y);let u=x-X,v=y-Y;u=u
 export const F=(x,y)=>N(x,y)*.5+N(x*2.1+9,y*2.1)*.27+N(x*4.3,y*4.3+5)*.15+N(x*8.7,y*8.7)*.08;
 export const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 export const S={};
-export function init(){S.scene=new T.Scene();S.labels=[];S.obs=[];S.craters=[];S.h=(x,z)=>{let y=(F(x*.18+40,z*.18+40)-.5)*.5;for(const c of S.craters){const d=Math.hypot(x-c.x,z-c.z)/c.r;if(d<1.5)y+= c.r*.32*( -Math.max(0,1-d*d)*1 + .35*Math.exp(-((d-1.05)**2)*22))}return y+(S.extra?S.extra(x,z):0)}}
+export function init(){S.scene=new T.Scene();S.labels=[];S.obs=[];S.craters=[];S.h=(x,z)=>{let y=(F(x*.18+40,z*.18+40)-.5)*.5;for(const c of S.craters){const d=Math.hypot(x-c.x,z-c.z)/c.r;if(d<1.7){const b=Math.max(0,1-d*d);y+=c.r*.44*(c.k||1)*(-b*(2-b)*.8+.42*(.75+.5*N(x*2.6,z*2.6))*Math.exp(-((d-1.08)**2)*17))}}return y+(S.extra?S.extra(x,z):0)}}
 // outline
 const OL=new T.MeshBasicMaterial({color:0x0b0c08,side:T.BackSide});
 const mkOL=w=>{const m=OL.clone();m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\ntransformed+=normalize(normal)*${w.toFixed(4)};`)};m.customProgramCacheKey=()=>'o'+w;return m};
