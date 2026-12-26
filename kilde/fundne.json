@@ -646,16 +646,16 @@
         ],
         [
           "index.html",
-          1634158
+          1658772
         ],
         [
           "manifest.webmanifest",
           325
         ]
       ],
-      "sha": "074308907bbe13181e75e1c50d643a1a08bb4617"
+      "sha": "758dd6804bbfe345806dabe3d8ffc274f6247d11"
     },
-    "version": "0.3"
+    "version": "0.4"
   },
   "puslespil": {
     "offline": {
