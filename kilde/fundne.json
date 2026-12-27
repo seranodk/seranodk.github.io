@@ -84,16 +84,16 @@
         ],
         [
           "index.html",
-          118014
+          122486
         ],
         [
           "manifest.webmanifest",
           545
         ]
       ],
-      "sha": "7f69b09083c49c9abbf7ae9679b58b0432155bf4"
+      "sha": "251c39512cd5c8acd28b568464ddd0b1d0a97489"
     },
-    "version": "0.25.0"
+    "version": "0.26.0"
   },
   "Jagerfly": {
     "beskrivelse": "Et top-down skydespil til mobil og browser, hvor du flyver jagerfly og skyder med maskingevær og missiler. Du starter med et F-16 og låser bedre fly op undervejs.",
