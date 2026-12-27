@@ -1,3 +1,4 @@
+import {aabn} from './aaben.js';
 // Alle baner som data. x: -9,4..9,4 (bredden) · z: 23 (start, nederst) .. -33 (toppen)
 // Det sidste mål (last:1) ligger altid øverst og åbner, når de andre er taget.
 const S5=(x,z,s=1)=>[[x,z],[x-1.4,z+.9],[x+1.4,z+.9],[x-2.8,z+1.9],[x+2.8,z+1.9]];
@@ -153,4 +154,4 @@ export const LEVELS=[
  enemies:[{t:'rifle',x:6.4,z:8.2,a:180,hold:1},{t:'rifle',route:[[-2,7.6],[2.6,7],[3,1.6],[-2.6,2]]},{t:'sniper',x:-6.4,z:5.4,a:170,hold:1},{t:'mg',x:.2,z:-6.85,a:180,hold:1},{t:'rifle',route:[[-8.4,-1.6],[-3,-1],[-7,.8]]},{t:'smg',x:-6,z:-3.2,a:180},{t:'rifle',x:6,z:-5.4,a:220,hold:1},{t:'rifle',route:[[-7.8,-12.6],[1.4,-12],[7,-12.4]]},{t:'smg',x:5.4,z:-16.4,a:220,hold:1,ind:1},{t:'mg',x:-.8,z:-17.85,a:180,hold:1},{t:'rifle',x:-6.2,z:-17,a:150,hold:1},{t:'mg',x:-2.6,z:-23.45,a:180,hold:1},{t:'mg',x:2.8,z:-23.45,a:180,hold:1},{t:'smg',x:-3.4,z:-27,a:150},{t:'sniper',x:3.2,z:-28.6,a:190,hold:1}],
  ekstra:[{t:'rifle',route:[[8.4,.4],[3,.2],[7.6,-2.4]]},{t:'rifle',route:[[3,-15.6],[3,-20.6],[-3,-19.4]]},{t:'smg',x:2.6,z:-11.4,a:180},{t:'rifle',route:[[-4,-25.8],[3.8,-25.6],[0,-30]]}],spawn:[-7.4,-32.8]}
 ];
-for(const D of LEVELS){D.sol=D.sol||SOL;const m=D.maal.find(q=>q.k=='blow'),h=D.houses.find(q=>q.id=='lade').a;m.p=[h[0],h[1]+h[3]/2+1.05]}
+for(const D of LEVELS){aabn(D);D.sol=D.sol||SOL;const m=D.maal.find(q=>q.k=='blow'),h=D.houses.find(q=>q.id=='lade').a;m.p=[h[0],h[1]+h[3]/2+1.05]}

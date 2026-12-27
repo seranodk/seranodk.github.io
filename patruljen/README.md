@@ -18,6 +18,15 @@ Skytte · MG-skytte · Finskytte · Spejder · Sprængmand
 ## Baner
 Carentan · Ardennerne · Omaha Beach · El Alamein · Arnhem · Monte Cassino · Stalingrad
 
+## Version 0.5
+- Åbne baner: husene ligger spredt med plads hele vejen rundt, flere døre, tre broer i Arnhem og poster, der peger hver sin vej
+- Ny opstilling hver gang: poster, vagter og patruljer vælges på ny
+- Klogere fjender: går fra dækning til dækning, bliver stående når pladsen er god, og stopper op og skyder, når I er tæt på
+- Færre, men bedre skud. Dækning og løb beskytter tydeligt
+- Målene har en virkning: lageret fjerner granaterne, radioen stopper forstærkning, og de øvrige mål giver holdet kræfter
+- Frivillige mål: en fange, der viser alle fjender, og en kasse med forsyninger
+- Forstærkning kan komme fra siderne. Mænd kan ikke længere gå gennem hinanden i døråbninger
+
 ## Version 0.4
 - Tydeligere soldater: mørkere hjelm, brunt læder, lyse remme, folder, mudder på benene og kantlys
 - Ringe, ruter og valgte fjender ligger på jorden under fødderne. "Nedholdt" er fjernet

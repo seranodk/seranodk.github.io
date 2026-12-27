@@ -99,7 +99,7 @@ export class Soldier{constructor(o){this.o=o;const de=o.kit=='de',k=K[de?'de':'u
  if(r=='sa')mk(this.A[0][0],cyl(.076,.076,.075),M(0xf3efe2),.008,[0,-.12,0]);if(r=='fo')mk(this.A[0][0],rb(.02,.07,.07,.004),M(0xe9dca0),0,[.066,-.1,0]);
  for(const i of[0,1]){if(!rul)mk(this.A[i][1],cyl(.058,.06,.035,14),M(de?0x7d8691:0x557d33),.007,[0,-.205,0]);if(!de)mk(this.A[i][0],rb(.012,.075,.075,.004),M(i?0xe9dca0:0xd9c98a),.004,[(i?-1:1)*.071,-.075,0],[0,0,0])}for(const s of[-1,1])mk(t,rb(.05,.016,.13,.006),M(de?0x5f6772:0x4f7a30),.005,[s*.165,.505,0],[0,0,s*-.42]);
  this.H=[0,1].map(()=>{const q=new T.Group();g.add(q);mk(q,rb(.058,.085,.05,.022),kulde?M(de?0x3b3e43:0x6e5436):sk,.008);return q});
- this.w=weapon(o.w||(de?'kar':'rifle'));g.add(this.w);if(r=='sharp'&&0);
+ this.w=weapon(o.w||(de?'kar':'rifle'));g.add(this.w);if(o.fri)this.w.scale.setScalar(.001);
  this.nade=mk(g,new T.SphereGeometry(.045,10,8),M(0x5f6b3d),.008);this.nade.visible=false;
  this.x=o.x||0;this.z=o.z||0;this.a=o.a||0;this.y=o.y||0;this.pose=o.pose||'stand';this.cur=POSE[this.pose].slice();this.ph=R(0,1);this.sp=0;this.rec=0;this.seed=R(0,9);this.kr=9;this.wg=1;}
  // a in degrees; 0 = up the screen
