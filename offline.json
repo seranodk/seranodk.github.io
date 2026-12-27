@@ -61,7 +61,7 @@
     "https://seranodk.github.io/Ishockey/index.html",
     "https://seranodk.github.io/Ishockey/manifest.webmanifest"
    ],
-   "bytes": 109793
+   "bytes": 123523
   },
   {
    "repo": "Brikker",
@@ -267,7 +267,7 @@
     "https://seranodk.github.io/patruljen/index.html",
     "https://seranodk.github.io/patruljen/manifest.webmanifest"
    ],
-   "bytes": 1900975
+   "bytes": 1921273
   },
   {
    "repo": "puslespil",
@@ -413,5 +413,5 @@
    "bytes": 114983
   }
  ],
- "id": "fb76620fa0b7"
+ "id": "4416aecf9246"
 }
