@@ -1,7 +1,7 @@
 {
   "bruger": "seranodk",
   "statistik": "seranodk",
-  "skjul": [],
+  "skjul": ["Bilspil"],
   "spil": [
     {
       "repo": "handbold",
@@ -56,12 +56,6 @@
       "navn": "Maskiner",
       "genre": "Landbrug",
       "beskrivelse": "Høst kornet, pløj marken og byg et hus. Kør mejetærsker, traktor, gummiged, kran og lastbil, lige til små hænder."
-    },
-    {
-      "repo": "Bilspil",
-      "navn": "Racer",
-      "genre": "Bilræs",
-      "beskrivelse": "Vælg din drømmebil og kør om kap mod hele feltet. Fuld fart på flotte baner, og nemt nok til de yngste kørere."
     },
     {
       "repo": "Jagerfly",
@@ -191,16 +185,6 @@
     }
   ],
   "skaermbilleder": {
-    "Bilspil": {
-      "klik": [
-        "#goBtn"
-      ],
-      "taster": [
-        "ArrowUp"
-      ],
-      "ventetid": 4500,
-      "liggende": true
-    },
     "handbold": {
       "klik": [
         "#startBtn"

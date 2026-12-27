@@ -1,19 +1,4 @@
 {
-  "Bilspil": {
-    "beskrivelse": "Racerspil i browseren, inspireret af gameplayet fra Lotus-spillene på 16-bit konsollerne. Lavet så et barn på 6 år kan spille det.",
-    "genre": "Nyt spil",
-    "navn": "Bilspil – Racer",
-    "offline": {
-      "filer": [
-        [
-          "index.html",
-          70977
-        ]
-      ],
-      "sha": "79044b64c1c1b195bdeb55048a849a4cab894923"
-    },
-    "version": "2.1"
-  },
   "Brikker": {
     "offline": {
       "filer": [
