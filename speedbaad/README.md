@@ -3,6 +3,12 @@ Sejl en speedbåd i fuld fart gennem checkpoints på åbent hav. Havet og elemen
 
 **Spil:** https://seranodk.github.io/speedbaad/
 
+## Version 0.5
+- Kameraet er zoomet ud, og mere ud jo hurtigere man sejler. Portene har numre, og pilen viser afstanden
+- Nyt hav på grafikkortet (WebGL): bølger, sollys, skyskygger, lavt vand, brænding og skummende kølvand. Uden WebGL bruges den gamle tegning
+- Nye øer med strand, græs, skov og huse, nye færger, fiskerbåde og klipper, måger, regn i stormen og projektør om natten
+- Kysten passer nu med, hvor man støder på grund
+
 ## Version 0.4.2
 - Farten sad fast omkring 65–80 knob: loftet uden turbo var for lavt, og små fingerudslag på slideren kostede gas. Nu stiger farten jævnt og lineært op til ca. 105 knob uden turbo (turbo oven i)
 - Gassen tabes nu efter hvor hårdt båden faktisk drejer, ikke efter hvor meget man rører ved rattet. Små rettelser koster ingenting
