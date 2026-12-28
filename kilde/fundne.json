@@ -84,16 +84,16 @@
         ],
         [
           "index.html",
-          164103
+          171065
         ],
         [
           "manifest.webmanifest",
           545
         ]
       ],
-      "sha": "31f45814cc9ebb279995dcb7fbd5efc761ac01b0"
+      "sha": "d484ab89af39452d9ff1ae81a0fabb008f6df8fb"
     },
-    "version": "0.27.1"
+    "version": "0.29.0"
   },
   "Jagerfly": {
     "beskrivelse": "Et top-down skydespil til mobil og browser, hvor du flyver jagerfly og skyder med maskingevær og missiler. Du starter med et F-16 og låser bedre fly op undervejs.",
@@ -187,12 +187,12 @@
       "filer": [
         [
           "index.html",
-          284366
+          301692
         ]
       ],
-      "sha": "54af0d1fd087e32625ba535630e760b5783352db"
+      "sha": "696ef4b2135dbad1be4ef828be31a14e4b1be713"
     },
-    "version": "0.110"
+    "version": "0.113"
   },
   "Tennis": {
     "beskrivelse": "Et 16-bit tennisspil til mobil og browser med SNES-tennis som forbillede: kameraet bag banen, fire slagknapper, retningsstyret sigte og rigtig tennistælling.",
@@ -214,16 +214,16 @@
         ],
         [
           "index.html",
-          143950
+          166576
         ],
         [
           "manifest.webmanifest",
           523
         ]
       ],
-      "sha": "ebe0aca12b554599203c30affc5f4f9261965bd3"
+      "sha": "5915f8d2f2096cb03d75e54fec4dce5cce734776"
     },
-    "version": "4.8"
+    "version": "4.9"
   },
   "admiral": {
     "offline": {
@@ -455,12 +455,12 @@
       "filer": [
         [
           "index.html",
-          364825
+          410362
         ]
       ],
-      "sha": "53675106c6113484b28fbe707a33b8bb33134993"
+      "sha": "43734d97abd55e16122d3b04c57e6c1da8f67fa3"
     },
-    "version": "0.30.0"
+    "version": "0.31.0"
   },
   "kutter": {
     "offline": {
@@ -683,16 +683,16 @@
         ],
         [
           "index.html",
-          55298
+          75829
         ],
         [
           "manifest.webmanifest",
           571
         ]
       ],
-      "sha": "3e08b0e586a5857500e549cf4b87a9ac1e39cf7e"
+      "sha": "530d4af1550f3d5f9fafada9c69a3481e80a9672"
     },
-    "version": "0.4.2"
+    "version": "0.5"
   },
   "tarnforsvar": {
     "beskrivelse": "Et tårnforsvarsspil i anden verdenskrig til mobil og browser. Forsvar hovedkvarteret mod bølger af soldater, køretøjer, kampvogne og fly.",

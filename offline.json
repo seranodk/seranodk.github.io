@@ -29,7 +29,7 @@
     "https://seranodk.github.io/handbold/",
     "https://seranodk.github.io/handbold/index.html"
    ],
-   "bytes": 364825
+   "bytes": 410362
   },
   {
    "repo": "Sensible",
@@ -38,7 +38,7 @@
     "https://seranodk.github.io/Sensible/",
     "https://seranodk.github.io/Sensible/index.html"
    ],
-   "bytes": 284366
+   "bytes": 301692
   },
   {
    "repo": "Formel1",
@@ -60,7 +60,7 @@
     "https://seranodk.github.io/Ishockey/index.html",
     "https://seranodk.github.io/Ishockey/manifest.webmanifest"
    ],
-   "bytes": 169612
+   "bytes": 176574
   },
   {
    "repo": "Brikker",
@@ -99,7 +99,7 @@
     "https://seranodk.github.io/Tennis/index.html",
     "https://seranodk.github.io/Tennis/manifest.webmanifest"
    ],
-   "bytes": 168627
+   "bytes": 191253
   },
   {
    "repo": "Flipgame",
@@ -231,7 +231,7 @@
     "https://seranodk.github.io/speedbaad/index.html",
     "https://seranodk.github.io/speedbaad/manifest.webmanifest"
    ],
-   "bytes": 139773
+   "bytes": 160304
   },
   {
    "repo": "frontlinjen",
@@ -403,5 +403,5 @@
    "bytes": 114983
   }
  ],
- "id": "2a9f4f7b552c"
+ "id": "bd547a9248cd"
 }
