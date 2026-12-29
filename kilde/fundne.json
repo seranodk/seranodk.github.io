@@ -775,16 +775,16 @@
         ],
         [
           "index.html",
-          75829
+          658582
         ],
         [
           "manifest.webmanifest",
           571
         ]
       ],
-      "sha": "530d4af1550f3d5f9fafada9c69a3481e80a9672"
+      "sha": "40f79b0f58b91b2be5a266a0775fa8060bb792b2"
     },
-    "version": "0.5"
+    "version": "0.6"
   },
   "tarnforsvar": {
     "beskrivelse": "Et tårnforsvarsspil i anden verdenskrig til mobil og browser. Forsvar hovedkvarteret mod bølger af soldater, køretøjer, kampvogne og fly.",
