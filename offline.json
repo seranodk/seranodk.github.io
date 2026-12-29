@@ -30,7 +30,7 @@
     "https://seranodk.github.io/handbold/",
     "https://seranodk.github.io/handbold/index.html"
    ],
-   "bytes": 474564
+   "bytes": 474777
   },
   {
    "repo": "Sensible",
@@ -39,7 +39,7 @@
     "https://seranodk.github.io/Sensible/",
     "https://seranodk.github.io/Sensible/index.html"
    ],
-   "bytes": 301692
+   "bytes": 316288
   },
   {
    "repo": "Formel1",
@@ -428,10 +428,61 @@
    "navn": "Tårnforsvar",
    "filer": [
     "https://seranodk.github.io/tarnforsvar/",
+    "https://seranodk.github.io/tarnforsvar/gfx/air.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/alamein16.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/alamein17.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/alamein18.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/ardennerne16.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/ardennerne17.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/ardennerne18.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/atlas.js",
+    "https://seranodk.github.io/tarnforsvar/gfx/berlin16.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/berlin17.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/berlin18.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/dunkerque16.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/dunkerque17.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/dunkerque18.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/flak.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/flame.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/foot.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/haubits.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/hq.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/kursk16.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/kursk17.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/kursk18.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/mg.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/misc.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/morter.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/moskva16.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/moskva17.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/moskva18.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/normandiet16.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/normandiet17.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/normandiet18.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/pak.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/pearl16.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/pearl17.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/pearl18.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/sedan16.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/sedan17.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/sedan18.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/sniper.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/stalingrad16.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/stalingrad17.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/stalingrad18.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/storbritannien16.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/storbritannien17.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/storbritannien18.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/thumbs.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/veh.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/veh2.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/warszawa16.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/warszawa17.webp",
+    "https://seranodk.github.io/tarnforsvar/gfx/warszawa18.webp",
     "https://seranodk.github.io/tarnforsvar/index.html"
    ],
-   "bytes": 114983
+   "bytes": 10329926
   }
  ],
- "id": "e3ca3381d73f"
+ "id": "d103aefe57f4"
 }

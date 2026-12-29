@@ -251,12 +251,12 @@
       "filer": [
         [
           "index.html",
-          301692
+          316288
         ]
       ],
-      "sha": "696ef4b2135dbad1be4ef828be31a14e4b1be713"
+      "sha": "cc48b9be2cc59d9ae643469147fc4ba68dbdbd65"
     },
-    "version": "0.113"
+    "version": "0.114"
   },
   "Tennis": {
     "beskrivelse": "Et 16-bit tennisspil til mobil og browser med SNES-tennis som forbillede: kameraet bag banen, fire slagknapper, retningsstyret sigte og rigtig tennistælling.",
@@ -519,12 +519,12 @@
       "filer": [
         [
           "index.html",
-          474564
+          474777
         ]
       ],
-      "sha": "1c15647c0b5271cfbc52940b735679bbb8e5d8a7"
+      "sha": "c612a72ed4f909b6347208c48e4c59d657d1f909"
     },
-    "version": "0.32.1"
+    "version": "0.32.2"
   },
   "kutter": {
     "offline": {
@@ -793,13 +793,217 @@
     "offline": {
       "filer": [
         [
+          "gfx/air.webp",
+          417420
+        ],
+        [
+          "gfx/alamein16.webp",
+          117704
+        ],
+        [
+          "gfx/alamein17.webp",
+          123634
+        ],
+        [
+          "gfx/alamein18.webp",
+          129334
+        ],
+        [
+          "gfx/ardennerne16.webp",
+          129028
+        ],
+        [
+          "gfx/ardennerne17.webp",
+          136156
+        ],
+        [
+          "gfx/ardennerne18.webp",
+          142094
+        ],
+        [
+          "gfx/atlas.js",
+          95525
+        ],
+        [
+          "gfx/berlin16.webp",
+          139116
+        ],
+        [
+          "gfx/berlin17.webp",
+          146974
+        ],
+        [
+          "gfx/berlin18.webp",
+          154416
+        ],
+        [
+          "gfx/dunkerque16.webp",
+          142088
+        ],
+        [
+          "gfx/dunkerque17.webp",
+          148656
+        ],
+        [
+          "gfx/dunkerque18.webp",
+          156022
+        ],
+        [
+          "gfx/flak.webp",
+          368880
+        ],
+        [
+          "gfx/flame.webp",
+          280832
+        ],
+        [
+          "gfx/foot.webp",
+          374034
+        ],
+        [
+          "gfx/haubits.webp",
+          575770
+        ],
+        [
+          "gfx/hq.webp",
+          22374
+        ],
+        [
+          "gfx/kursk16.webp",
+          175998
+        ],
+        [
+          "gfx/kursk17.webp",
+          179724
+        ],
+        [
+          "gfx/kursk18.webp",
+          189392
+        ],
+        [
+          "gfx/mg.webp",
+          345484
+        ],
+        [
+          "gfx/misc.webp",
+          184614
+        ],
+        [
+          "gfx/morter.webp",
+          401548
+        ],
+        [
+          "gfx/moskva16.webp",
+          124216
+        ],
+        [
+          "gfx/moskva17.webp",
+          131206
+        ],
+        [
+          "gfx/moskva18.webp",
+          137684
+        ],
+        [
+          "gfx/normandiet16.webp",
+          175296
+        ],
+        [
+          "gfx/normandiet17.webp",
+          186982
+        ],
+        [
+          "gfx/normandiet18.webp",
+          196082
+        ],
+        [
+          "gfx/pak.webp",
+          434324
+        ],
+        [
+          "gfx/pearl16.webp",
+          199652
+        ],
+        [
+          "gfx/pearl17.webp",
+          209902
+        ],
+        [
+          "gfx/pearl18.webp",
+          225528
+        ],
+        [
+          "gfx/sedan16.webp",
+          174262
+        ],
+        [
+          "gfx/sedan17.webp",
+          184184
+        ],
+        [
+          "gfx/sedan18.webp",
+          193954
+        ],
+        [
+          "gfx/sniper.webp",
+          221354
+        ],
+        [
+          "gfx/stalingrad16.webp",
+          145922
+        ],
+        [
+          "gfx/stalingrad17.webp",
+          154192
+        ],
+        [
+          "gfx/stalingrad18.webp",
+          162984
+        ],
+        [
+          "gfx/storbritannien16.webp",
+          178546
+        ],
+        [
+          "gfx/storbritannien17.webp",
+          187518
+        ],
+        [
+          "gfx/storbritannien18.webp",
+          197100
+        ],
+        [
+          "gfx/thumbs.webp",
+          86732
+        ],
+        [
+          "gfx/veh.webp",
+          367822
+        ],
+        [
+          "gfx/veh2.webp",
+          239286
+        ],
+        [
+          "gfx/warszawa16.webp",
+          143800
+        ],
+        [
+          "gfx/warszawa17.webp",
+          151066
+        ],
+        [
+          "gfx/warszawa18.webp",
+          158754
+        ],
+        [
           "index.html",
-          114983
+          84761
         ]
       ],
-      "sha": "22b9b0ed13c6422934990c1d972ad06e94f79123"
+      "sha": "719634373d0635a1cb203ea714eaf5c64455d526"
     },
-    "version": "1.11.0"
+    "version": "2.0.0"
   },
   "tetris": {
     "beskrivelse": "Komplet Tetris-klon til browser og mobil – optimeret til iPhone 15 (portræt, safe-area, ingen zoom/scroll).",
