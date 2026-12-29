@@ -417,16 +417,16 @@
         ],
         [
           "index.html",
-          779033
+          2725168
         ],
         [
           "manifest.webmanifest",
           290
         ]
       ],
-      "sha": "26c892071246f95418a8ea0876757509063f74c5"
+      "sha": "432e747f53dfd804eeefd63b65392b44e8450597"
     },
-    "version": "0.16"
+    "version": "0.17"
   },
   "fjernstyret": {
     "offline": {
@@ -519,12 +519,12 @@
       "filer": [
         [
           "index.html",
-          474777
+          847535
         ]
       ],
-      "sha": "c612a72ed4f909b6347208c48e4c59d657d1f909"
+      "sha": "2800185ffa35ad83d29ef15a62c04d752515729d"
     },
-    "version": "0.32.2"
+    "version": "0.33.0"
   },
   "kutter": {
     "offline": {
@@ -723,28 +723,28 @@
       "filer": [
         [
           "apple-touch-icon.png",
-          31177
+          42822
         ],
         [
           "icon-192.png",
-          30912
+          45249
         ],
         [
           "icon-512.png",
-          28751
+          51974
         ],
         [
           "index.html",
-          290710
+          1454796
         ],
         [
           "manifest.webmanifest",
           265
         ]
       ],
-      "sha": "3a1e0e0eecdcf5a46d2def775073be6368edd472"
+      "sha": "9cd858664dda3c38e771af9a8c87bc4ac180e736"
     },
-    "version": "0.1"
+    "version": "0.2"
   },
   "skyggeleg": {
     "offline": {

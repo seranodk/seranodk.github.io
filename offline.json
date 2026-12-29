@@ -30,7 +30,7 @@
     "https://seranodk.github.io/handbold/",
     "https://seranodk.github.io/handbold/index.html"
    ],
-   "bytes": 474777
+   "bytes": 847535
   },
   {
    "repo": "Sensible",
@@ -377,7 +377,7 @@
     "https://seranodk.github.io/dart/index.html",
     "https://seranodk.github.io/dart/manifest.webmanifest"
    ],
-   "bytes": 1340161
+   "bytes": 3286296
   },
   {
    "repo": "minlilleven",
@@ -403,7 +403,7 @@
     "https://seranodk.github.io/rutefly/index.html",
     "https://seranodk.github.io/rutefly/manifest.webmanifest"
    ],
-   "bytes": 381815
+   "bytes": 1595106
   },
   {
    "repo": "atlektik",
@@ -484,5 +484,5 @@
    "bytes": 10329926
   }
  ],
- "id": "d103aefe57f4"
+ "id": "4420348e8899"
 }
