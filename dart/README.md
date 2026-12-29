@@ -20,6 +20,7 @@ Gå på scenen til PDC World Championship i Alexandra Palace. Swipe pilene mod t
 Sværhed: Let (stor grøn zone, lidt rysten, svagere modstandere) · Normal · Pro.
 
 ## Versioner
+- **v0.19** – Hallen lyder som en hal: brøl, udbrud og klap er lagt i lag fra rigtige stadionoptagelser med rumklang. Der er konstant summen under kampen, fællessang en gang imellem, "ooh" ved misset double, og der bliver mere stille, når der kan lukkes.
 - **v0.18** – Calleren er med: en rigtig indtalt engelsk stemme siger scoren efter hver tredje pil og råber "ONE HUNDRED AND EIGHTY". Under Indstillinger kan man vælge sin egen sang til pauserne (gemmes kun på enheden).
 - **v0.17** – Alle 32 seedede spillere er lavet som halv-realistiske 3D-figurer: portrætter ved valg af spiller og i introen, og hele figurer på scenen (jubel, rolig, skuffet). Manglende kaldenavne tilføjet.
 - **0.16** – Træning fjernet. Spillerne på scenen er tegnet bedre: mønstrede poloer med kontrastkant på ærmerne, hænder med tommel og ansigter med øjne, næse og kinder

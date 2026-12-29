@@ -10,3 +10,4 @@ Hentet via github.com/S3Electronics/anim-sounds (trimmet, mono). Lydene ligger i
 | musik (walk-on, sætpause, kampslut) | Upbeat loop (mistermender, 512340) |
 
 - Callerens stemme: "Richard", rigtig stemmeoptagelse fra [racitup/freeswitch-sounds-en-gb-richard](https://github.com/racitup/freeswitch-sounds-en-gb-richard) (GPL-3.0). Klippet sammen til scorer, strakt ved 180 og tilsat let rumklang.
+- Publikum (jubel, kamp, broel, ooh, sang, summen): CC0-stadionoptagelser fra Freesound via [joepio/godot-crowd-sound](https://github.com/joepio/godot-crowd-sound) (se dens CREDITS.md), lagt i lag og tilsat rumklang. I summen indgår også "Ambience - Restaurant, Chinese Wedding 1" (colinpoh, CC0), i klapsalve "Applause 2" (Sandermotions, CC0).
