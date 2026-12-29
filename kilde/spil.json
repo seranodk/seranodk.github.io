@@ -1,7 +1,9 @@
 {
   "bruger": "seranodk",
   "statistik": "seranodk",
-  "skjul": ["Bilspil"],
+  "skjul": [
+    "Bilspil"
+  ],
   "spil": [
     {
       "repo": "handbold",
@@ -182,6 +184,12 @@
       "navn": "Min lille ven",
       "genre": "Kæledyr",
       "beskrivelse": "Pas din egen hvalp eller killing blandt 12 racer. Giv mad og vand, leg med bold, giv bad og put i seng, og ae den med fingeren, så den bliver glad. For børn fra 4 år."
+    },
+    {
+      "repo": "rutefly",
+      "navn": "Rutefly",
+      "genre": "Strategi",
+      "beskrivelse": "Byg dit eget flyselskab fra år 2000. Vælg en base i Skandinavien, træk ruter ud over Europa, og få rejsende og chartergæster afsted med rigtige flytyper, før køerne vokser."
     }
   ],
   "skaermbilleder": {
@@ -251,8 +259,12 @@
       "ventetid": 2500
     },
     "fjernstyret": {
-      "klik": ["#go"],
-      "taster": ["ArrowUp"],
+      "klik": [
+        "#go"
+      ],
+      "taster": [
+        "ArrowUp"
+      ],
       "ventetid": 6000
     },
     "aktionsstyrken": {
