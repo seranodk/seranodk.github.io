@@ -40,7 +40,7 @@
     "https://seranodk.github.io/Sensible/index.html",
     "https://seranodk.github.io/Sensible/proeve/index.html"
    ],
-   "bytes": 737588
+   "bytes": 742022
   },
   {
    "repo": "Formel1",
@@ -62,7 +62,7 @@
     "https://seranodk.github.io/Ishockey/index.html",
     "https://seranodk.github.io/Ishockey/manifest.webmanifest"
    ],
-   "bytes": 1870746
+   "bytes": 1872286
   },
   {
    "repo": "Brikker",
@@ -502,5 +502,5 @@
    "bytes": 10329926
   }
  ],
- "id": "13970de7685a"
+ "id": "8e4fc91fd8f5"
 }
