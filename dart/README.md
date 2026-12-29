@@ -20,6 +20,7 @@ Gå på scenen til PDC World Championship i Alexandra Palace. Swipe pilene mod t
 Sværhed: Let (stor grøn zone, lidt rysten, svagere modstandere) · Normal · Pro.
 
 ## Versioner
+- **v0.25** – Jublen er kraftigst, når den afgørende pil sidder: egne udbrud for vundet leg, sæt og kamp i samme øjeblik pilen rammer. Brølene før kastet er dæmpet, og andre lyde viger.
 - **v0.24** – Mere stemning ved de afgørende kast: ægte tilskuere pifter og bliver spændt stille, når der kan lukkes, og brøler efter pilen, når der er chance for 180 eller kun mangler én pil.
 - **v0.23** – Indstillingen "Vinderlyd" er fjernet igen. Den faste sejrslyd fra salen bruges altid.
 - **v0.22** – Ny sejrslyd: ægte jubel optaget i salen spiller, når kampen eller turneringen er vundet.

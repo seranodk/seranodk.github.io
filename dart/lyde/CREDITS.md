@@ -12,3 +12,4 @@ Hentet via github.com/S3Electronics/anim-sounds (trimmet, mono). Lydene ligger i
 - Callerens stemme er gjort dybere og mere hæs i v0.20.
 - Sejrslyden (sejr): publikum optaget i salen af en ven af Troels. Musikken i baggrunden er filtreret fra, og lyden er lagt sammen med CC0-stadionoptagelserne ovenfor.
 - Stemning ved afgørende kast (spaend, brus1, brus2): tilskuere optaget i salen af en ven af Troels. Steder med tale er klippet fra, og brølene er lagt sammen med CC0-stadionoptagelserne ovenfor.
+- Udbrud ved vundet leg og sæt (legvind, saetvind) er bygget af de samme optagelser som brus1/brus2 og CC0-stadionoptagelserne.
