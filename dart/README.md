@@ -20,6 +20,7 @@ Gå på scenen til PDC World Championship i Alexandra Palace. Swipe pilene mod t
 Sværhed: Let (stor grøn zone, lidt rysten, svagere modstandere) · Normal · Pro.
 
 ## Versioner
+- **v0.29** – Walk-on er fjernet helt. Efter valg af spillere vises et kort vs-kort, og så starter kampen af sig selv. Spillet fylder næsten det halve.
 - **v0.28** – Jublen ved vundet leg er dæmpet lidt. Walk-on er kortere, og alle 32 spillere vinker og klasker hænder med tilskuerne.
 - **v0.27** – Jublen ved vundet leg, sæt, kamp og 180 går uden om lydbegrænseren og er tydeligt kraftigst. Spillet henter selv den nyeste version (version.txt skal følge VERSION i index.html). Walk-on: spillerne vinker og klasker hænder med tilskuerne (de første spillere, resten følger).
 - **v0.26** – Tre trin i brølene som i salen: første pil, anden pil og så det største brøl, når den tredje sidder. Ved 180 er tilskuerne forrest og calleren i baggrunden.
