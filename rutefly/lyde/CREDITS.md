@@ -4,4 +4,4 @@
 - cabin: 320cabinalert, FlightGear A320-family, GPL-2.0
 Klippene er klippet til og konverteret til mp3; ingen er syntetiserede.
 
-Kort: Natural Earth (offentligt eje) via world-atlas.
+Kort: Natural Earth 1:10m (offentligt eje).
