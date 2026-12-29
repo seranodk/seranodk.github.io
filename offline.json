@@ -30,7 +30,7 @@
     "https://seranodk.github.io/handbold/",
     "https://seranodk.github.io/handbold/index.html"
    ],
-   "bytes": 886540
+   "bytes": 1348910
   },
   {
    "repo": "Sensible",
@@ -39,7 +39,7 @@
     "https://seranodk.github.io/Sensible/",
     "https://seranodk.github.io/Sensible/index.html"
    ],
-   "bytes": 316288
+   "bytes": 353983
   },
   {
    "repo": "Formel1",
@@ -61,7 +61,7 @@
     "https://seranodk.github.io/Ishockey/index.html",
     "https://seranodk.github.io/Ishockey/manifest.webmanifest"
    ],
-   "bytes": 1076669
+   "bytes": 1822913
   },
   {
    "repo": "Brikker",
@@ -394,7 +394,7 @@
     "https://seranodk.github.io/dart/lyde/caller/c_hundred.mp3",
     "https://seranodk.github.io/dart/manifest.webmanifest"
    ],
-   "bytes": 4794369
+   "bytes": 9635557
   },
   {
    "repo": "minlilleven",
@@ -501,5 +501,5 @@
    "bytes": 10329926
   }
  ],
- "id": "1745b1e1323c"
+ "id": "5018e5fba4d4"
 }

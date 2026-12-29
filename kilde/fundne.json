@@ -148,16 +148,16 @@
         ],
         [
           "index.html",
-          1071160
+          1817404
         ],
         [
           "manifest.webmanifest",
           545
         ]
       ],
-      "sha": "fb21d374ea9cd550e396dc8e0577f894594f69fa"
+      "sha": "bb3939ec24441abca1b4c8742b03df7b8914873e"
     },
-    "version": "0.30.0"
+    "version": "0.31.1"
   },
   "Jagerfly": {
     "beskrivelse": "Et top-down skydespil til mobil og browser, hvor du flyver jagerfly og skyder med maskingevær og missiler. Du starter med et F-16 og låser bedre fly op undervejs.",
@@ -251,12 +251,12 @@
       "filer": [
         [
           "index.html",
-          316288
+          353983
         ]
       ],
-      "sha": "cc48b9be2cc59d9ae643469147fc4ba68dbdbd65"
+      "sha": "8eace63dd8a7051f43d17cab27fe6adc2fe73336"
     },
-    "version": "0.114"
+    "version": "0.117"
   },
   "Tennis": {
     "beskrivelse": "Et 16-bit tennisspil til mobil og browser med SNES-tennis som forbillede: kameraet bag banen, fire slagknapper, retningsstyret sigte og rigtig tennistælling.",
@@ -417,119 +417,119 @@
         ],
         [
           "index.html",
-          4003075
+          8819927
         ],
         [
           "lyde/caller/c_1.mp3",
-          6093
+          6525
         ],
         [
           "lyde/caller/c_10.mp3",
-          5877
-        ],
-        [
-          "lyde/caller/c_11.mp3",
-          6741
-        ],
-        [
-          "lyde/caller/c_12.mp3",
-          6525
-        ],
-        [
-          "lyde/caller/c_13.mp3",
-          7173
-        ],
-        [
-          "lyde/caller/c_14.mp3",
-          7605
-        ],
-        [
-          "lyde/caller/c_15.mp3",
-          7173
-        ],
-        [
-          "lyde/caller/c_16.mp3",
-          7389
-        ],
-        [
-          "lyde/caller/c_17.mp3",
-          7821
-        ],
-        [
-          "lyde/caller/c_18.mp3",
-          7389
-        ],
-        [
-          "lyde/caller/c_180.mp3",
-          35757
-        ],
-        [
-          "lyde/caller/c_19.mp3",
-          8253
-        ],
-        [
-          "lyde/caller/c_2.mp3",
-          6093
-        ],
-        [
-          "lyde/caller/c_20.mp3",
-          7173
-        ],
-        [
-          "lyde/caller/c_3.mp3",
-          5877
-        ],
-        [
-          "lyde/caller/c_30.mp3",
-          6741
-        ],
-        [
-          "lyde/caller/c_4.mp3",
-          6093
-        ],
-        [
-          "lyde/caller/c_40.mp3",
-          6957
-        ],
-        [
-          "lyde/caller/c_5.mp3",
           6309
         ],
         [
-          "lyde/caller/c_50.mp3",
-          6741
+          "lyde/caller/c_11.mp3",
+          7389
         ],
         [
-          "lyde/caller/c_6.mp3",
-          6093
+          "lyde/caller/c_12.mp3",
+          6957
         ],
         [
-          "lyde/caller/c_60.mp3",
-          7173
+          "lyde/caller/c_13.mp3",
+          7821
         ],
         [
-          "lyde/caller/c_7.mp3",
-          6093
+          "lyde/caller/c_14.mp3",
+          8253
         ],
         [
-          "lyde/caller/c_70.mp3",
-          7173
+          "lyde/caller/c_15.mp3",
+          7821
         ],
         [
-          "lyde/caller/c_8.mp3",
-          5877
+          "lyde/caller/c_16.mp3",
+          8253
         ],
         [
-          "lyde/caller/c_80.mp3",
-          6741
+          "lyde/caller/c_17.mp3",
+          8685
         ],
         [
-          "lyde/caller/c_9.mp3",
+          "lyde/caller/c_18.mp3",
+          8037
+        ],
+        [
+          "lyde/caller/c_180.mp3",
+          42381
+        ],
+        [
+          "lyde/caller/c_19.mp3",
+          9333
+        ],
+        [
+          "lyde/caller/c_2.mp3",
           6525
         ],
         [
-          "lyde/caller/c_90.mp3",
+          "lyde/caller/c_20.mp3",
+          8037
+        ],
+        [
+          "lyde/caller/c_3.mp3",
+          6309
+        ],
+        [
+          "lyde/caller/c_30.mp3",
+          7389
+        ],
+        [
+          "lyde/caller/c_4.mp3",
+          6741
+        ],
+        [
+          "lyde/caller/c_40.mp3",
+          7605
+        ],
+        [
+          "lyde/caller/c_5.mp3",
+          6957
+        ],
+        [
+          "lyde/caller/c_50.mp3",
+          7389
+        ],
+        [
+          "lyde/caller/c_6.mp3",
+          6525
+        ],
+        [
+          "lyde/caller/c_60.mp3",
+          8037
+        ],
+        [
+          "lyde/caller/c_7.mp3",
+          6525
+        ],
+        [
+          "lyde/caller/c_70.mp3",
+          7821
+        ],
+        [
+          "lyde/caller/c_8.mp3",
+          6309
+        ],
+        [
+          "lyde/caller/c_80.mp3",
           7173
+        ],
+        [
+          "lyde/caller/c_9.mp3",
+          6957
+        ],
+        [
+          "lyde/caller/c_90.mp3",
+          8037
         ],
         [
           "lyde/caller/c_and.mp3",
@@ -537,16 +537,16 @@
         ],
         [
           "lyde/caller/c_hundred.mp3",
-          6741
+          7605
         ],
         [
           "manifest.webmanifest",
           290
         ]
       ],
-      "sha": "c2ea9dab3e43a0d0c1a110a03b843439d03f01e4"
+      "sha": "08eebafcc2d3d8ad8aa45ec99e2d47b98cf9132e"
     },
-    "version": "0.19"
+    "version": "0.20"
   },
   "fjernstyret": {
     "offline": {
@@ -639,12 +639,12 @@
       "filer": [
         [
           "index.html",
-          886540
+          1348910
         ]
       ],
-      "sha": "d1a57d9ac6e4b87a674d7e581b5eeece8ffe34f1"
+      "sha": "42548851c81c527840aeb05b00c66bd48d53d3dc"
     },
-    "version": "0.33.1"
+    "version": "0.33.3"
   },
   "kutter": {
     "offline": {
