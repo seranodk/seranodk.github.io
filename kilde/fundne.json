@@ -44,16 +44,80 @@
         ],
         [
           "index.html",
-          34617
+          55983
         ],
         [
           "manifest.webmanifest",
           575
+        ],
+        [
+          "motiver/ansigter.webp",
+          136020
+        ],
+        [
+          "motiver/dyr.webp",
+          136828
+        ],
+        [
+          "motiver/eventyr.webp",
+          145732
+        ],
+        [
+          "motiver/farver.webp",
+          49958
+        ],
+        [
+          "motiver/frugt.webp",
+          135544
+        ],
+        [
+          "motiver/hav.webp",
+          163640
+        ],
+        [
+          "motiver/hjemme.webp",
+          116230
+        ],
+        [
+          "motiver/kryb.webp",
+          153610
+        ],
+        [
+          "motiver/mad.webp",
+          124828
+        ],
+        [
+          "motiver/menu.webp",
+          54814
+        ],
+        [
+          "motiver/musik.webp",
+          129694
+        ],
+        [
+          "motiver/natur.webp",
+          128806
+        ],
+        [
+          "motiver/sport.webp",
+          146954
+        ],
+        [
+          "motiver/toej.webp",
+          115650
+        ],
+        [
+          "motiver/trafik.webp",
+          126886
+        ],
+        [
+          "motiver/vaerktoej.webp",
+          113350
         ]
       ],
-      "sha": "d8fab9d74595fb726c71ed9e6f3896c927b47459"
+      "sha": "c57a82b9c7e5d69f39118e55446dc0c0413e555c"
     },
-    "version": "0.3.0"
+    "version": "0.4.0"
   },
   "Formel1": {
     "offline": {
@@ -214,16 +278,16 @@
         ],
         [
           "index.html",
-          177450
+          177850
         ],
         [
           "manifest.webmanifest",
           523
         ]
       ],
-      "sha": "56062bc3e5504035d50629edd1928e045519175c"
+      "sha": "4e2dcaa4a1c5c3854756e456a7a715cbe4c707ce"
     },
-    "version": "5.0"
+    "version": "5.1"
   },
   "admiral": {
     "offline": {
@@ -455,12 +519,12 @@
       "filer": [
         [
           "index.html",
-          474480
+          474564
         ]
       ],
-      "sha": "6f3bb3c0d53882528ff279861c879a49981c8c5a"
+      "sha": "1c15647c0b5271cfbc52940b735679bbb8e5d8a7"
     },
-    "version": "0.32.0"
+    "version": "0.32.1"
   },
   "kutter": {
     "offline": {
@@ -653,6 +717,34 @@
       "sha": "26d5dbe40a5c4b7823635a04a0daedad9c22992b"
     },
     "version": "0.3"
+  },
+  "rutefly": {
+    "offline": {
+      "filer": [
+        [
+          "apple-touch-icon.png",
+          31177
+        ],
+        [
+          "icon-192.png",
+          30912
+        ],
+        [
+          "icon-512.png",
+          28751
+        ],
+        [
+          "index.html",
+          290710
+        ],
+        [
+          "manifest.webmanifest",
+          265
+        ]
+      ],
+      "sha": "3a1e0e0eecdcf5a46d2def775073be6368edd472"
+    },
+    "version": "0.1"
   },
   "skyggeleg": {
     "offline": {
