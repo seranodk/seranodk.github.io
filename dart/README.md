@@ -20,6 +20,7 @@ Gå på scenen til PDC World Championship i Alexandra Palace. Swipe pilene mod t
 Sværhed: Let (stor grøn zone, lidt rysten, svagere modstandere) · Normal · Pro.
 
 ## Versioner
+- **v0.17** – Alle 32 seedede spillere er lavet som halv-realistiske 3D-figurer: portrætter ved valg af spiller og i introen, og hele figurer på scenen (jubel, rolig, skuffet). Manglende kaldenavne tilføjet.
 - **0.16** – Træning fjernet. Spillerne på scenen er tegnet bedre: mønstrede poloer med kontrastkant på ærmerne, hænder med tommel og ansigter med øjne, næse og kinder
 - **0.15** – du vælger selv en af de 32 seedede som din spiller og en af de 32 som modstander (også i karriere, 2 spillere og træning). Panoreringerne er 50 % længere, publikum har mange flere kostumer (nisser, alfer, bier, engle, djævle, pirater, superhelte, høns, bananer, vikinger, fodboldtrøjer med numre) og hæver ølkrus, fotografernes blitz og serpentiner. Begge spillere står på scenen og er tegnet helt forfra
 - **0.13** – seedningen står meget tydeligere: stort tal i listen, større seed-mærke og "SEED x" i walk-on-introen
@@ -34,3 +35,6 @@ Sværhed: Let (stor grøn zone, lidt rysten, svagere modstandere) · Normal · P
 - **0.4** – scoreboard som på tv under VM: runde og "First to", Sets/Legs, seedning, flag, magenta pil og blå streg under den spiller, der kaster
 - **0.2** – tavlen ligner nu Winmau Blade X fra PDC-scenen (klare tv-farver, tynde tråde, sort nummer-bezel og stor PDC-surround), blå/lilla Ally Pally-arena, pilen lander præcist med spidsen og dirrer i tavlen, pausemusik ved walk-on, sætpauser og kampslut
 - **0.1** – første udgave: førsteperson med swipe, slow-mo ved checkout og 180-chance, 180-fejring med konfetti, karriere, hurtig kamp, 2 spillere, træning, rigtige lyde
+
+## Grafik
+3D-figurerne er egne renderinger på MakeHuman-grundkrop og CC0-materialer (MakeHuman, humanforge). De er frie fortolkninger, ikke fotos af spillerne.
