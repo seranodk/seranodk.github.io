@@ -375,9 +375,39 @@
     "https://seranodk.github.io/dart/icon-192.png",
     "https://seranodk.github.io/dart/icon-512.png",
     "https://seranodk.github.io/dart/index.html",
+    "https://seranodk.github.io/dart/lyde/caller/c_1.mp3",
+    "https://seranodk.github.io/dart/lyde/caller/c_10.mp3",
+    "https://seranodk.github.io/dart/lyde/caller/c_11.mp3",
+    "https://seranodk.github.io/dart/lyde/caller/c_12.mp3",
+    "https://seranodk.github.io/dart/lyde/caller/c_13.mp3",
+    "https://seranodk.github.io/dart/lyde/caller/c_14.mp3",
+    "https://seranodk.github.io/dart/lyde/caller/c_15.mp3",
+    "https://seranodk.github.io/dart/lyde/caller/c_16.mp3",
+    "https://seranodk.github.io/dart/lyde/caller/c_17.mp3",
+    "https://seranodk.github.io/dart/lyde/caller/c_18.mp3",
+    "https://seranodk.github.io/dart/lyde/caller/c_180.mp3",
+    "https://seranodk.github.io/dart/lyde/caller/c_19.mp3",
+    "https://seranodk.github.io/dart/lyde/caller/c_2.mp3",
+    "https://seranodk.github.io/dart/lyde/caller/c_20.mp3",
+    "https://seranodk.github.io/dart/lyde/caller/c_3.mp3",
+    "https://seranodk.github.io/dart/lyde/caller/c_30.mp3",
+    "https://seranodk.github.io/dart/lyde/caller/c_4.mp3",
+    "https://seranodk.github.io/dart/lyde/caller/c_40.mp3",
+    "https://seranodk.github.io/dart/lyde/caller/c_5.mp3",
+    "https://seranodk.github.io/dart/lyde/caller/c_50.mp3",
+    "https://seranodk.github.io/dart/lyde/caller/c_6.mp3",
+    "https://seranodk.github.io/dart/lyde/caller/c_60.mp3",
+    "https://seranodk.github.io/dart/lyde/caller/c_7.mp3",
+    "https://seranodk.github.io/dart/lyde/caller/c_70.mp3",
+    "https://seranodk.github.io/dart/lyde/caller/c_8.mp3",
+    "https://seranodk.github.io/dart/lyde/caller/c_80.mp3",
+    "https://seranodk.github.io/dart/lyde/caller/c_9.mp3",
+    "https://seranodk.github.io/dart/lyde/caller/c_90.mp3",
+    "https://seranodk.github.io/dart/lyde/caller/c_and.mp3",
+    "https://seranodk.github.io/dart/lyde/caller/c_hundred.mp3",
     "https://seranodk.github.io/dart/manifest.webmanifest"
    ],
-   "bytes": 3286296
+   "bytes": 3828698
   },
   {
    "repo": "minlilleven",
@@ -403,7 +433,7 @@
     "https://seranodk.github.io/rutefly/index.html",
     "https://seranodk.github.io/rutefly/manifest.webmanifest"
    ],
-   "bytes": 1595106
+   "bytes": 1462784
   },
   {
    "repo": "atlektik",
@@ -484,5 +514,5 @@
    "bytes": 10329926
   }
  ],
- "id": "4420348e8899"
+ "id": "8ed9e046a37a"
 }

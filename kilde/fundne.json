@@ -417,16 +417,136 @@
         ],
         [
           "index.html",
-          2725168
+          3037404
+        ],
+        [
+          "lyde/caller/c_1.mp3",
+          6093
+        ],
+        [
+          "lyde/caller/c_10.mp3",
+          5877
+        ],
+        [
+          "lyde/caller/c_11.mp3",
+          6741
+        ],
+        [
+          "lyde/caller/c_12.mp3",
+          6525
+        ],
+        [
+          "lyde/caller/c_13.mp3",
+          7173
+        ],
+        [
+          "lyde/caller/c_14.mp3",
+          7605
+        ],
+        [
+          "lyde/caller/c_15.mp3",
+          7173
+        ],
+        [
+          "lyde/caller/c_16.mp3",
+          7389
+        ],
+        [
+          "lyde/caller/c_17.mp3",
+          7821
+        ],
+        [
+          "lyde/caller/c_18.mp3",
+          7389
+        ],
+        [
+          "lyde/caller/c_180.mp3",
+          35757
+        ],
+        [
+          "lyde/caller/c_19.mp3",
+          8253
+        ],
+        [
+          "lyde/caller/c_2.mp3",
+          6093
+        ],
+        [
+          "lyde/caller/c_20.mp3",
+          7173
+        ],
+        [
+          "lyde/caller/c_3.mp3",
+          5877
+        ],
+        [
+          "lyde/caller/c_30.mp3",
+          6741
+        ],
+        [
+          "lyde/caller/c_4.mp3",
+          6093
+        ],
+        [
+          "lyde/caller/c_40.mp3",
+          6957
+        ],
+        [
+          "lyde/caller/c_5.mp3",
+          6309
+        ],
+        [
+          "lyde/caller/c_50.mp3",
+          6741
+        ],
+        [
+          "lyde/caller/c_6.mp3",
+          6093
+        ],
+        [
+          "lyde/caller/c_60.mp3",
+          7173
+        ],
+        [
+          "lyde/caller/c_7.mp3",
+          6093
+        ],
+        [
+          "lyde/caller/c_70.mp3",
+          7173
+        ],
+        [
+          "lyde/caller/c_8.mp3",
+          5877
+        ],
+        [
+          "lyde/caller/c_80.mp3",
+          6741
+        ],
+        [
+          "lyde/caller/c_9.mp3",
+          6525
+        ],
+        [
+          "lyde/caller/c_90.mp3",
+          7173
+        ],
+        [
+          "lyde/caller/c_and.mp3",
+          4797
+        ],
+        [
+          "lyde/caller/c_hundred.mp3",
+          6741
         ],
         [
           "manifest.webmanifest",
           290
         ]
       ],
-      "sha": "432e747f53dfd804eeefd63b65392b44e8450597"
+      "sha": "e4f0a5972909bf653154b62f213d0ead77d4de13"
     },
-    "version": "0.17"
+    "version": "0.18"
   },
   "fjernstyret": {
     "offline": {
@@ -735,16 +855,16 @@
         ],
         [
           "index.html",
-          1454796
+          1322474
         ],
         [
           "manifest.webmanifest",
           265
         ]
       ],
-      "sha": "9cd858664dda3c38e771af9a8c87bc4ac180e736"
+      "sha": "21ffda6a0f398ab78ceef817c4c92b55e39b47ee"
     },
-    "version": "0.2"
+    "version": "0.3"
   },
   "skyggeleg": {
     "offline": {
