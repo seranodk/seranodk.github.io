@@ -37,9 +37,10 @@
    "navn": "Sensible",
    "filer": [
     "https://seranodk.github.io/Sensible/",
-    "https://seranodk.github.io/Sensible/index.html"
+    "https://seranodk.github.io/Sensible/index.html",
+    "https://seranodk.github.io/Sensible/proeve/index.html"
    ],
-   "bytes": 353983
+   "bytes": 714803
   },
   {
    "repo": "Formel1",
@@ -61,7 +62,7 @@
     "https://seranodk.github.io/Ishockey/index.html",
     "https://seranodk.github.io/Ishockey/manifest.webmanifest"
    ],
-   "bytes": 1822913
+   "bytes": 1779638
   },
   {
    "repo": "Brikker",
@@ -394,7 +395,7 @@
     "https://seranodk.github.io/dart/lyde/caller/c_hundred.mp3",
     "https://seranodk.github.io/dart/manifest.webmanifest"
    ],
-   "bytes": 9635557
+   "bytes": 10082640
   },
   {
    "repo": "minlilleven",
@@ -501,5 +502,5 @@
    "bytes": 10329926
   }
  ],
- "id": "5018e5fba4d4"
+ "id": "a637ec2ba1b9"
 }
