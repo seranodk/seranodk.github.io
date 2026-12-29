@@ -3,6 +3,12 @@ Sejl en speedbåd i fuld fart gennem checkpoints på åbent hav. Havet og elemen
 
 **Spil:** https://seranodk.github.io/speedbaad/
 
+## Version 0.6
+- Alle både er lavet om som relief-modeller med lak, glas, krom, læder, teak og gummi. Lys, spejling og skygger regnes ud fra solen, så de følger med, når båden drejer og krænger
+- Ny fiskekutter og ny færge med redningsbåde, skorsten og bildæk. Begge er blevet større
+- Skum langs skroget og vandstråle fra skruen ved turbo i stedet for flammer
+- Bådene bygges med `kilde/baade.py`, som skriver boats.json. Dataene ligger i index.html
+
 ## Version 0.5
 - Kameraet er zoomet ud, og mere ud jo hurtigere man sejler. Portene har numre, og pilen viser afstanden
 - Nyt hav på grafikkortet (WebGL): bølger, sollys, skyskygger, lavt vand, brænding og skummende kølvand. Uden WebGL bruges den gamle tegning
