@@ -20,6 +20,7 @@ Gå på scenen til PDC World Championship i Alexandra Palace. Swipe pilene mod t
 Sværhed: Let (stor grøn zone, lidt rysten, svagere modstandere) · Normal · Pro.
 
 ## Versioner
+- **v0.22** – Ny sejrslyd: ægte jubel optaget i salen spiller, når kampen eller turneringen er vundet.
 - **v0.21** – Under Indstillinger kan man vælge sin egen vinderlyd, som spiller, når kampen eller turneringen er vundet (gemmes kun på enheden).
 - **v0.20** – Alexandra Palace er bygget i 3D: scene med grønt gulv og hvid LED-kant, orgel, rosetvindue, tribuner, borde og over tusind tilskuere i kostumer. Ægte walk-on, hvor begge spillere går gennem salen, reklamepause mellem sæt, ny dansemusik med klap og råb fra salen og en dybere, mere hæs caller.
 - **v0.19** – Hallen lyder som en hal: brøl, udbrud og klap er lagt i lag fra rigtige stadionoptagelser med rumklang. Der er konstant summen under kampen, fællessang en gang imellem, "ooh" ved misset double, og der bliver mere stille, når der kan lukkes.
