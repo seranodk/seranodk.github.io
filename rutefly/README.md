@@ -12,6 +12,13 @@ Driv et rigtigt flyselskab i Europa i sommeren 2026. Vælg selskab og base, rul 
 - **Kortet:** træk for at rulle, og knib eller brug + og − for at zoome. Husknappen viser hele rutenettet
 - **Tastatur:** piletaster vælger by, Mellemrum åbner den
 
+## Version 0.4
+- Rivaler, der tænker: to selskaber åbner ruter fra ens egen base, sænker priser, sætter fly ind og trækker sig, når de taber penge
+- Forskellige rejsende: forretningsfolk (lilla) vil have mange afgange og betaler dobbelt, ferierejsende (blå) går efter prisen, charter (orange)
+- Få pladser i London, Amsterdam, Paris og Frankfurt; de købes eller vindes på auktion hver 30. dag
+- Ny oversigt over markedsandele og pladser, og mærker på kortet hvor man deler en rute med en rival
+- Gemte spil fra version 0.3 kan fortsættes
+
 ## Version 0.3
 - Fly er 20-35 % billigere, og nye byer melder sig sjældnere
 - Ruter er frivillige: det koster ikke længere omdømme at lade en by være
