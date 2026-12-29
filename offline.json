@@ -62,7 +62,7 @@
     "https://seranodk.github.io/Ishockey/index.html",
     "https://seranodk.github.io/Ishockey/manifest.webmanifest"
    ],
-   "bytes": 1779638
+   "bytes": 1840298
   },
   {
    "repo": "Brikker",
@@ -395,7 +395,7 @@
     "https://seranodk.github.io/dart/lyde/caller/c_hundred.mp3",
     "https://seranodk.github.io/dart/manifest.webmanifest"
    ],
-   "bytes": 10316225
+   "bytes": 11456158
   },
   {
    "repo": "minlilleven",
@@ -502,5 +502,5 @@
    "bytes": 10329926
   }
  ],
- "id": "e8f1857f2a03"
+ "id": "f713c0df56b4"
 }
