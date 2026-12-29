@@ -421,7 +421,7 @@
         ],
         [
           "index.html",
-          10640528
+          6289967
         ],
         [
           "lyde/caller/c_1.mp3",
@@ -548,9 +548,9 @@
           290
         ]
       ],
-      "sha": "e9b62fd802f2d5cff99693efeecbfe46ca9e9ee1"
+      "sha": "d0865349d87d978d8883ba934e834e17507712fa"
     },
-    "version": "0.27"
+    "version": "0.29"
   },
   "fjernstyret": {
     "offline": {
