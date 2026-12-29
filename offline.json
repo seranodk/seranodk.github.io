@@ -225,19 +225,6 @@
    "bytes": 360289
   },
   {
-   "repo": "monstertrucks",
-   "navn": "Monstertrucks",
-   "filer": [
-    "https://seranodk.github.io/monstertrucks/",
-    "https://seranodk.github.io/monstertrucks/apple-touch-icon.png",
-    "https://seranodk.github.io/monstertrucks/icon-192.png",
-    "https://seranodk.github.io/monstertrucks/icon-512.png",
-    "https://seranodk.github.io/monstertrucks/index.html",
-    "https://seranodk.github.io/monstertrucks/manifest.webmanifest"
-   ],
-   "bytes": 138377
-  },
-  {
    "repo": "speedbaad",
    "navn": "Speedbåd",
    "filer": [

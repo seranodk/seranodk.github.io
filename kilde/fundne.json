@@ -769,34 +769,6 @@
     },
     "version": "0.2.0"
   },
-  "monstertrucks": {
-    "offline": {
-      "filer": [
-        [
-          "apple-touch-icon.png",
-          5864
-        ],
-        [
-          "icon-192.png",
-          7553
-        ],
-        [
-          "icon-512.png",
-          19891
-        ],
-        [
-          "index.html",
-          104406
-        ],
-        [
-          "manifest.webmanifest",
-          663
-        ]
-      ],
-      "sha": "3f620dd5d44bd4ab270a850229ec62e711956fd6"
-    },
-    "version": "0.8"
-  },
   "patruljen": {
     "navn": "WW2 - Patruljen",
     "offline": {
