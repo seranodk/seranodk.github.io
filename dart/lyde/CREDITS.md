@@ -11,3 +11,4 @@ Hentet via github.com/S3Electronics/anim-sounds (trimmet, mono). Lydene ligger i
 - Musik (CC0, via [FreePD](https://github.com/0lhi/FreePD)): "Well-tempered Raver" (pauser), "House G Room to Breathe" og "Electronic S Cheesy Action" (walk-on). Klippet til loops med klap og råb fra ovenstående publikumsoptagelser og rumklang.
 - Callerens stemme er gjort dybere og mere hæs i v0.20.
 - Sejrslyden (sejr): publikum optaget i salen af en ven af Troels. Musikken i baggrunden er filtreret fra, og lyden er lagt sammen med CC0-stadionoptagelserne ovenfor.
+- Stemning ved afgørende kast (spaend, brus1, brus2): tilskuere optaget i salen af en ven af Troels. Steder med tale er klippet fra, og brølene er lagt sammen med CC0-stadionoptagelserne ovenfor.
