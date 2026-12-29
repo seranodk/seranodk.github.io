@@ -14,7 +14,7 @@ Driv et rigtigt flyselskab i Europa i sommeren 2026. Vælg selskab og base, rul 
 
 ## Version 0.2
 - Seks rigtige selskaber: SAS, Norwegian, DAT, Sunclass, Jettime og Widerøe med egne flåder; resten kan lejes af andre
-- 14 flytyper man kan flyve, anno 2026, bl.a. A321, A321neo, A321LR, A220, A330-900 og 737 MAX 8, tegnet i rigtige mål og med bemaling
+- 15 flytyper man kan flyve, anno 2026, bl.a. A321, A321neo, A321LR, A220, A330-900 og 737 MAX 8, tegnet i rigtige mål og med bemaling
 - Op mod 60 andre fly i luften fra KLM, Lufthansa, British Airways, easyJet, Wizz Air m.fl. på ruter fra Norden
 - Stort, detaljeret Europakort man kan rulle og zoome i, med søer, floder, bjerge og byer, og De Kanariske Øer på deres rigtige plads
 - 57 lufthavne; man kan selv åbne ruter til dem alle
