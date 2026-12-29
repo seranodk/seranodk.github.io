@@ -29,7 +29,7 @@
     "https://seranodk.github.io/handbold/",
     "https://seranodk.github.io/handbold/index.html"
    ],
-   "bytes": 410362
+   "bytes": 474480
   },
   {
    "repo": "Sensible",
@@ -99,7 +99,7 @@
     "https://seranodk.github.io/Tennis/index.html",
     "https://seranodk.github.io/Tennis/manifest.webmanifest"
    ],
-   "bytes": 191253
+   "bytes": 202127
   },
   {
    "repo": "Flipgame",
@@ -403,5 +403,5 @@
    "bytes": 114983
   }
  ],
- "id": "bd547a9248cd"
+ "id": "9fbc1dc5b877"
 }

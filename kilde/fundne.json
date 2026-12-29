@@ -214,16 +214,16 @@
         ],
         [
           "index.html",
-          166576
+          177450
         ],
         [
           "manifest.webmanifest",
           523
         ]
       ],
-      "sha": "5915f8d2f2096cb03d75e54fec4dce5cce734776"
+      "sha": "56062bc3e5504035d50629edd1928e045519175c"
     },
-    "version": "4.9"
+    "version": "5.0"
   },
   "admiral": {
     "offline": {
@@ -455,12 +455,12 @@
       "filer": [
         [
           "index.html",
-          410362
+          474480
         ]
       ],
-      "sha": "43734d97abd55e16122d3b04c57e6c1da8f67fa3"
+      "sha": "6f3bb3c0d53882528ff279861c879a49981c8c5a"
     },
-    "version": "0.31.0"
+    "version": "0.32.0"
   },
   "kutter": {
     "offline": {
