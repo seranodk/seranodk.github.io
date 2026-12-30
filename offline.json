@@ -9,7 +9,6 @@
   "https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap",
   "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;600&display=swap",
   "https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700;800&display=swap",
-  "https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@500;600;700&display=swap",
   "https://fonts.googleapis.com/css2?family=Cardo:wght@400;700&family=Inter:wght@500;600;700;800&display=swap",
   "https://fonts.googleapis.com/css2?family=Cardo:wght@400;700&family=Inter:wght@500;600;700;800;900&display=swap",
   "https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap",
@@ -29,7 +28,7 @@
     "https://seranodk.github.io/handbold/",
     "https://seranodk.github.io/handbold/index.html"
    ],
-   "bytes": 1370161
+   "bytes": 1373943
   },
   {
    "repo": "Sensible",
@@ -74,7 +73,7 @@
     "https://seranodk.github.io/Brikker/index.html",
     "https://seranodk.github.io/Brikker/manifest.webmanifest"
    ],
-   "bytes": 92290
+   "bytes": 517976
   },
   {
    "repo": "Tennis",
@@ -410,15 +409,6 @@
    "bytes": 390718
   },
   {
-   "repo": "tetris",
-   "navn": "Tetris",
-   "filer": [
-    "https://seranodk.github.io/tetris/",
-    "https://seranodk.github.io/tetris/index.html"
-   ],
-   "bytes": 23595
-  },
-  {
    "repo": "tarnforsvar",
    "navn": "Tårnforsvar",
    "filer": [
@@ -479,5 +469,5 @@
    "bytes": 10329926
   }
  ],
- "id": "1b57482d5c2d"
+ "id": "ae90edf0ce02"
 }

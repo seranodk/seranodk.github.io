@@ -4,28 +4,28 @@
       "filer": [
         [
           "apple-touch-icon.png",
-          9363
+          39690
         ],
         [
           "icon-192.png",
-          10111
+          43586
         ],
         [
           "icon-512.png",
-          24155
+          161003
         ],
         [
           "index.html",
-          48112
+          273148
         ],
         [
           "manifest.webmanifest",
           549
         ]
       ],
-      "sha": "59a4882a4d29bc49972cbe9e521d60554c7cf108"
+      "sha": "804dc0395f5eb1dadf5a4a23f7c515add64416a4"
     },
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "Flipgame": {
     "offline": {
@@ -232,7 +232,7 @@
       ],
       "sha": "dd6690bb4a422186559cb0b8174f198050c65292"
     },
-    "version": "0.123"
+    "version": "0.124"
   },
   "Tennis": {
     "beskrivelse": "Et 16-bit tennisspil til mobil og browser med SNES-tennis som forbillede: kameraet bag banen, fire slagknapper, retningsstyret sigte og rigtig tennistælling.",
@@ -615,12 +615,12 @@
       "filer": [
         [
           "index.html",
-          1370161
+          1373943
         ]
       ],
-      "sha": "d03d1a76f8314c2a39f549b8121b2253646a85de"
+      "sha": "d46d6d9fc9a98daca13260b9911381fb50c72043"
     },
-    "version": "0.35.2"
+    "version": "0.35.3"
   },
   "kutter": {
     "offline": {
@@ -1060,21 +1060,6 @@
       "sha": "719634373d0635a1cb203ea714eaf5c64455d526"
     },
     "version": "2.0.0"
-  },
-  "tetris": {
-    "beskrivelse": "Komplet Tetris-klon til browser og mobil – optimeret til iPhone 15 (portræt, safe-area, ingen zoom/scroll).",
-    "genre": "Nyt spil",
-    "navn": "Tetris",
-    "offline": {
-      "filer": [
-        [
-          "index.html",
-          23595
-        ]
-      ],
-      "sha": "8656afb3cd4920ca46c95dc19d4e31c1a2f817f5"
-    },
-    "version": "1.5"
   },
   "vikingetid": {
     "offline": {
