@@ -10,7 +10,6 @@
   "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;600&display=swap",
   "https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700;800&display=swap",
   "https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@500;600;700&display=swap",
-  "https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap",
   "https://fonts.googleapis.com/css2?family=Cardo:wght@400;700&family=Inter:wght@500;600;700;800&display=swap",
   "https://fonts.googleapis.com/css2?family=Cardo:wght@400;700&family=Inter:wght@500;600;700;800;900&display=swap",
   "https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap",
@@ -30,7 +29,7 @@
     "https://seranodk.github.io/handbold/",
     "https://seranodk.github.io/handbold/index.html"
    ],
-   "bytes": 1350152
+   "bytes": 1370161
   },
   {
    "repo": "Sensible",
@@ -40,7 +39,7 @@
     "https://seranodk.github.io/Sensible/index.html",
     "https://seranodk.github.io/Sensible/proeve/index.html"
    ],
-   "bytes": 757428
+   "bytes": 1018964
   },
   {
    "repo": "Formel1",
@@ -480,5 +479,5 @@
    "bytes": 10329926
   }
  ],
- "id": "77603e09d478"
+ "id": "1b57482d5c2d"
 }
