@@ -157,15 +157,6 @@
    "bytes": 213637
   },
   {
-   "repo": "fodboldgolf",
-   "navn": "Fodboldgolf",
-   "filer": [
-    "https://seranodk.github.io/fodboldgolf/",
-    "https://seranodk.github.io/fodboldgolf/index.html"
-   ],
-   "bytes": 84448
-  },
-  {
    "repo": "billard",
    "navn": "Billard",
    "filer": [
@@ -469,5 +460,5 @@
    "bytes": 10329926
   }
  ],
- "id": "ae90edf0ce02"
+ "id": "5030e5aa24b0"
 }

@@ -2,7 +2,8 @@
   "bruger": "seranodk",
   "statistik": "seranodk",
   "skjul": [
-    "Bilspil"
+    "Bilspil",
+    "fodboldgolf"
   ],
   "spil": [
     {
@@ -64,12 +65,6 @@
       "navn": "Minigolf",
       "genre": "Minigolf",
       "beskrivelse": "Træk, sigt og slå. 20 baner med 18 huller hver, så der altid venter et nyt hul-i-ét på dig."
-    },
-    {
-      "repo": "fodboldgolf",
-      "navn": "Fodboldgolf",
-      "genre": "Fodboldgolf",
-      "beskrivelse": "Spark bolden fra start til hul på færrest mulige spark. Lob over bunkerne, skru uden om træerne og læs vinden."
     },
     {
       "repo": "billard",
