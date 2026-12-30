@@ -28,7 +28,7 @@
     "https://seranodk.github.io/handbold/",
     "https://seranodk.github.io/handbold/index.html"
    ],
-   "bytes": 1373943
+   "bytes": 1374331
   },
   {
    "repo": "Sensible",
@@ -38,7 +38,7 @@
     "https://seranodk.github.io/Sensible/index.html",
     "https://seranodk.github.io/Sensible/proeve/index.html"
    ],
-   "bytes": 1018964
+   "bytes": 1053186
   },
   {
    "repo": "Formel1",
@@ -460,5 +460,5 @@
    "bytes": 10329926
   }
  ],
- "id": "5030e5aa24b0"
+ "id": "0d33c019bbf1"
 }
