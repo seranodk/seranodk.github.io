@@ -190,34 +190,6 @@
     },
     "version": "1.3"
   },
-  "Labyrint": {
-    "offline": {
-      "filer": [
-        [
-          "apple-touch-icon.png",
-          12093
-        ],
-        [
-          "icon-192.png",
-          12730
-        ],
-        [
-          "icon-512.png",
-          58765
-        ],
-        [
-          "index.html",
-          59249
-        ],
-        [
-          "manifest.webmanifest",
-          587
-        ]
-      ],
-      "sha": "a0f4f4fa65902ed752c62c67cc7dfce8745c6f69"
-    },
-    "version": "0.2.2"
-  },
   "Maskiner": {
     "offline": {
       "filer": [

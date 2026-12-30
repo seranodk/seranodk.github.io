@@ -78,19 +78,6 @@
    "bytes": 92290
   },
   {
-   "repo": "Labyrint",
-   "navn": "Labyrint",
-   "filer": [
-    "https://seranodk.github.io/Labyrint/",
-    "https://seranodk.github.io/Labyrint/apple-touch-icon.png",
-    "https://seranodk.github.io/Labyrint/icon-192.png",
-    "https://seranodk.github.io/Labyrint/icon-512.png",
-    "https://seranodk.github.io/Labyrint/index.html",
-    "https://seranodk.github.io/Labyrint/manifest.webmanifest"
-   ],
-   "bytes": 143424
-  },
-  {
    "repo": "Tennis",
    "navn": "Tennis",
    "filer": [
