@@ -30,7 +30,7 @@
     "https://seranodk.github.io/handbold/",
     "https://seranodk.github.io/handbold/index.html"
    ],
-   "bytes": 1348910
+   "bytes": 1350152
   },
   {
    "repo": "Sensible",
@@ -40,7 +40,7 @@
     "https://seranodk.github.io/Sensible/index.html",
     "https://seranodk.github.io/Sensible/proeve/index.html"
    ],
-   "bytes": 755970
+   "bytes": 756722
   },
   {
    "repo": "Formel1",
@@ -395,7 +395,7 @@
     "https://seranodk.github.io/dart/lyde/caller/c_hundred.mp3",
     "https://seranodk.github.io/dart/manifest.webmanifest"
    ],
-   "bytes": 7105597
+   "bytes": 7101567
   },
   {
    "repo": "minlilleven",
@@ -502,5 +502,5 @@
    "bytes": 10329926
   }
  ],
- "id": "8633202b7e6e"
+ "id": "4aa13b726ea2"
 }
