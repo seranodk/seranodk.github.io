@@ -662,18 +662,6 @@
     },
     "version": "0.3"
   },
-  "lufthavn": {
-    "offline": {
-      "filer": [
-        [
-          "index.html",
-          3480877
-        ]
-      ],
-      "sha": "7644af1c7bf99fe41892d948056c2c0a19ed4881"
-    },
-    "version": "6.15"
-  },
   "lukoeje": {
     "offline": {
       "filer": [
