@@ -254,16 +254,16 @@
         ],
         [
           "index.html",
-          188932
+          189201
         ],
         [
           "manifest.webmanifest",
           523
         ]
       ],
-      "sha": "9824475db9132d621f7f93adffaa82396f3be421"
+      "sha": "15917969b55a13cd262b8c33d9ff47a741821b84"
     },
-    "version": "5.2"
+    "version": "5.3"
   },
   "admiral": {
     "offline": {
