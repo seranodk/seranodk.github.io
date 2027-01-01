@@ -223,16 +223,16 @@
       "filer": [
         [
           "index.html",
-          547328
+          565093
         ],
         [
           "proeve/index.html",
-          547328
+          565093
         ]
       ],
-      "sha": "02b6d93bf58f831e1bdb96686cda64d99c6fc385"
+      "sha": "6debf39e8aadb927e8010dfbe64d9eccd8cb1e4e"
     },
-    "version": "0.128"
+    "version": "0.136"
   },
   "Tennis": {
     "beskrivelse": "Et 16-bit tennisspil til mobil og browser med SNES-tennis som forbillede: kameraet bag banen, fire slagknapper, retningsstyret sigte og rigtig tennistælling.",
@@ -254,16 +254,16 @@
         ],
         [
           "index.html",
-          189201
+          215299
         ],
         [
           "manifest.webmanifest",
           523
         ]
       ],
-      "sha": "15917969b55a13cd262b8c33d9ff47a741821b84"
+      "sha": "d917a1e2d8c65cda6c8b42be509f8df41c8f08e4"
     },
-    "version": "5.3"
+    "version": "6.1"
   },
   "admiral": {
     "offline": {
@@ -393,7 +393,7 @@
         ],
         [
           "index.html",
-          6792217
+          6793066
         ],
         [
           "lyde/caller/c_1.mp3",
@@ -520,9 +520,9 @@
           290
         ]
       ],
-      "sha": "b3215b0fc48fb72031b9f7d71286d4b1e15d6521"
+      "sha": "97ec5e4afcfe08b936d9f07f40c4b62b120ba892"
     },
-    "version": "0.30"
+    "version": "0.34"
   },
   "fjernstyret": {
     "offline": {
