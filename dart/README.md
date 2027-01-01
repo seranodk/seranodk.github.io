@@ -20,6 +20,7 @@ Gå på scenen til PDC World Championship i Alexandra Palace. Swipe pilene mod t
 Sværhed: Let (stor grøn zone, lidt rysten, svagere modstandere) · Normal · Pro.
 
 ## Versioner
+- **v0.34** – Sigtet starter på T20 igen ved hvert nyt leg (og ved hver tur med 2 spillere). Spillet kaster kun ved et tydeligt swipe op, hvor fingeren slipper i farten, så man ikke kaster ved en fejl, når man flytter sigtet.
 - **v0.33** Skive og pile i 3D, zoom når du kan lukke, hurtigere modstander når intet er på spil, 9-pile-leg med banner og stigende spænding, og statistik på tværs af kampe.
 - **v0.32** – Modstanderen får samme zoom og samme ekstra chance som spilleren efter to T20. Brølet ved 180 er sænket yderligere.
 - **v0.31** – Langt færre bounce-outs (ca. 1 ud af 1000 pile og aldrig på en afgørende pil). Efter to T20 zoomer tavlen 15 % ind, og den tredje T20 er ca. 10 % nemmere. Lavere jubel ved 180 og vundet leg.
