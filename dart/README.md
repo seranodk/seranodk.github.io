@@ -20,6 +20,7 @@ Gå på scenen til PDC World Championship i Alexandra Palace. Swipe pilene mod t
 Sværhed: Let (stor grøn zone, lidt rysten, svagere modstandere) · Normal · Pro.
 
 ## Versioner
+- **v0.31** – Langt færre bounce-outs (ca. 1 ud af 1000 pile og aldrig på en afgørende pil). Efter to T20 zoomer tavlen 15 % ind, og den tredje T20 er ca. 10 % nemmere. Lavere jubel ved 180 og vundet leg.
 - **v0.30** – "Sang i pauserne" er fjernet fra indstillingerne. Pausen mellem sæt er kortet ned fra 10 til 3,5 sekunder.
 - **v0.29** – Walk-on er fjernet helt. Efter valg af spillere vises et kort vs-kort, og så starter kampen af sig selv. Spillet fylder næsten det halve.
 - **v0.28** – Jublen ved vundet leg er dæmpet lidt. Walk-on er kortere, og alle 32 spillere vinker og klasker hænder med tilskuerne.
