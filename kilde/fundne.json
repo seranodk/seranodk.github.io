@@ -124,12 +124,12 @@
       "filer": [
         [
           "index.html",
-          264599
+          715854
         ]
       ],
-      "sha": "9897ad2be1f3ff6174a73748e6324b4c77be2fc6"
+      "sha": "29d5c92f7bfe230b2996e177b6fee6366bc9bb23"
     },
-    "version": "0.27"
+    "version": "0.28"
   },
   "Ishockey": {
     "offline": {
@@ -393,7 +393,7 @@
         ],
         [
           "index.html",
-          6285937
+          6792217
         ],
         [
           "lyde/caller/c_1.mp3",
@@ -520,7 +520,7 @@
           290
         ]
       ],
-      "sha": "3842e95be2094e99935ffb3fe42e321bac3bbc75"
+      "sha": "b3215b0fc48fb72031b9f7d71286d4b1e15d6521"
     },
     "version": "0.30"
   },
