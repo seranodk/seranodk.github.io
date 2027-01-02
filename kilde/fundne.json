@@ -223,16 +223,16 @@
       "filer": [
         [
           "index.html",
-          613232
+          614178
         ],
         [
           "proeve/index.html",
-          613232
+          614178
         ]
       ],
-      "sha": "7e6f4f09cf99febaf405827c7b5faf7abad6cb3c"
+      "sha": "1a9acbfafbfc160e35217c709d977b9d6bf7952b"
     },
-    "version": "0.145"
+    "version": "0.146"
   },
   "Tennis": {
     "beskrivelse": "Et 16-bit tennisspil til mobil og browser med SNES-tennis som forbillede: kameraet bag banen, fire slagknapper, retningsstyret sigte og rigtig tennistælling.",
