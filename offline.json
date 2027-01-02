@@ -293,22 +293,6 @@
    "bytes": 851530
   },
   {
-   "repo": "fjernstyret",
-   "navn": "Fjernstyret",
-   "filer": [
-    "https://seranodk.github.io/fjernstyret/",
-    "https://seranodk.github.io/fjernstyret/apple-touch-icon.png",
-    "https://seranodk.github.io/fjernstyret/data.js",
-    "https://seranodk.github.io/fjernstyret/icon-192.png",
-    "https://seranodk.github.io/fjernstyret/icon-512.png",
-    "https://seranodk.github.io/fjernstyret/index.html",
-    "https://seranodk.github.io/fjernstyret/manifest.webmanifest",
-    "https://seranodk.github.io/fjernstyret/motor.js",
-    "https://seranodk.github.io/fjernstyret/spil.js"
-   ],
-   "bytes": 5995550
-  },
-  {
    "repo": "aktionsstyrken",
    "navn": "Aktionsstyrken",
    "filer": [
